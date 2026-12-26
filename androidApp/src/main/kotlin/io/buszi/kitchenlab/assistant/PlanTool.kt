@@ -59,7 +59,7 @@ class PlanTool(
         /** The app's functions the model gets. The more there are, the more often it picks a wrong one. */
         val NAMES = setOf("calculatePizzaDough", SAVE_PLAN, UPDATE_INGREDIENT)
 
-        private val AMOUNT = Regex("""[:,]?\s+\d+([.,]\d+)?\s*g\b.*$""")
+        private val AMOUNT = Regex("""[:,]?\s+\d+([.,]\d+)?\s*(g|pieces)\b.*$""")
 
         /** The model tends to copy the whole line of the plan, such as "- Flour: 619.31 g, not ticked". */
         fun cleanIngredientName(text: String) = text.trim().removePrefix("- ").replace(AMOUNT, "").trim()

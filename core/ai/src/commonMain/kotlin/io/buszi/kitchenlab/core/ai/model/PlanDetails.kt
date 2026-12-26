@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
 /**
+ * @property isCooked true for pasta, which is cooked and not baked. Then [bakeAt] is when to cook it.
  * @property summary one localized line, such as "4 balls · 65%".
  * @property bakeAt null, like [startAt], unless the plan is being baked.
  * @property toppings one for each pizza or pan, in their order.
@@ -12,6 +13,7 @@ import kotlin.time.Instant
 data class PlanDetails(
     val planId: String,
     val title: String,
+    val isCooked: Boolean,
     val summary: String,
     val startAt: Instant?,
     val bakeAt: Instant?,

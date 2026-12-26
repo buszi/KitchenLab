@@ -1147,7 +1147,7 @@ New doughs for the dough section, without new features. The phase stays open: ea
 
 ### Task 24.5: Pasta in the Assistant (`:core:ai`)
 
-* \[ \] **Task 24.5 Complete**
+* \[x\] **Task 24.5 Complete**
 * **Scope:** the assistant reads a pasta plan. It still creates only pizza and focaccia plans.
 * **Acceptance Criteria:**
   * Tests show that the description of a pasta plan has its amounts, eggs and steps, and no yeast or fermentation.

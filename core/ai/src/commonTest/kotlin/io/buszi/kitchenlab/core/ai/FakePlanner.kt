@@ -5,8 +5,10 @@ import io.buszi.kitchenlab.core.focaccia.FocacciaConfig
 import io.buszi.kitchenlab.core.math.dough.DoughConfig
 import io.buszi.kitchenlab.core.math.dough.DoughIngredientKeys
 import io.buszi.kitchenlab.core.math.dough.DoughPlanner
+import io.buszi.kitchenlab.core.math.dough.EggSize
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
+import io.buszi.kitchenlab.core.pasta.PastaConfig
 import io.buszi.kitchenlab.core.pizza.config.PizzaConfig
 import io.buszi.kitchenlab.core.pizza.config.PizzaStyle
 import io.buszi.kitchenlab.core.pizza.ingredient.PizzaIngredientKeys
@@ -18,7 +20,11 @@ import org.jetbrains.compose.resources.StringResource
 /** Texts are their own resource keys. */
 @OptIn(InternalResourceApi::class)
 class FakePlanner(override val id: String, title: String, tags: String) : DoughPlanner {
-    override val category = if (id == FocacciaConfig.PLANNER_ID) PlannerCategory.FOCACCIA else PlannerCategory.PIZZA
+    override val category = when (id) {
+        FocacciaConfig.PLANNER_ID -> PlannerCategory.FOCACCIA
+        PastaConfig.PLANNER_ID -> PlannerCategory.PASTA
+        else -> PlannerCategory.PIZZA
+    }
     override val titleRes = StringResource(title, title, emptySet())
     override val subtitleRes = StringResource("About $title", "About $title", emptySet())
     override val iconRes = DrawableResource("icon", emptySet())
@@ -31,6 +37,7 @@ class FakePlanner(override val id: String, title: String, tags: String) : DoughP
     override fun readConfig(configJson: String): DoughConfig? = when (id) {
         UnleavenedConfig.plannerId -> UnleavenedConfig
         FocacciaConfig.PLANNER_ID -> FocacciaConfig.fromJson(configJson)
+        PastaConfig.PLANNER_ID -> PastaConfig.fromJson(configJson)
         else -> PizzaConfig.fromJson(configJson)
     }
 
@@ -38,6 +45,7 @@ class FakePlanner(override val id: String, title: String, tags: String) : DoughP
 
     override suspend fun ingredientName(nameKey: String) = when (nameKey) {
         DoughIngredientKeys.FLOUR -> "Mąka"
+        EggSize.L.wholeKey -> "Jajka (L)"
         PizzaToppingKeys.MARGHERITA -> "Margherita"
         PizzaIngredientKeys.BASIL -> "Świeża bazylia"
         PizzaIngredientKeys.FIOR_DI_LATTE -> "Fior di latte"

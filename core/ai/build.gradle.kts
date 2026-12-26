@@ -15,6 +15,7 @@ kotlin {
             implementation(libs.kotlinx.serialization.core)
         }
         commonTest.dependencies {
+            implementation(project(":core:pasta"))
             implementation(libs.kotlinx.coroutines.test)
         }
     }

@@ -30,6 +30,7 @@ class GetSavedPlanUseCase(planRepository: PlanRepository, private val registry: 
         return PlanDetails(
             planId = plan.id,
             title = plan.title,
+            isCooked = planner.category.isCooked,
             summary = planner.describePlan(plan.configJson).orEmpty(),
             startAt = timeline.startAt.takeIf { bakeAt != null },
             bakeAt = bakeAt,

@@ -4,9 +4,11 @@ import io.buszi.kitchenlab.core.ai.model.ChecklistItem
 import io.buszi.kitchenlab.core.ai.model.PlanChecklist
 import io.buszi.kitchenlab.core.ai.model.rounded
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
+import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
 import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
 import io.buszi.kitchenlab.core.model.plan.SavedPlan
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 
 /** Reads saved plans with the ingredient names the user sees in the app. */
@@ -36,6 +38,15 @@ internal class PlanChecklistReader(
     suspend fun checklist(plan: SavedPlan) = PlanChecklist(
         planId = plan.id,
         planTitle = plan.title,
-        items = namedIngredients(plan).map { (name, item) -> ChecklistItem(name, item.amountGrams.rounded(), item.isChecked) },
+        items = namedIngredients(plan).map { (name, item) ->
+            ChecklistItem(
+                name = name,
+                amountGrams = item.amountGrams.rounded(),
+                isChecked = item.isChecked,
+                pieces = gramsPerPiece(item.nameKey)?.let { (item.amountGrams / it).roundToInt() },
+            )
+        },
     )
+
+    fun isCooked(plan: SavedPlan): Boolean = registry.planners.find { it.id == plan.plannerId }?.category?.isCooked == true
 }

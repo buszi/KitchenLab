@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.core.ai.usecase
 
 import io.buszi.kitchenlab.core.ai.model.DoughAmounts
+import io.buszi.kitchenlab.core.ai.model.EggAmounts
 import io.buszi.kitchenlab.core.ai.model.PlanStep
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
 import io.buszi.kitchenlab.core.database.repository.observeLastResultFor
@@ -30,18 +31,20 @@ class DescribeSavedPlanUseCase(
         val plan = getPlan(planId)
         val dough = plan.dough
         val lastBake = planRepository.observePlan(plan.planId).first()?.let { planRepository.observeLastResultFor(it).first() }
+        val startButton = if (plan.isCooked) "\"Start cooking\"" else "\"Start baking\""
         return buildString {
             appendLine("Title: ${plan.title}")
             if (plan.summary.isNotEmpty()) appendLine("Summary: ${plan.summary}")
             plan.startAt?.let { appendLine("Start: ${format(it)}") }
-            plan.bakeAt?.let { appendLine("Bake: ${format(it)}") }
-                ?: appendLine("This is a saved plan and not a bake, so it has no dates. The user picks them with the \"Start baking\" button.")
-            lastBake?.let { appendLine(lastResultText(it)) }
-            appendLine("Whole dough: ${format(dough.totalDoughGrams)} g, hydration ${format(dough.hydrationPercent)}%")
+            plan.bakeAt?.let { appendLine("${if (plan.isCooked) "Cook" else "Bake"}: ${format(it)}") }
+                ?: appendLine("This is a saved plan and not ${if (plan.isCooked) "being cooked" else "a bake"}, so it has no dates. The user picks them with the $startButton button.")
+            lastBake?.let { appendLine(lastResultText(it, plan.isCooked)) }
+            appendLine("Whole dough: ${format(dough.totalDoughGrams)} g${dough.hydrationPercent?.let { ", hydration ${format(it)}%" }.orEmpty()}")
             if (dough.doughPerPanGrams.isNotEmpty()) {
-                appendLine("Dough for each pan: ${dough.doughPerPanGrams.joinToString { "${format(it)} g" }}")
+                appendLine("Dough for each ${if (plan.isCooked) "dish" else "pan"}: ${dough.doughPerPanGrams.joinToString { "${format(it)} g" }}")
             }
             appendLine("To weigh for the whole dough: ${format(dough.total)}")
+            if ((dough.total.eggs?.yolks ?: 0) > 0) appendLine("Each yolk comes from an egg of its own, which the shopping list counts too.")
             dough.biga?.let {
                 appendLine("Biga, mixed first: ${format(it)}")
                 appendLine("Added to the ripe biga: ${format(dough.finalDough)}")
@@ -52,13 +55,18 @@ class DescribeSavedPlanUseCase(
                 appendLine("- ${index + 1}, ${set.name}: ${toppings.joinToString()}")
             }
             val isBaking = plan.bakeAt != null
-            val ticks = if (isBaking) "the only things to tick" else "which can be ticked only after \"Start baking\""
+            val ticks = if (isBaking) "the only things to tick" else "which can be ticked only after $startButton"
             appendLine(
                 if (plan.toppings.isEmpty()) "Shopping list, $ticks:"
                 else "Shopping list for all of them, $ticks. Dough ingredients and staples aren't on it:",
             )
             getChecklist(planId).items.forEach { item ->
-                val amount = if (item.amountGrams > 0) ": ${format(item.amountGrams)} g" else ""
+                val pieces = item.pieces
+                val amount = when {
+                    pieces != null -> ": $pieces pieces"
+                    item.amountGrams > 0 -> ": ${format(item.amountGrams)} g"
+                    else -> ""
+                }
                 val tick = when {
                     !isBaking -> ""
                     item.isChecked -> ", ticked"
@@ -74,11 +82,11 @@ class DescribeSavedPlanUseCase(
     }
 
     /** On one line, so that nothing in the note looks like another part of the plan. */
-    private fun lastResultText(bake: SavedPlanSummary): String {
+    private fun lastResultText(bake: SavedPlanSummary, isCooked: Boolean): String {
         val date = bake.bakedAt?.let { " on ${format(it)}" }.orEmpty()
         val rating = bake.result.rating?.let { "rated $it out of ${CookingResult.RATINGS.last}" }
         val note = bake.result.note.split(Regex("\\s+")).joinToString(" ").ifBlank { null }?.let { "the user's note says \"$it\"" }
-        return "Last time this plan was baked$date: ${listOfNotNull(rating, note).joinToString()}"
+        return "Last time this plan was ${if (isCooked) "cooked" else "baked"}$date: ${listOfNotNull(rating, note).joinToString()}"
     }
 
     private fun format(step: PlanStep): String {
@@ -96,11 +104,20 @@ class DescribeSavedPlanUseCase(
 
     private fun format(amounts: DoughAmounts) = listOf(
         "flour" to amounts.flourGrams,
+        "semolina" to amounts.semolinaGrams,
         "water" to amounts.waterGrams,
         "salt" to amounts.saltGrams,
         "fresh yeast" to amounts.freshYeastGrams,
         "olive oil" to amounts.oliveOilGrams,
-    ).filter { (_, grams) -> grams > 0 }.joinToString { (name, grams) -> "$name ${format(grams)} g" }
+    ).filter { (_, grams) -> grams > 0 }.map { (name, grams) -> "$name ${format(grams)} g" }
+        .plus(amounts.eggs?.let(::format).orEmpty())
+        .joinToString()
+
+    /** "3 whole eggs of size L (180 g without shells)" and "1 yolk of size L (20 g)" */
+    private fun format(eggs: EggAmounts): List<String> = listOfNotNull(
+        "${eggs.whole} whole ${if (eggs.whole == 1) "egg" else "eggs"} of size ${eggs.size} (${format(eggs.wholeGrams)} g without shells)".takeIf { eggs.whole > 0 },
+        "${eggs.yolks} ${if (eggs.yolks == 1) "yolk" else "yolks"} of size ${eggs.size} (${format(eggs.yolkGrams)} g)".takeIf { eggs.yolks > 0 },
+    )
 
     /** Not localized, because only the model reads it. */
     private fun format(number: Double) = number.toString().removeSuffix(".0")

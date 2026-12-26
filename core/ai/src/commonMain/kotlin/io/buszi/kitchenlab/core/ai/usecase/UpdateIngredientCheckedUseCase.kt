@@ -18,7 +18,7 @@ class UpdateIngredientCheckedUseCase(private val planRepository: PlanRepository,
     suspend operator fun invoke(planId: String, ingredientName: String, checked: Boolean): PlanChecklist {
         val plan = reader.plan(planId)
         require(plan.targetBakeAt != null) {
-            "\"${plan.title}\" is a saved plan, so nothing on it can be ticked. The user first has to tap \"Start baking\"."
+            "\"${plan.title}\" is a saved plan, so nothing on it can be ticked. The user first has to tap \"${if (reader.isCooked(plan)) "Start cooking" else "Start baking"}\"."
         }
         val matches = reader.namedIngredients(plan).matching(ingredientName) { (name, _) -> name }
         if (matches.isEmpty()) throw NoSuchElementException("\"${plan.title}\" has no ingredient called \"$ingredientName\"")

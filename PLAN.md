@@ -1101,6 +1101,61 @@ Every task updates SPEC.md, DESIGN.md and CLAUDE.md where they are affected.
 
 ---
 
+## Phase 24: More Doughs
+
+New doughs for the dough section, without new features. The phase stays open: each dough is added as tasks of its own, tested end to end in EN and PL with them, so there is no final pass.
+
+**Decisions about pasta:**
+
+* The size is given in dry pasta: servings and grams for each, 4 × 100 g at first. The fresh dough has as much flour and egg solids as that much dry pasta, which has 12.5% water.
+* For lasagna, the size is given by the dishes and the number of layers instead. The weight follows from the area and the thickness of the sheets, and the dry equivalent is shown too.
+* One planner with a switch, as for direct dough or biga. `Eggs` has a share of semolina from 0 to 100% of the flour, and `Water` is semolina and water.
+* The size of the eggs is a switch in the calculator, M at first or L, to match the eggs at hand.
+* As many whole eggs as fit, and yolks for the rest, all in whole pieces. The flour follows them, and the app shows the dry amount that really comes out.
+* No sauce or toppings, because pasta is a part of other recipes. No salt in the dough either, since it goes in the water.
+* It is cooked the same day: knead, rest, roll and cut, cook. No drying or freezing.
+
+### Task 24.1: Doughs Without Yeast (`:core:math`, `:core:planner`, `:core:ai`)
+
+* \[ \] **Task 24.1 Complete**
+* **Scope:** yeast, fermentation and toppings become optional for a dough, in the calculator, the saved plan and its texts.
+* **Acceptance Criteria:**
+  * Pizza and focaccia look and calculate as before, and old plans still open.
+
+### Task 24.2: Pasta Calculations (`:core:pasta`)
+
+* \[ \] **Task 24.2 Complete**
+* **Scope:** the dry equivalent, eggs and yolks of the chosen size, and the timeline.
+* **Acceptance Criteria:**
+  * Tests cover both modes, shares of semolina, whole pieces, and the smallest and largest amounts.
+  * The numbers were compared with published recipes.
+
+### Task 24.3: Pasta Planner (`:feature:pasta`)
+
+* \[ \] **Task 24.3 Complete**
+* **Scope:** the calculator, saved plan, timer and archive, with words that fit cooking instead of baking, such as `Start cooking`.
+* **Acceptance Criteria:**
+  * In EN and PL, a plan in each mode survives a restart, can be cooked and archived, comes back from the trash, and syncs.
+
+### Task 24.4: Lasagna Sheets (`:core:pasta`, `:feature:pasta`)
+
+* \[ \] **Task 24.4 Complete**
+* **Scope:** a switch between `Dry pasta` and `Lasagna`, which has dishes entered like the pans of a pizza, layers and the thickness of the sheets. Eggs, water and semolina work the same in both.
+* **Acceptance Criteria:**
+  * Tests cover dishes of several sizes and shapes, and the grams per cm² were compared with published recipes.
+  * In EN and PL, a lasagna plan does everything listed in 24.3.
+
+### Task 24.5: Pasta in the Assistant (`:core:ai`)
+
+* \[ \] **Task 24.5 Complete**
+* **Scope:** the assistant reads a pasta plan. It still creates only pizza and focaccia plans.
+* **Acceptance Criteria:**
+  * Tests show that the description of a pasta plan has its amounts, eggs and steps, and no yeast or fermentation.
+
+Every task updates SPEC.md, DESIGN.md and CLAUDE.md where they are affected.
+
+---
+
 ## Later, Not Planned Yet
 
 * Search across both sections, and *Make it again* on Home with the best-rated bakes and recipes.
@@ -1109,5 +1164,5 @@ Every task updates SPEC.md, DESIGN.md and CLAUDE.md where they are affected.
 * **More devices and other apps:** accounts, a web or desktop app and an MCP server on the API of Phase 22. Then also merging two versions of an item, asking which to keep, and live updates.
 * **Gemini saving recipes directly:** needs acceptance into Google's Connected Apps preview, a paid developer account and every version uploaded to Google Play's internal testing. Publishing isn't needed. Judged too complicated for now.
 * **Recipe from a link or free text:** read the recipe data many sites embed in their pages first, and use on-device AI only for the rest. The result always opens in the editor before it is saved.
-* Pasta dough calculator in the Dough section, linked from recipes such as lasagna. `DoughConfig` first needs to allow doughs without yeast and fermentation.
+* Filled pasta, and links from recipes such as lasagna to a dough.
 * Assistant on the recipe screen.

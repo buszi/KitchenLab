@@ -7,6 +7,7 @@
     <string name="stage_before_start">Przed startem</string>
     <string name="stop_timer">Zatrzymaj</string>
     <string name="time_to_bake">Pora piec</string>
+    <string name="time_to_cook">Pora gotować</string>
     <string name="stage_before_start_short">Czekaj</string>
     <string name="app_functions_description">Obliczanie ciasta na pizzę i focaccię, zapisywanie planów i odhaczanie składników</string>
     <string name="cooking_timer_channel">Minutniki w kuchni</string>

@@ -2,10 +2,14 @@ package io.buszi.kitchenlab.core.planner.text
 
 import io.buszi.kitchenlab.core.math.dough.DoughIngredientKeys
 import io.buszi.kitchenlab.core.math.dough.DoughStepKeys
+import io.buszi.kitchenlab.core.math.dough.EggSize
 import io.buszi.kitchenlab.core.planner.resources.Res
+import io.buszi.kitchenlab.core.planner.resources.eggs_l
+import io.buszi.kitchenlab.core.planner.resources.eggs_m
 import io.buszi.kitchenlab.core.planner.resources.flour
 import io.buszi.kitchenlab.core.planner.resources.olive_oil
 import io.buszi.kitchenlab.core.planner.resources.salt
+import io.buszi.kitchenlab.core.planner.resources.semolina
 import io.buszi.kitchenlab.core.planner.resources.step_bake
 import io.buszi.kitchenlab.core.planner.resources.step_bake_short
 import io.buszi.kitchenlab.core.planner.resources.step_bulk_rise
@@ -28,11 +32,18 @@ import io.buszi.kitchenlab.core.planner.resources.step_shape_balls
 import io.buszi.kitchenlab.core.planner.resources.step_shape_balls_short
 import io.buszi.kitchenlab.core.planner.resources.water
 import io.buszi.kitchenlab.core.planner.resources.yeast_manual
+import io.buszi.kitchenlab.core.planner.resources.yolks_l
+import io.buszi.kitchenlab.core.planner.resources.yolks_m
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 
 private val texts = mapOf(
     DoughIngredientKeys.FLOUR to Res.string.flour,
+    DoughIngredientKeys.SEMOLINA to Res.string.semolina,
+    EggSize.M.wholeKey to Res.string.eggs_m,
+    EggSize.M.yolkKey to Res.string.yolks_m,
+    EggSize.L.wholeKey to Res.string.eggs_l,
+    EggSize.L.yolkKey to Res.string.yolks_l,
     DoughIngredientKeys.WATER to Res.string.water,
     DoughIngredientKeys.SALT to Res.string.salt,
     DoughIngredientKeys.YEAST to Res.string.yeast_manual,

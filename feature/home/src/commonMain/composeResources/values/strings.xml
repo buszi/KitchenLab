@@ -10,7 +10,7 @@
     <string name="home_before_start">Not started</string>
     <string name="home_progress">%1$d/%2$d prepped</string>
     <string name="home_empty">Nothing planned</string>
-    <string name="home_empty_hint">Start baking one of your plans or plan a recipe, and it will show up here.</string>
+    <string name="home_empty_hint">Start one of your plans or plan a recipe, and it will show up here.</string>
     <string name="home_open_dough">DoughLab</string>
     <string name="home_open_recipes">Recipes</string>
     <string name="home_update_title">Version %1$s is ready</string>
@@ -21,7 +21,7 @@
     <string name="shopping_title">Shopping list</string>
     <string name="shopping_back">Back</string>
     <string name="shopping_done">You have everything</string>
-    <string name="shopping_done_hint">Ingredients of what you bake or plan next will show up here.</string>
+    <string name="shopping_done_hint">Ingredients of what you start or plan next will show up here.</string>
     <string name="shopping_for">%1$s, %2$s</string>
     <string name="home_settings">Settings</string>
     <string name="home_sync_failed">Your data isn’t being backed up</string>

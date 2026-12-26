@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.pasta
 
+import io.buszi.kitchenlab.core.math.dough.EggSize
 import kotlinx.serialization.Serializable
 
 /**

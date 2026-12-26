@@ -1,6 +1,6 @@
 # KitchenLab
 
-Local-first cooking app: dough planners (pizza and focaccia) and written recipes. The app is called KitchenLab, and DoughLab is its dough section. Only the signing key alias (`doughlab`) keeps the old name for good: don't rename it. Kotlin Multiplatform + Compose Multiplatform, Android-only target for now (Android 17 / API 37).
+Local-first cooking app: dough planners (pizza, focaccia and pasta) and written recipes. The app is called KitchenLab, and DoughLab is its dough section. Only the signing key alias (`doughlab`) keeps the old name for good: don't rename it. Kotlin Multiplatform + Compose Multiplatform, Android-only target for now (Android 17 / API 37).
 
 ## Source documents
 
@@ -47,8 +47,11 @@ Read the relevant section before starting a task; don't work from memory of them
 - AppFunctions live in `androidApp/.../appfunction`. KDoc there is read by agents, so keep ranges and defaults in it in step with the code, and document DTO properties inline. An omitted optional value arrives as null or empty, never as its declared default. Function IDs contain `BaseKitchenLabAppFunctionService`, so don't rename it.
 - AppFunctions are the tools of the in-app assistant and closed to other apps (`ACCESS_LEVEL_SELF`), so `adb` can list them but not run them. A new function needs that annotation, and one that changes data must also ask the user in `PlanTool`.
 - The assistant is `CulinaryAssistant` in `:core:ai`, implemented by `GeminiNanoAssistant` in `androidApp/.../assistant` and bound in `assistantModule` (`@Provided`, like the timer). It sends the whole open plan with every question (`DescribeSavedPlanUseCase`), so new plan data the model should know goes there, and only the functions in `PlanTool.NAMES` are given to it. Its calls are logged under `PlanTool`. The preview model sometimes writes a call into its answer instead of making it; `WrittenCallParser` finds those, and they go through `PlanTool` like the others. Emulators have no AICore, so the button is hidden there. To test the chat, run a copy of the project whose `ask` calls the tools directly, and use the test app, since R8 breaks ML Kit more easily than the rest.
-- `PizzaConfig` and `FocacciaConfig` are the saved plan formats. Create plans with `DoughConfig.toDraft`, so the app and AI save the same thing.
-- `:core:pasta` measures a dough by the dry pasta it stands for. Eggs are whole pieces and the flour follows them, so show `PastaDough.dryGrams`, not the amount the user asked for. The serial names of `PastaMode` and `EggSize` and the keys in `PastaStepKeys` are for saved plans: never rename them.
+- `PizzaConfig`, `FocacciaConfig` and `PastaConfig` are the saved plan formats. Create plans with `DoughConfig.toDraft`, so the app and AI save the same thing.
+- `:core:pasta` measures a dough by the dry pasta it stands for. Eggs are whole pieces and the flour follows them, so show `PastaDough.dryGrams`, not the amount the user asked for. The serial names of `PastaMode` and `EggSize` and the keys in `PastaStepKeys` are saved with plans: never rename them.
+- Eggs of any dough are `DoughEggs` in `:core:math`. Ingredients keep their weight in grams, and `gramsPerPiece` says which are counted, so show an amount with `gramsOrPiecesText`. Percentages are relative to `allFlourGrams`, which includes semolina.
+- What is cooked instead of baked has `PlannerCategory.isCooked`. In code it is still a bake, and only the words differ: `bakeTexts` in `:core:planner`, and elsewhere wherever `isCooked` is asked (the cards, the trash and the notification). A new text about baking needs both.
+- A dough without toppings puts what to buy for it in `DoughConfig.shopping`.
 - A Live Update shows about 6 characters per metric: use `stepShortTitle` there. Check it with `adb shell dumpsys notification --noredact` (`PROMOTED_ONGOING`, `MetricStyle`).
 - The app updates itself from GitHub releases: `AppUpdater` in `:core:model`, implemented in `androidApp/.../update` and bound in `updateModule` (`@Provided`, like the timer). It works only in the `release` build type, since the others have another signature or id. To test it, install a release build (`-Pkitchenlab.release=true`) signed with a throwaway key on a separate emulator, and serve a newer one signed with the same key. Both need `GitHubRelease.RELEASES_URL` changed to `http://127.0.0.1:<port>` with `adb reverse`, since Android 17 blocks local network addresses such as `10.0.2.2`.
 - The app's version is `kitchenlab` in `gradle/libs.versions.toml`. The user starts `.github/workflows/release.yml` by hand to release it as `v<version>`. The `versionCode` is calculated from it in both `androidApp/build.gradle.kts` and `GitHubRelease`: keep them the same. Raise the version only when the user asks.
@@ -113,7 +116,7 @@ Appium skips installing an APK whose `versionCode` is already on the device, so 
 - `commonMain` never imports `android.*` or `java.*`. Use `kotlin.uuid.Uuid`, `kotlinx.datetime`, `kotlinx.serialization`.
 - `:feature:*` depends only on `:core:*`, never on another feature. Only `:composeApp` aggregates features.
 - `:core:model`, `:core:math`, `:core:pizza`, `:core:focaccia` and `:core:pasta` have no UI or database dependencies (`StringResource` references are the one exception).
-- Before editing `:core:*` or `:feature:dough` for a feature, ask whether adding `:feature:pasta` would need the same edit. If so, put it behind `PlannerDescriptor`.
+- Before editing `:core:*` or `:feature:dough` for a feature, ask whether adding another dough would need the same edit. If so, put it behind `PlannerDescriptor`.
 - Pizza-only models and math go in `:core:pizza`, used only by `:feature:pizza` and `:core:ai`. A new category gets its own `:core:<category>` module, registered in `ModuleRulesPlugin.kt`. `:core:math` is for code any dough can use.
 - `:core:math` and `:core:<category>` formulas get `commonTest` coverage before any UI uses them.
 - Split screens into stateful `*Screen` (ViewModel) and stateless `*Content(uiState, onEvent)`.

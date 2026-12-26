@@ -29,4 +29,10 @@
         <item quantity="many">na %1$d blach</item>
         <item quantity="other">na %1$d blachy</item>
     </plurals>
+    <plurals name="serving_count_and_dry_weight">
+        <item quantity="one">%1$d porcja · %2$s suchego makaronu</item>
+        <item quantity="few">%1$d porcje · %2$s suchego makaronu</item>
+        <item quantity="many">%1$d porcji · %2$s suchego makaronu</item>
+        <item quantity="other">%1$d porcji · %2$s suchego makaronu</item>
+    </plurals>
 </resources>

@@ -15,10 +15,11 @@
     <string name="dough_tab_baking">W trakcie</string>
     <string name="dough_tab_plans">Plany</string>
     <string name="dough_tab_create">Nowy plan</string>
-    <string name="dough_baking_empty">Nic się nie piecze</string>
+    <string name="dough_baking_empty">Nic nie jest w trakcie</string>
     <string name="dough_results_in_other_tabs">Są wyniki w innych kartach.</string>
     <string name="dough_saved_plans_empty_hint">Tutaj pojawią się zapisane plany.</string>
     <string name="dough_no_results_hint">Spróbuj innego słowa lub kategorii.</string>
-    <string name="dough_baking_empty_hint">Otwórz jeden z planów, aby zacząć pieczenie.</string>
-    <string name="bake_archive_empty_hint">Tutaj trafią zakończone pieczenia.</string>
+    <string name="dough_baking_empty_hint">Otwórz jeden z planów, aby go zacząć.</string>
+    <string name="bake_archive_empty_hint">Tutaj trafi to, co zakończysz.</string>
+    <string name="dough_plan_cook_at">Gotowanie %1$s, %2$s</string>
 </resources>

@@ -2,6 +2,7 @@ package io.buszi.kitchenlab.core.math.dough
 
 import io.buszi.kitchenlab.core.math.timeline.PrepTimeline
 import io.buszi.kitchenlab.core.math.topping.shoppingList
+import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
 import io.buszi.kitchenlab.core.model.plan.PlanDraft
 import io.buszi.kitchenlab.core.model.time.TimeCalculator
 import io.buszi.kitchenlab.core.model.topping.ToppingSet
@@ -18,7 +19,9 @@ private val dinnerTime = LocalTime(19, 0)
 interface DoughConfig {
     val plannerId: String
     val batch: DoughBatch
-    val hydrationPercent: Double
+
+    /** Null if it says little about the dough, such as one with eggs. */
+    val hydrationPercent: Double?
 
     fun calculate(): DoughBreakdown
 
@@ -29,6 +32,12 @@ interface DoughConfig {
 
     /** How much of a [ToppingSet] each ball or pan needs, in the order of [batch]. Empty for a dough without toppings. */
     val toppingScales: List<Double> get() = emptyList()
+
+    /**
+     * What to buy for the dough itself. Empty if everything in it is always at home. Only for a dough without toppings,
+     * whose shopping list would have nothing else.
+     */
+    val shopping: List<IngredientItem> get() = emptyList()
 
     val hasToppings: Boolean get() = toppingScales.isNotEmpty()
 
@@ -52,7 +61,7 @@ interface DoughConfig {
             title = title.trim(),
             configJson = toJson(),
             toppings = toppings,
-            ingredients = shoppingList(toppings, toppingScales),
+            ingredients = shoppingList(toppings, toppingScales) + shopping,
         )
     }
 }

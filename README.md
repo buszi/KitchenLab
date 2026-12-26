@@ -2,7 +2,7 @@
 
 A local-first cooking app. Its Home shows everything being made or planned, and it has two sections:
 
-- **DoughLab:** dough calculators for pizza (Napoletana and Teglia alla Romana) and focaccia, topping planning, and prep timelines.
+- **DoughLab:** dough calculators for pizza (Napoletana and Teglia alla Romana), focaccia and fresh pasta, topping planning, and prep timelines.
 - **Recipes:** written recipes that scale by their main ingredient or servings.
 
 The app used to be called DoughLab. Versions up to 1.2.0 have a different application ID, so they can't be updated to KitchenLab: uninstall them and install the new one.

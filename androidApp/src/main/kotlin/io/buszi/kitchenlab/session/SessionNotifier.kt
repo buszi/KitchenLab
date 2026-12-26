@@ -63,7 +63,7 @@ class SessionNotifier(private val context: Context, private val plannerRegistry:
     /** Baking ends the session, so this is an ordinary notification. */
     fun showBake(session: FermentationSession) {
         val notification = builder(session)
-            .setContentTitle(context.getString(R.string.time_to_bake))
+            .setContentTitle(context.getString(if (categoryOf(session)?.isCooked == true) R.string.time_to_cook else R.string.time_to_bake))
             .setContentText(session.planTitle)
             .setAutoCancel(true)
             .build()
@@ -85,11 +85,14 @@ class SessionNotifier(private val context: Context, private val plannerRegistry:
     }
 
     private fun colorOf(session: FermentationSession): Int =
-        when (plannerRegistry.planners.find { it.id == session.plannerId }?.category) {
+        when (categoryOf(session)) {
             PlannerCategory.PIZZA -> R.color.category_pizza
             PlannerCategory.FOCACCIA -> R.color.category_focaccia
+            PlannerCategory.PASTA -> R.color.category_pasta
             else -> R.color.category_other
         }
+
+    private fun categoryOf(session: FermentationSession): PlannerCategory? = plannerRegistry.planners.find { it.id == session.plannerId }?.category
 
     private fun openPlan(session: FermentationSession): PendingIntent = PendingIntent.getActivity(
         context,

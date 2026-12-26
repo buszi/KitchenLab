@@ -1,9 +1,11 @@
 package io.buszi.kitchenlab.core.pasta
 
+import io.buszi.kitchenlab.core.math.dough.EggSize
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PastaCalculatorTest {
@@ -13,7 +15,7 @@ class PastaCalculatorTest {
     private fun eggs(servings: Int, grams: Double = 100.0, size: EggSize = EggSize.M) =
         PastaCalculator.calculate(PastaInput(servings = servings, dryGramsPerServing = grams, eggSize = size))
 
-    private fun PastaDough.pieces() = wholeEggs to yolks
+    private fun PastaDough.pieces() = eggs?.run { whole to yolks }
 
     /** Every size the calculator allows, in steps of 5 g for a serving. */
     private val allSizes = EggSize.entries.flatMap { size ->
@@ -29,7 +31,7 @@ class PastaCalculatorTest {
         assertEquals(407.0, dough.semolinaGrams, 0.5)
         assertEquals(203.5, dough.waterGrams, 0.5)
         assertEquals(0.0, dough.flourGrams)
-        assertEquals(0 to 0, dough.pieces())
+        assertNull(dough.eggs)
         assertEquals(400.0, dough.dryGrams, 0.001)
     }
 
@@ -51,10 +53,10 @@ class PastaCalculatorTest {
     fun freshDoughWeighsAboutOneAndAHalfTimesTheDryPasta() {
         // Cook's Illustrated: 24 oz of fresh pasta for 16 oz of dry. Nigella Lawson: 1.25 to 1.5 times as much.
         EggSize.entries.map { eggs(servings = 4, size = it) }.forEach {
-            assertTrue(it.totalGrams / it.dryGrams in 1.25..1.5, "$it")
+            assertTrue(it.toBreakdown().total.totalGrams / it.dryGrams in 1.25..1.5, "$it")
         }
         val withWater = PastaCalculator.calculate(water)
-        assertEquals(1.5, withWater.totalGrams / withWater.dryGrams, 0.03)
+        assertEquals(1.5, withWater.toBreakdown().total.totalGrams / withWater.dryGrams, 0.03)
     }
 
     @Test
@@ -79,7 +81,7 @@ class PastaCalculatorTest {
         val dough = eggs(servings = 1, grams = 50.0)
         assertEquals(0 to 1, dough.pieces())
         assertTrue(1000 / dough.flourGrams in 30.0..40.0, "$dough")
-        assertEquals(150.0 / 225, dough.yolkGrams / dough.flourGrams, 0.03)
+        assertEquals(150.0 / 225, dough.eggs!!.yolkGrams / dough.flourGrams, 0.03)
     }
 
     @Test
@@ -99,7 +101,7 @@ class PastaCalculatorTest {
         allSizes.forEach { input ->
             val dough = PastaCalculator.calculate(input)
             assertTrue(abs(dough.dryGrams - input.dryGrams) <= 21, "$input gives ${dough.dryGrams} g")
-            assertTrue(dough.wholeEggs + dough.yolks > 0 && dough.yolks <= 2, "$input gives $dough")
+            assertTrue(dough.eggs!!.run { whole + yolks > 0 && yolks <= 2 }, "$input gives $dough")
         }
     }
 

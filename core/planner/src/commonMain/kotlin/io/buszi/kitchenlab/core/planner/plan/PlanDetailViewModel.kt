@@ -11,6 +11,8 @@ import io.buszi.kitchenlab.core.database.repository.observeLastResultFor
 import io.buszi.kitchenlab.core.math.dough.DoughConfig
 import io.buszi.kitchenlab.core.math.dough.DoughIngredientKeys
 import io.buszi.kitchenlab.core.math.dough.DoughPlanner
+import io.buszi.kitchenlab.core.math.dough.EggSize
+import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
 import io.buszi.kitchenlab.core.math.dough.toIngredients
 import io.buszi.kitchenlab.core.math.topping.countWith
 import io.buszi.kitchenlab.core.math.topping.withToppings
@@ -331,6 +333,7 @@ class PlanDetailViewModel(
             isChecked = isChecked,
             portionCount = if (isAddedByHand) 0 else portions.countWith(nameKey),
             isAddedByHand = isAddedByHand,
+            gramsPerPiece = gramsPerPiece(nameKey),
         )
     }
 
@@ -366,10 +369,11 @@ class PlanDetailViewModel(
     private companion object {
         val DOUGH_KEYS = listOf(
             DoughIngredientKeys.FLOUR,
+            DoughIngredientKeys.SEMOLINA,
             DoughIngredientKeys.WATER,
             DoughIngredientKeys.SALT,
             DoughIngredientKeys.YEAST,
             DoughIngredientKeys.DOUGH_OIL,
-        )
+        ) + EggSize.entries.flatMap { listOf(it.wholeKey, it.yolkKey) }
     }
 }

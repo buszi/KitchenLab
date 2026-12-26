@@ -35,7 +35,7 @@ Although the initial target is **Android only (`minSdk = 37`, Android 17)**, the
 
 ## 3. Multi-Module Architecture
 
-The app uses a **plugin-style modular architecture**. Adding a future culinary category (e.g., `:feature:pasta`, `:feature:sourdough`) MUST NOT modify existing feature modules, database core logic, search logic, or AppFunctions routing.
+The app uses a **plugin-style modular architecture**. Adding a future culinary category (e.g., `:feature:sourdough`) MUST NOT modify existing feature modules, database core logic, search logic, or AppFunctions routing.
 
 ```text
 :androidApp                  // Android Application, MainActivity, Manifest, AppFunctions Service, Live Updates controller
@@ -56,6 +56,7 @@ The app uses a **plugin-style modular architecture**. Adding a future culinary c
 :feature:dough               // Global searchable planner catalog + active saved plans list
 :feature:pizza               // MVP plugin: Napoletana & Teglia alla Romana calculators + topping/ingredient planner
 :feature:focaccia            // Focaccia calculator
+:feature:pasta               // Pasta calculator
 :feature:recipes             // Written recipes: list, editor and recipe screen
 :core:syncmodel              // Models of the sync API, shared by the app and the server
 :server                      // Ktor server for backup and sync, a JVM application
@@ -63,7 +64,7 @@ The app uses a **plugin-style modular architecture**. Adding a future culinary c
 // Planned in Phase 22:
 :feature:settings            // Settings and the sync screen
 // Future drop-in plugins:
-// :feature:pasta
+// :feature:sourdough
 ```
 
 ### Strict Dependency Rules
@@ -84,11 +85,12 @@ Every culinary planner registers itself via a shared interface so DoughLab's cat
 
 ```kotlin
 enum class PlannerCategory {
-    PIZZA, BREAD, FOCACCIA, PASTA, OTHER
+    PIZZA, BREAD, FOCACCIA, PASTA, OTHER;
+    val isCooked: Boolean // Cooked rather than baked, which changes the words
 }
 
 enum class IngredientRole {
-    FLOUR, WATER, YEAST, SALT, FAT, PREFERMENT, SAUCE, CHEESE, TOPPING, OTHER
+    FLOUR, WATER, YEAST, SALT, FAT, PREFERMENT, SAUCE, CHEESE, TOPPING, OTHER, EGG
 }
 
 @Serializable
@@ -149,7 +151,7 @@ interface PlannerDescriptor {
   * DoughLab's catalog & category filters.
   * Global search across titles, subtitles, categories, and localized tags (EN & PL).
   * AI tool discovery (`listAvailablePlanners`).
-* `:composeApp` aggregates all modules in one root `@Module(includes = [ModelKoinModule::class, DatabaseKoinModule::class, AiKoinModule::class, PlannerKoinModule::class, HomeKoinModule::class, DoughKoinModule::class, PizzaKoinModule::class, FocacciaKoinModule::class, RecipesKoinModule::class])`. Adding another feature only requires adding its Koin module to `includes` and registering its routes and entries in `AppNavigation.kt`.
+* `:composeApp` aggregates all modules in one root `@Module(includes = [ModelKoinModule::class, DatabaseKoinModule::class, AiKoinModule::class, PlannerKoinModule::class, HomeKoinModule::class, DoughKoinModule::class, PizzaKoinModule::class, FocacciaKoinModule::class, PastaKoinModule::class, RecipesKoinModule::class])`. Adding another feature only requires adding its Koin module to `includes` and registering its routes and entries in `AppNavigation.kt`.
 * Enable Koin compile-time safety (`arg("KOIN_CONFIG_CHECK", "true")` in KSP) to catch missing bindings at build time. The check runs per Gradle module, so a feature's `@Module` must list in `includes` the Koin modules of the `:core:*` modules it injects from.
 
 ---
@@ -162,7 +164,7 @@ interface PlannerDescriptor {
 * **Category Chips:** Dynamic filter chips derived from registered `PlannerCategory` values.
 * **Tabs:** Plans being baked, saved plans and planners each have a tab. Search and chips filter all of them. The chosen tab survives process death.
 * **Plans Tab:** Lists saved plans (e.g., *"Friday Napoletana – 4 balls"*) with quick access to the prep/shopping checklist and fermentation timeline.
-* **Baking Tab:** Lists plans being baked separately, with their bake time (see 5.4).
+* **In progress Tab:** Lists plans being baked or cooked separately, with their bake time (see 5.4).
 * **Archive:** A button next to the search opens the finished bakes of all categories, with a search of its own by title and note (see 5.4).
 
 ### 5.2 Pizza Module (`:feature:pizza`)
@@ -217,7 +219,7 @@ One planner (`focaccia`) for a soft, very wet focaccia, using `:core:focaccia`:
 
 #### Pasta calculations (`:core:pasta`)
 
-The module has no planner yet. `PastaCalculator` turns a `PastaInput` into a `PastaDough`:
+`PastaCalculator` turns a `PastaInput` into a `PastaDough`:
 
 * **Size:** servings (default `4`, range `1..12`) and grams of dry pasta for each (default `100` g, range `50..150`). Dry pasta has 12.5% water. Flour and semolina count with 14% water, a whole egg with 76.15% and a yolk with 52.3%, so `dry = (flour × 0.86 + whole egg × 0.2385 + yolk × 0.477) / 0.875`.
 * **`WATER`:** semolina with 50% water. 400 g dry is 407 g of semolina and 203 g of water.
@@ -225,6 +227,15 @@ The module has no planner yet. `PastaCalculator` turns a `PastaInput` into a `Pa
 * **Whole pieces:** as many whole eggs as fit and up to two yolks, or one more whole egg if that comes closer to the chosen amount. There is always at least one yolk. The flour follows the eggs, so the result can differ from the chosen amount by up to about 20 g of dry pasta: 400 g gives 4 eggs of size M and 364 g of flour, which is 412 g.
 * **Timeline (`PastaTimeline`):** knead 15 min, rest 30 min, roll and cut 30 min, then cook. The times are typical ones and don't depend on the amount.
 * Compared with recipes: 400 g of semolina with 200 g of water, 50 to 60 g of egg for 100 g of flour, 30 to 40 yolks for a kilogram of flour, and 1.25 to 1.5 times as much fresh pasta as dry (here 1.37 with whole eggs and 1.53 with water).
+
+#### Pasta planner (`:feature:pasta`)
+
+One planner (`pasta`) for both modes, cooked instead of baked:
+
+* **Inputs:** servings and dry pasta for each, a switch between `Eggs` and `Water`, and for eggs their size and the share of semolina.
+* **Results:** the total and each ingredient, with eggs and yolks in pieces and their weight below, and the dry pasta that really comes out.
+* **Shopping list:** flour, semolina and eggs, one for each yolk too. There are no toppings. Eggs are saved in grams under a key for each size, and `gramsPerPiece` turns them back into pieces wherever they are shown.
+* **Words:** `PlannerCategory.isCooked` picks them, such as *"Start cooking"* and *"Time to cook"*. In the code and database it is a bake like any other, so the archive, photos, timer, sync and trash work the same.
 
 ### 5.4 Baking and the Active Fermentation Timer (Live Updates)
 
@@ -234,7 +245,7 @@ The module has no planner yet. `PastaCalculator` turns a `PastaInput` into a `Pa
 * A saved plan and an active bake show the date, rating and note of the last finished bake of the same plan that has a result (`PlanRepository.observeLastResultFor`). Tapping it opens that bake in the archive. Bakes started before database version 4 don't know their plan, so they are only in the archive.
 * *"Bake again"* on an archived bake starts a new one as it was made then: the same dough, toppings and list, without ticks, result or photos (`PlanRepository.startBake` with the id of the bake). It belongs to the same plan, which may be changed or deleted by now. If the plan was changed, the sheet says so and opens today's version. Toppings changed only in the bake don't count, so the plan must also have been saved after the bake was started.
 * Several bakes can be active at once, even of the same plan. Any of them can start an active fermentation session.
-* One session runs at a time; starting another replaces it. It ends with a "Time to bake" notification, and swiping the Live Update away keeps the timer running without it.
+* One session runs at a time; starting another replaces it. It ends with a "Time to bake" or "Time to cook" notification, and swiping the Live Update away keeps the timer running without it.
 * Exposed in `commonMain` via a `FermentationSessionTracker` interface so Android renders it as an **Android 17 Live Update (`MetricStyle`)**, displaying up to 3 live metrics (e.g., **Stage:** *Cold Ferment*, **Remaining:** *14h 20m*, **Target:** *4°C*) with semantic colors on the status bar, lock screen, and Always-On Display.
 
 ### 5.5 Recipes (`:feature:recipes`)
@@ -545,7 +556,7 @@ The tools of the in-app assistant (8.3), built with `androidx.appfunctions`. The
 2. **Unit Test Math First:** All `:core:math` and `:core:<category>` formulas (baker's %, biga flour-water subtraction, Teglia pan area, yeast estimation) MUST have deterministic unit tests in `commonTest` before wiring UI.
 3. **Stateful vs. Stateless Compose:** Separate `*Screen` (injects Koin ViewModel, collects `StateFlow`) from `*Content` (pure stateless composable taking `UiState` + event lambdas) for easy previews and testing.
 4. **No Hardcoded Strings:** Every visible label, error, unit suffix, and search tag goes into both `values/strings.xml` (EN) and `values-pl/strings.xml` (PL).
-5. **Preserve Plugin Decoupling:** Before adding code to `:feature:dough` or `:core:*`, ask: *"Will this need editing when `:feature:pasta` is added?"* If yes, abstract it behind `PlannerDescriptor` or `:core:model`.
+5. **Preserve Plugin Decoupling:** Before adding code to `:feature:dough` or `:core:*`, ask: *"Will this need editing when `:feature:sourdough` is added?"* If yes, abstract it behind `PlannerDescriptor` or `:core:model`.
 
 ### Recommended Execution Phases
 

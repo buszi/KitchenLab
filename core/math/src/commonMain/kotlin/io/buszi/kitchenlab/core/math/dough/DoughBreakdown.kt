@@ -10,8 +10,8 @@ data class DoughBreakdown(
     val biga: DoughPortion?,
     val finalDough: DoughPortion,
 ) {
-    val effectiveHydrationPercent: Double get() = total.waterGrams / total.flourGrams * 100.0
+    val effectiveHydrationPercent: Double get() = total.waterGrams / total.allFlourGrams * 100.0
 
     /** Fresh yeast relative to all the flour, also when it is mixed into a biga. */
-    val yeastPercent: Double get() = total.yeastGrams / total.flourGrams * 100.0
+    val yeastPercent: Double get() = total.yeastGrams / total.allFlourGrams * 100.0
 }

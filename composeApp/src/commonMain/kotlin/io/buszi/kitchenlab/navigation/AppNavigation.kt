@@ -35,6 +35,8 @@ import io.buszi.kitchenlab.feature.dough.doughEntries
 import io.buszi.kitchenlab.feature.dough.doughRoutes
 import io.buszi.kitchenlab.feature.home.homeEntries
 import io.buszi.kitchenlab.feature.home.homeRoutes
+import io.buszi.kitchenlab.feature.pasta.pastaEntries
+import io.buszi.kitchenlab.feature.pasta.pastaRoutes
 import io.buszi.kitchenlab.feature.pizza.pizzaEntries
 import io.buszi.kitchenlab.feature.pizza.pizzaRoutes
 import io.buszi.kitchenlab.feature.recipes.CookingRoute
@@ -51,7 +53,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.modules.plus
 import org.koin.compose.koinInject
 
-internal val appRoutes = homeRoutes + doughRoutes + pizzaRoutes + focacciaRoutes + recipesRoutes + settingsRoutes
+internal val appRoutes = homeRoutes + doughRoutes + pizzaRoutes + focacciaRoutes + pastaRoutes + recipesRoutes + settingsRoutes
 
 private val savedStateConfiguration = SavedStateConfiguration { serializersModule = appRoutes }
 
@@ -106,6 +108,7 @@ internal fun AppNavigation(
         doughEntries(onOpen = navigator::open, onBack = navigator::goBack)
         pizzaEntries(onOpen = navigator::open, onBack = navigator::goBack, onReplace = navigator::replaceCurrent)
         focacciaEntries(onOpen = navigator::open, onBack = navigator::goBack, onReplace = navigator::replaceCurrent)
+        pastaEntries(onOpen = navigator::open, onBack = navigator::goBack, onReplace = navigator::replaceCurrent)
         recipesEntries(onOpen = navigator::open, onBack = navigator::goBack, onReplace = navigator::replaceCurrent)
         settingsEntries(onOpen = navigator::open, onBack = navigator::goBack)
     }

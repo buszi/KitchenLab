@@ -15,14 +15,17 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.math.dough.DoughBatch
 import io.buszi.kitchenlab.core.math.dough.DoughConfig
+import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
 import io.buszi.kitchenlab.core.planner.plan.model.PlanDetailUiState
 import io.buszi.kitchenlab.core.planner.plan.previewPlan
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
+import io.buszi.kitchenlab.core.planner.preview.PreviewEggDoughConfig
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.plan_biga_portion
 import io.buszi.kitchenlab.core.ui.component.IngredientRow
 import io.buszi.kitchenlab.core.ui.component.ListSegment
 import io.buszi.kitchenlab.core.ui.component.SegmentedList
+import io.buszi.kitchenlab.core.ui.format.gramsOrPiecesText
 import io.buszi.kitchenlab.core.ui.format.gramsText
 import io.buszi.kitchenlab.core.ui.format.percentText
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
@@ -46,13 +49,15 @@ internal fun DoughTab(plan: PlanDetailUiState.Ready, modifier: Modifier = Modifi
             plan.dough.forEachIndexed { index, item ->
                 key(item.id) {
                     ListSegment(index, plan.dough.size) {
+                        val gramsPerPiece = gramsPerPiece(item.nameKey)
                         IngredientRow(
                             name = plan.nameOf(item.nameKey),
-                            amount = gramsText(item.amountGrams),
+                            amount = gramsOrPiecesText(item.amountGrams, gramsPerPiece),
                             checked = false,
                             onCheckedChange = null,
                             modifier = Modifier.testTag(item.nameKey),
-                            bakersPercentage = item.bakersPercentage?.let { percentText(it, decimals = if (it < 1) 2 else 1) },
+                            supportingText = if (gramsPerPiece == null) null else gramsText(item.amountGrams),
+                            bakersPercentage = item.bakersPercentage?.takeIf { gramsPerPiece == null }?.let { percentText(it, decimals = if (it < 1) 2 else 1) },
                             icon = plan.look.iconOf(item.nameKey),
                             contentPadding = PaddingValues(horizontal = Spacing.cardPadding, vertical = 8.dp),
                         )
@@ -83,4 +88,10 @@ private fun portionsText(config: DoughConfig): String? {
 @Composable
 private fun DoughTabPreview() {
     PreviewSurface { DoughTab(previewPlan(PreviewDoughConfig.twoPans), Modifier.padding(16.dp)) }
+}
+
+@PreviewLightDark
+@Composable
+private fun EggDoughTabPreview() {
+    PreviewSurface { DoughTab(previewPlan(PreviewEggDoughConfig), Modifier.padding(16.dp)) }
 }

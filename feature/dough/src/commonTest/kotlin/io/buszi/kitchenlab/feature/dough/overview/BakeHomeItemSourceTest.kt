@@ -90,6 +90,9 @@ class BakeHomeItemSourceTest {
             assertEquals("name-cheese" to true, name to isChecked)
             assertEquals(ToppingTexts(320.0), texts)
         }
+        val eggs = IngredientItem("eggs", "ingredient_eggs_m", amountGrams = 200.0, role = IngredientRole.EGG)
+        saved.value = bake.copy(ingredients = listOf(eggs))
+        assertEquals(ToppingTexts(200.0, gramsPerPiece = 50.0), source.observeShopping().first().single().ingredients.single().texts)
         source.setIngredientChecked("bake", "cheese", isChecked = false)
         assertEquals(listOf("cheese" to false), repository.ticks)
 

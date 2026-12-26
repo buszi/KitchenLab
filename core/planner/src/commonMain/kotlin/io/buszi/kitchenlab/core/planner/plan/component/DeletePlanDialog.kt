@@ -8,12 +8,10 @@ import io.buszi.kitchenlab.core.planner.plan.previewArchivedBake
 import io.buszi.kitchenlab.core.planner.plan.previewPlan
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
 import io.buszi.kitchenlab.core.planner.resources.Res
-import io.buszi.kitchenlab.core.planner.resources.bake_archived_delete_message
-import io.buszi.kitchenlab.core.planner.resources.bake_delete_message
-import io.buszi.kitchenlab.core.planner.resources.bake_delete_title
 import io.buszi.kitchenlab.core.planner.resources.delete_plan_message
 import io.buszi.kitchenlab.core.planner.resources.delete_plan_title
 import io.buszi.kitchenlab.core.planner.resources.dialog_delete
+import io.buszi.kitchenlab.core.planner.text.bakeTexts
 import io.buszi.kitchenlab.core.ui.component.KitchenLabDialog
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import io.buszi.kitchenlab.core.ui.resources.ic_delete
@@ -26,7 +24,7 @@ import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 internal fun DeletePlanDialog(plan: PlanDetailUiState.Ready, onDelete: () -> Unit, onDismiss: () -> Unit) {
     KitchenLabDialog(
         icon = painterResource(CoreRes.drawable.ic_delete),
-        title = stringResource(if (plan.isBaking || plan.archived != null) Res.string.bake_delete_title else Res.string.delete_plan_title),
+        title = stringResource(if (plan.isBaking || plan.archived != null) plan.look.category.bakeTexts.deleteTitle else Res.string.delete_plan_title),
         confirmText = stringResource(Res.string.dialog_delete),
         confirmTag = "btn_confirm_delete",
         onConfirm = onDelete,
@@ -35,8 +33,8 @@ internal fun DeletePlanDialog(plan: PlanDetailUiState.Ready, onDelete: () -> Uni
     ) {
         Text(
             when {
-                plan.archived != null -> stringResource(Res.string.bake_archived_delete_message)
-                plan.isBaking -> stringResource(Res.string.bake_delete_message)
+                plan.archived != null -> stringResource(plan.look.category.bakeTexts.archivedDeleteMessage)
+                plan.isBaking -> stringResource(plan.look.category.bakeTexts.deleteMessage)
                 else -> stringResource(Res.string.delete_plan_message, plan.title)
             },
         )

@@ -1,0 +1,17 @@
+<resources>
+    <string name="planner_pasta_title">Świeży makaron</string>
+    <string name="planner_pasta_subtitle">Jajka lub woda · wg suchej wagi</string>
+    <string name="planner_pasta_tags">włoska, makaron, kluski, jajka, jajeczny, semolina, durum, tagliatelle, fettuccine, pappardelle, orecchiette, ciasto</string>
+    <string name="calculator_title">Kalkulator makaronu</string>
+    <string name="servings">Porcje</string>
+    <string name="dry_grams">Suchy na porcję</string>
+    <string name="semolina_share">Semolina w mące</string>
+    <string name="step_knead">Wyrób ciasto</string>
+    <string name="step_rest">Ciasto odpoczywa</string>
+    <string name="step_roll_and_cut">Rozwałkuj i pokrój</string>
+    <string name="step_cook">Gotowanie</string>
+    <string name="step_knead_short">Wyrób</string>
+    <string name="step_rest_short">Pauza</string>
+    <string name="step_roll_and_cut_short">Wałkuj</string>
+    <string name="step_cook_short">Gotuj</string>
+</resources>

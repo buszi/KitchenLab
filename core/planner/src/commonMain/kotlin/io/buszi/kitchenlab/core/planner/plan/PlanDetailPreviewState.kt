@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.core.planner.plan
 
 import io.buszi.kitchenlab.core.math.dough.DoughConfig
+import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
 import io.buszi.kitchenlab.core.math.dough.toIngredients
 import io.buszi.kitchenlab.core.math.topping.countWith
 import io.buszi.kitchenlab.core.math.topping.shoppingList
@@ -16,6 +17,7 @@ import io.buszi.kitchenlab.core.planner.plan.model.TimelineStepUi
 import io.buszi.kitchenlab.core.planner.plan.model.ToppingSetOrigin
 import io.buszi.kitchenlab.core.planner.plan.model.ToppingSetUi
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
+import io.buszi.kitchenlab.core.planner.preview.PreviewEggDoughConfig
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivedUi
 import io.buszi.kitchenlab.core.ui.component.PrepTimelineStatus
 import io.buszi.kitchenlab.core.ui.resources.ic_flour
@@ -37,12 +39,12 @@ internal fun previewPlan(config: DoughConfig, isBaking: Boolean = true): PlanDet
         names = timeline.steps.map { it.titleKey }.plus(dough.map { it.nameKey }).plus("ingredient_cheese").associateWith { it.toSampleName() },
         portions = toppings.zip(config.toppingScales) { set, scale -> set.scaled(scale) },
         toppingSets = config.classicToppings.map { ToppingSetUi(it, ToppingSetOrigin.CLASSIC) },
-        shoppingList = shoppingList(toppings, config.toppingScales).mapIndexed { index, item ->
-            ShoppingItemUi(item.nameKey, item.nameKey, item.amountGrams, isChecked = index == 0, toppings.countWith(item.nameKey), isAddedByHand = false)
+        shoppingList = shoppingList(toppings, config.toppingScales).plus(config.shopping).mapIndexed { index, item ->
+            ShoppingItemUi(item.nameKey, item.nameKey, item.amountGrams, isChecked = index == 0, toppings.countWith(item.nameKey), isAddedByHand = false, gramsPerPiece(item.nameKey))
         } + ShoppingItemUi("drinks", "Lemonade", 0.0, isChecked = false, portionCount = 0, isAddedByHand = true),
         timer = if (isBaking) PlanTimer.READY else PlanTimer.UNAVAILABLE,
         isBaking = isBaking,
-        look = PlanLook(PlannerCategory.PIZZA, CoreRes.drawable.ic_flour, doughStepIcons + doughIngredientIcons),
+        look = PlanLook(if (config is PreviewEggDoughConfig) PlannerCategory.PASTA else PlannerCategory.PIZZA, CoreRes.drawable.ic_flour, doughStepIcons + doughIngredientIcons),
         steps = timeline.steps.mapIndexed { index, step ->
             TimelineStepUi(
                 titleKey = step.titleKey,

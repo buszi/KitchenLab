@@ -139,4 +139,23 @@
     <string name="bake_archived_delete_message">Pieczenie, jego ocenę, notatkę i zdjęcia można przez 90 dni przywrócić z kosza w Ustawieniach. Zapisane plany się nie zmienią.</string>
     <string name="bake_again">Upiecz ponownie</string>
     <string name="plan_changed_since">Plan zmienił się od tamtej pory.</string>
+    <string name="semolina">Semolina</string>
+    <string name="eggs">Jajka</string>
+    <string name="yolks">Żółtka</string>
+    <string name="eggs_m">Jajka (M)</string>
+    <string name="eggs_l">Jajka (L)</string>
+    <string name="yolks_m">Żółtka (M)</string>
+    <string name="yolks_l">Żółtka (L)</string>
+    <string name="cook_start">Zacznij gotowanie</string>
+    <string name="cook_again">Ugotuj ponownie</string>
+    <string name="cook_time">Pora gotowania</string>
+    <string name="schedule_cook_in_past">Pora gotowania już minęła.</string>
+    <string name="schedule_start_and_cook">Start %1$s · Gotowanie %2$s</string>
+    <string name="cook_schedule_hint">Od startu do gotowania: %1$s. Zmień jedno, a drugie się dopasuje.</string>
+    <string name="cook_plan_duration">Od startu do gotowania: %1$s</string>
+    <string name="cook_finish_title">Zakończyć to gotowanie?</string>
+    <string name="cook_delete">Usuń gotowanie</string>
+    <string name="cook_delete_title">Usunąć to gotowanie?</string>
+    <string name="cook_delete_message">Gotowanie można przez 90 dni przywrócić z kosza w Ustawieniach, ale bez minutnika. Zapisane plany się nie zmienią.</string>
+    <string name="cook_archived_delete_message">Gotowanie, jego ocenę, notatkę i zdjęcia można przez 90 dni przywrócić z kosza w Ustawieniach. Zapisane plany się nie zmienią.</string>
 </resources>

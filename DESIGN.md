@@ -170,9 +170,9 @@
 
 1. **Top Search Bar:** `KitchenLabSearchBar` with localized placeholder (*"Search planners or saved plans"*). Filters all tabs at once. An icon button beside it (`ic_history`) opens the archive of bakes.
 2. **Category Filter Row:** Horizontally scrollable row of connected `ToggleButton`s, of which the chosen one is round (`All`, `Pizza`, `Bread`, `Focaccia`, `Pasta` — dynamically populated from `PlannerRegistry`), each with the icon of its first planner. Filters all tabs too.
-3. **Tabs:** `Baking`, `Plans` and `New plan`, underlined, each with the number of its items in a small `secondaryContainer` pill. `New plan` has one only while filtering. A tab without items shows an `EmptyState`, which says so if a search has matches in other tabs.
-   * It starts on `Baking` if something is baking, else on `Plans`, or on `New plan` if there are none. Saving a plan leads to `Plans`, starting a bake to `Baking`, and ending the last bake back to `Plans`.
-4. **Baking Tab:**
+3. **Tabs:** `In progress`, `Plans` and `New plan`, underlined, each with the number of its items in a small `secondaryContainer` pill. `New plan` has one only while filtering. A tab without items shows an `EmptyState`, which says so if a search has matches in other tabs.
+   * It starts on `In progress` if something is there, else on `Plans`, or on `New plan` if there are none. Saving a plan leads to `Plans`, starting a bake to `In progress`, and ending the last bake back to `Plans`.
+4. **In Progress Tab:**
    * **Active Fermentation Banner (Conditional):** `MetricStripCard` shown only when a fermentation timer is running. Tapping opens the active plan's Timeline tab.
    * Bakes, the next one first, on cards filled with their category's colour, with their bake time and a `ProgressWave` for the shopping list (`1/3 prepped`). Tapping opens the Timeline tab.
 5. **Plans Tab:** Plans kept as templates, without dates. They stay here while they are being baked.
@@ -203,6 +203,8 @@
 
 **Focaccia Calculator (`:feature:focaccia`):** The same frame without a mode switcher. Inputs as in Teglia mode, with a hydration slider of `70..100` (chips `75%`, `80%`, `90%`, `100%`) and a surface factor of `0.60–1.30 g/cm²`.
 
+**Pasta Calculator (`:feature:pasta`):** The same frame without fermentation. A row of steppers for **Servings** (`4`) and **Dry pasta each** (`100 g`), then under `Dough` a `SegmentedControl` (`Eggs` | `Water`). With eggs, a second one for their size (`Eggs (M)` | `Eggs (L)`) and a slider for the semolina (`0..100`, chips `0%`, `30%`, `50%`, `100%`) unfold below. The results say `4 servings · 412 g of dry pasta`, and eggs and yolks are shown in pieces with their grams where the others have a percentage.
+
 ### Screen 3: Plan Detail — Checklist & Timeline (`:core:planner`)
 
 **Layout:** `Scaffold` with a top bar whose title shrinks into it while scrolling. The header scrolls away, the tabs stay at the top, and their pages can be swiped. A page always starts at its top, even if the last one was scrolled far down. A floating `"Ask Assistant"` extended FAB / pill.
@@ -211,6 +213,7 @@
    * Delete button in the top bar, with a confirmation dialog.
    * Plan title (`Friday Napoletana`) in the top bar. Everything else is on one big card in the category's colour: the planner's `ShapeIcon`, the batch (`4 balls × 260 g`), chips (`65%`, `Biga`), and the times and buttons below. The main button takes the whole width.
    * **Saved plan:** the total time (`Takes 24 h from start to baking`) and a `"Start baking"` button.
+   * **Pasta** has the words and icon of cooking everywhere: `Start cooking` with a pot, `Start Sat 17:45 · Cook Sat 19:00`, `Cook again`. It has no chips, since the batch says it all.
    * **From a plan to a bake:** the screen stays and turns into the bake: the sheet slides away, the icon turns around once, the dates and buttons change in the same place, and the tabs move to the timeline.
    * **While baking:** `Start Wed 19:00 · Bake Sat 19:00`, a prominent `"Start Live Timer"` button and a `"Finish"` text button, which opens the finish sheet and then leads back to where it was opened from. The delete button is for a bake started by mistake, and its dialog says that the plan stays.
    * **In the archive:** the day of the bake with its year, the planned `Start … · Bake …` line, and a `ResultCard` above the tabs. The tabs look the same but can only be read: no checkboxes, edit, add, remove or share buttons, and no assistant. Every stage of the timeline is completed. The main button is `Bake again`, which opens the start baking sheet under that name. The archived bake turns into the new one in the same place.
@@ -222,7 +225,7 @@
    * **Shopping list:** `IngredientRow`s with total grams and `for 4 pizzas`, ticked with instant Room persistence while baking and without checkboxes in a saved plan, and an `Add item` button. While baking, a `ProgressWave` above the rows shows how much is ready (`1 of 3 ready`). A share button is next to the heading, disabled when there is nothing left to buy. Only items added by hand have a remove button. A line above says that essentials aren't listed.
    * **Toppings sheet:** the classic and own sets, each with the icons of its ingredients above their names and an edit button, the current one ticked, and `Create your own`. Choosing one closes the sheet.
    * **Toppings editor:** covers the screen, so that a swipe can't lose what was typed. A name, then for each ingredient a card with its icon and name, grams for this ball or pan, an `Always at home` chip and a remove button. Own sets can be deleted and changed classics restored.
-   * **Dough Tab:** Flour, Water, Salt, Yeast and Oil as `ListSegment`s without a checkbox, leaving out what isn't in the dough, with a line above saying what goes into the biga, or how much dough each of several pans gets.
+   * **Dough Tab:** Flour, Water, Salt, Yeast and Oil as `ListSegment`s without a checkbox, leaving out what isn't in the dough, with a line above saying what goes into the biga, or how much dough each of several pans gets. Eggs are in pieces, with their grams under the name.
 4. **Timeline Tab:**
    * Vertical list of `PrepTimelineItem`s with dates and the current stage highlighted while baking. Otherwise each shows how long after the start it begins (`After 2 h`).
 5. **Assistant Action:**

@@ -1132,7 +1132,7 @@ New doughs for the dough section, without new features. The phase stays open: ea
 
 ### Task 24.3: Pasta Planner (`:feature:pasta`)
 
-* \[ \] **Task 24.3 Complete**
+* \[x\] **Task 24.3 Complete**
 * **Scope:** the calculator, saved plan, timer and archive, with words that fit cooking instead of baking, such as `Start cooking`.
 * **Acceptance Criteria:**
   * In EN and PL, a plan in each mode survives a restart, can be cooked and archived, comes back from the trash, and syncs.

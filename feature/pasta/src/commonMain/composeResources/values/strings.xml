@@ -1,0 +1,17 @@
+<resources>
+    <string name="planner_pasta_title">Fresh pasta</string>
+    <string name="planner_pasta_subtitle">Eggs or water · by dry weight</string>
+    <string name="planner_pasta_tags">italian, pasta, noodles, egg, eggs, semolina, durum, tagliatelle, fettuccine, pappardelle, orecchiette, dough</string>
+    <string name="calculator_title">Pasta calculator</string>
+    <string name="servings">Servings</string>
+    <string name="dry_grams">Dry pasta each</string>
+    <string name="semolina_share">Semolina in the flour</string>
+    <string name="step_knead">Knead the dough</string>
+    <string name="step_rest">Let the dough rest</string>
+    <string name="step_roll_and_cut">Roll and cut</string>
+    <string name="step_cook">Cook</string>
+    <string name="step_knead_short">Knead</string>
+    <string name="step_rest_short">Rest</string>
+    <string name="step_roll_and_cut_short">Roll</string>
+    <string name="step_cook_short">Cook</string>
+</resources>

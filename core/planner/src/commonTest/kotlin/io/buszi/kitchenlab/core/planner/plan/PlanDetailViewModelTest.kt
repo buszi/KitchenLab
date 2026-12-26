@@ -3,6 +3,7 @@ package io.buszi.kitchenlab.core.planner.plan
 import androidx.lifecycle.SavedStateHandle
 import io.buszi.kitchenlab.core.math.dough.DoughIngredientKeys
 import io.buszi.kitchenlab.core.math.dough.DoughStepKeys
+import io.buszi.kitchenlab.core.math.dough.EggSize
 import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
 import io.buszi.kitchenlab.core.model.ingredient.IngredientRole
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
@@ -24,6 +25,7 @@ import io.buszi.kitchenlab.core.planner.plan.model.ToppingSetDraft
 import io.buszi.kitchenlab.core.planner.plan.model.ToppingSetOrigin
 import io.buszi.kitchenlab.core.planner.plan.model.ToppingSetUi
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
+import io.buszi.kitchenlab.core.planner.preview.PreviewEggDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.PreviewUnleavenedDoughConfig
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivePhotosUi
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivedUi
@@ -168,6 +170,13 @@ class PlanDetailViewModelTest {
         assertEquals(mapOf(DoughIngredientKeys.FLOUR to 400.0, DoughIngredientKeys.WATER to 200.0), ready.dough.associate { it.nameKey to it.amountGrams })
         assertEquals(listOf(DoughIngredientKeys.FLOUR to false, "Lemonade" to true), ready.shoppingList.map { it.nameKey to it.isAddedByHand })
         assertEquals(listOf(DoughStepKeys.MIX_DOUGH, DoughStepKeys.SHAPE_BALLS, DoughStepKeys.BAKE), ready.steps.map { it.titleKey })
+    }
+
+    @Test
+    fun theShoppingListOfADoughWithEggsCountsThem() {
+        val draft = PreviewEggDoughConfig.toDraft("Friday")
+        assertEquals(listOf(DoughIngredientKeys.FLOUR, DoughIngredientKeys.SEMOLINA, EggSize.L.wholeKey, EggSize.L.yolkKey), draft.ingredients.map { it.nameKey })
+        assertTrue(draft.ingredients.none { it.role == IngredientRole.OTHER }, "They can't be removed like those added by hand")
     }
 
     @Test

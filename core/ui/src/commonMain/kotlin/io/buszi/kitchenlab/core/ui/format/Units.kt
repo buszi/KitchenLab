@@ -16,6 +16,14 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun gramsText(grams: Double): String = stringResource(Res.string.unit_grams, rememberNumberFormat().formatGrams(grams))
 
+/** "250 g", or only "4" for something that is counted. Empty when there is no amount. */
+@Composable
+fun gramsOrPiecesText(grams: Double, gramsPerPiece: Double?): String = when {
+    grams <= 0 -> ""
+    gramsPerPiece != null -> rememberNumberFormat().format(grams / gramsPerPiece)
+    else -> gramsText(grams)
+}
+
 @Composable
 fun percentText(percent: Double, decimals: Int = 1): String =
     stringResource(Res.string.unit_percent, rememberNumberFormat().format(percent, decimals))
@@ -43,7 +51,9 @@ fun durationText(minutes: Int): String {
 }
 
 /** [percentText] for use outside of Compose. */
-suspend fun loadPercentText(percent: Double, decimals: Int = 1): String {
-    val format = NumberFormat(getString(Res.string.number_decimal_separator), getString(Res.string.number_grouping_separator))
-    return getString(Res.string.unit_percent, format.format(percent, decimals))
-}
+suspend fun loadPercentText(percent: Double, decimals: Int = 1): String = getString(Res.string.unit_percent, loadNumberFormat().format(percent, decimals))
+
+/** [gramsText] for use outside of Compose. */
+suspend fun loadGramsText(grams: Double): String = getString(Res.string.unit_grams, loadNumberFormat().formatGrams(grams))
+
+private suspend fun loadNumberFormat() = NumberFormat(getString(Res.string.number_decimal_separator), getString(Res.string.number_grouping_separator))

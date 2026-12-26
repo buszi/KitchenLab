@@ -139,4 +139,23 @@
     <string name="bake_archived_delete_message">You can bring the bake, its rating, note and photos back from the trash in Settings for 90 days. Your saved plans stay as they are.</string>
     <string name="bake_again">Bake again</string>
     <string name="plan_changed_since">The plan has changed since then.</string>
+    <string name="semolina">Semolina</string>
+    <string name="eggs">Eggs</string>
+    <string name="yolks">Yolks</string>
+    <string name="eggs_m">Eggs (M)</string>
+    <string name="eggs_l">Eggs (L)</string>
+    <string name="yolks_m">Yolks (M)</string>
+    <string name="yolks_l">Yolks (L)</string>
+    <string name="cook_start">Start cooking</string>
+    <string name="cook_again">Cook again</string>
+    <string name="cook_time">When to cook</string>
+    <string name="schedule_cook_in_past">The time to cook has already passed.</string>
+    <string name="schedule_start_and_cook">Start %1$s · Cook %2$s</string>
+    <string name="cook_schedule_hint">Takes %1$s from start to cooking. Change either one and the other follows.</string>
+    <string name="cook_plan_duration">Takes %1$s from start to cooking</string>
+    <string name="cook_finish_title">Finish this cooking?</string>
+    <string name="cook_delete">Delete cooking</string>
+    <string name="cook_delete_title">Delete this cooking?</string>
+    <string name="cook_delete_message">You can bring it back from the trash in Settings for 90 days, but not its timer. Your saved plans stay as they are.</string>
+    <string name="cook_archived_delete_message">You can bring it back from the trash in Settings for 90 days, with its rating, note and photos. Your saved plans stay as they are.</string>
 </resources>

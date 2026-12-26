@@ -2,6 +2,7 @@ package io.buszi.kitchenlab.core.planner.icon
 
 import io.buszi.kitchenlab.core.math.dough.DoughIngredientKeys
 import io.buszi.kitchenlab.core.math.dough.DoughStepKeys
+import io.buszi.kitchenlab.core.math.dough.EggSize
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.ic_bake
 import io.buszi.kitchenlab.core.planner.resources.ic_cold
@@ -10,6 +11,7 @@ import io.buszi.kitchenlab.core.planner.resources.ic_mix
 import io.buszi.kitchenlab.core.planner.resources.ic_pans
 import io.buszi.kitchenlab.core.planner.resources.ic_proof
 import io.buszi.kitchenlab.core.planner.resources.ic_rise
+import io.buszi.kitchenlab.core.ui.resources.ic_egg
 import io.buszi.kitchenlab.core.ui.resources.ic_flour
 import io.buszi.kitchenlab.core.ui.resources.ic_oil
 import io.buszi.kitchenlab.core.ui.resources.ic_salt
@@ -34,9 +36,10 @@ internal val doughStepIcons = mapOf(
 /** Icons of the ingredients every dough has. */
 internal val doughIngredientIcons = mapOf(
     DoughIngredientKeys.FLOUR to CoreRes.drawable.ic_flour,
+    DoughIngredientKeys.SEMOLINA to CoreRes.drawable.ic_flour,
     DoughIngredientKeys.WATER to CoreRes.drawable.ic_water,
     DoughIngredientKeys.SALT to CoreRes.drawable.ic_salt,
     DoughIngredientKeys.YEAST to CoreRes.drawable.ic_yeast,
     DoughIngredientKeys.DOUGH_OIL to CoreRes.drawable.ic_oil,
     DoughIngredientKeys.TOPPING_OIL to CoreRes.drawable.ic_oil,
-)
+) + EggSize.entries.flatMap { listOf(it.wholeKey, it.yolkKey) }.associateWith { CoreRes.drawable.ic_egg }

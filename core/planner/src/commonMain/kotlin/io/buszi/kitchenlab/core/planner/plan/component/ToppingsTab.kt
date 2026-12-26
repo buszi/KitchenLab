@@ -52,7 +52,7 @@ import io.buszi.kitchenlab.core.ui.component.SegmentedListScope
 import io.buszi.kitchenlab.core.ui.component.ShapeIcon
 import io.buszi.kitchenlab.core.ui.component.ShareListButton
 import io.buszi.kitchenlab.core.ui.component.Unfold
-import io.buszi.kitchenlab.core.ui.format.gramsText
+import io.buszi.kitchenlab.core.ui.format.gramsOrPiecesText
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import io.buszi.kitchenlab.core.ui.resources.ic_add
 import io.buszi.kitchenlab.core.ui.resources.ic_basket
@@ -164,7 +164,7 @@ private fun shoppingLines(plan: PlanDetailUiState.Ready): List<String> =
     plan.shoppingList.filterNot { plan.isBaking && it.isChecked }.map { listLine(plan.nameOf(it.nameKey), amountText(it)) }
 
 @Composable
-private fun amountText(item: ShoppingItemUi): String = if (item.grams > 0) gramsText(item.grams) else ""
+private fun amountText(item: ShoppingItemUi): String = gramsOrPiecesText(item.grams, item.gramsPerPiece)
 
 /** @param onClick null if the toppings can't be changed. */
 @Composable

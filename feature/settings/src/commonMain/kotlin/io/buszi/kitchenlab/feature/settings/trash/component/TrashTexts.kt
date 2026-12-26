@@ -9,6 +9,7 @@ import io.buszi.kitchenlab.feature.settings.resources.trash_gone
 import io.buszi.kitchenlab.feature.settings.resources.trash_item_text
 import io.buszi.kitchenlab.feature.settings.resources.trash_name_taken
 import io.buszi.kitchenlab.feature.settings.resources.trash_type_bake
+import io.buszi.kitchenlab.feature.settings.resources.trash_type_cooking
 import io.buszi.kitchenlab.feature.settings.resources.trash_type_photo
 import io.buszi.kitchenlab.feature.settings.resources.trash_type_plan
 import io.buszi.kitchenlab.feature.settings.resources.trash_type_planned_recipe
@@ -20,12 +21,12 @@ import io.buszi.kitchenlab.feature.settings.trash.model.TrashItemUi
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun typeText(type: ItemType): String = stringResource(
-    when (type) {
+private fun typeText(item: TrashItemUi): String = stringResource(
+    when (item.type) {
         ItemType.RECIPE -> Res.string.trash_type_recipe
         ItemType.PLANNED_RECIPE -> Res.string.trash_type_planned_recipe
         ItemType.PLAN -> Res.string.trash_type_plan
-        ItemType.BAKE -> Res.string.trash_type_bake
+        ItemType.BAKE -> if (item.isCooked) Res.string.trash_type_cooking else Res.string.trash_type_bake
         ItemType.TOPPING_SET -> Res.string.trash_type_topping_set
         ItemType.TAG -> Res.string.trash_type_tag
         ItemType.PHOTO -> Res.string.trash_type_photo
@@ -33,12 +34,12 @@ internal fun typeText(type: ItemType): String = stringResource(
 )
 
 @Composable
-internal fun nameOf(item: TrashItemUi): String = item.name ?: typeText(item.type)
+internal fun nameOf(item: TrashItemUi): String = item.name ?: typeText(item)
 
 /** "Recipe · deleted Sat 26 Dec" */
 @Composable
 internal fun deletedText(item: TrashItemUi): String =
-    stringResource(Res.string.trash_item_text, typeText(item.type), rememberDateFormat().day(item.deletedAt))
+    stringResource(Res.string.trash_item_text, typeText(item), rememberDateFormat().day(item.deletedAt))
 
 @Composable
 internal fun problemText(problem: TrashProblem): String = when (problem) {

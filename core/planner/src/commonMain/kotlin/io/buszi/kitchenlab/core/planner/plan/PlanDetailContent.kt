@@ -41,18 +41,19 @@ import io.buszi.kitchenlab.core.planner.plan.component.TimelineTab
 import io.buszi.kitchenlab.core.planner.plan.component.ToppingsSheet
 import io.buszi.kitchenlab.core.planner.plan.component.ToppingsTab
 import io.buszi.kitchenlab.core.planner.plan.model.PlanDetailUiState
+import io.buszi.kitchenlab.core.planner.plan.model.PlanLook
 import io.buszi.kitchenlab.core.planner.plan.model.PlanTab
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
+import io.buszi.kitchenlab.core.planner.preview.PreviewEggDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.PreviewUnleavenedDoughConfig
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.ask_assistant
-import io.buszi.kitchenlab.core.planner.resources.bake_delete
 import io.buszi.kitchenlab.core.planner.resources.bake_finish_message
-import io.buszi.kitchenlab.core.planner.resources.bake_finish_title
 import io.buszi.kitchenlab.core.planner.resources.delete_plan
 import io.buszi.kitchenlab.core.planner.resources.navigate_back
 import io.buszi.kitchenlab.core.planner.resources.photo_of_plan
 import io.buszi.kitchenlab.core.planner.resources.plan_not_found
+import io.buszi.kitchenlab.core.planner.text.bakeTexts
 import io.buszi.kitchenlab.core.ui.archive.ArchivePhotos
 import io.buszi.kitchenlab.core.ui.archive.model.LastResultUi
 import io.buszi.kitchenlab.core.ui.component.EditResultSheet
@@ -167,6 +168,7 @@ internal fun PlanDetailContent(
     if (plan != null) ToppingsSheet(plan, openPortion, onEvent, onClose = { openPortion = null })
     StartBakingSheet(
         schedule = plan?.newBake,
+        texts = (plan?.look ?: PlanLook()).category.bakeTexts,
         isAgain = plan?.archived != null,
         onOpenPlan = plan?.changedPlanId?.let { planId ->
             {
@@ -178,7 +180,7 @@ internal fun PlanDetailContent(
     )
     FinishSheet(
         isOpen = isFinishing,
-        title = stringResource(Res.string.bake_finish_title),
+        title = stringResource((plan?.look ?: PlanLook()).category.bakeTexts.finishTitle),
         message = stringResource(Res.string.bake_finish_message),
         onFinish = { result, photoIds ->
             isFinishing = false
@@ -237,7 +239,7 @@ private fun PlanTopBar(plan: PlanDetailUiState.Ready?, scrollBehavior: TopAppBar
         actions = {
             if (plan != null) {
                 IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes(), modifier = Modifier.testTag("btn_delete_plan")) {
-                    Icon(painterResource(CoreRes.drawable.ic_delete), stringResource(if (plan.isBaking || plan.archived != null) Res.string.bake_delete else Res.string.delete_plan))
+                    Icon(painterResource(CoreRes.drawable.ic_delete), stringResource(if (plan.isBaking || plan.archived != null) plan.look.category.bakeTexts.delete else Res.string.delete_plan))
                 }
             }
         },
@@ -260,6 +262,12 @@ private fun SavedBigaDoughPreview() {
 @Composable
 private fun UnleavenedDoughPreview() {
     PreviewSurface { PlanDetailContent(previewPlan(PreviewUnleavenedDoughConfig), {}, {}, {}, {}, {}) }
+}
+
+@PreviewLightDark
+@Composable
+private fun EggDoughPreview() {
+    PreviewSurface { PlanDetailContent(previewPlan(PreviewEggDoughConfig), {}, {}, {}, {}, {}) }
 }
 
 @PreviewLightDark

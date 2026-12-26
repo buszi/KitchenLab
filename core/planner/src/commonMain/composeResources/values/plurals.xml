@@ -19,4 +19,8 @@
         <item quantity="one">for %1$d pan</item>
         <item quantity="other">for %1$d pans</item>
     </plurals>
+    <plurals name="serving_count_and_dry_weight">
+        <item quantity="one">%1$d serving · %2$s of dry pasta</item>
+        <item quantity="other">%1$d servings · %2$s of dry pasta</item>
+    </plurals>
 </resources>

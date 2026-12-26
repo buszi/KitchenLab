@@ -1,8 +1,9 @@
 package io.buszi.kitchenlab.core.math.dough
 
-/** Localization keys of the ingredients every dough has. Stored with saved plans, so never rename them. */
+/** Localization keys of the ingredients of doughs. Those of eggs are in [EggSize]. Stored with saved plans, so never rename them. */
 object DoughIngredientKeys {
     const val FLOUR = "ingredient_flour"
+    const val SEMOLINA = "ingredient_semolina"
     const val WATER = "ingredient_water"
     const val SALT = "ingredient_salt"
     const val YEAST = "ingredient_yeast"

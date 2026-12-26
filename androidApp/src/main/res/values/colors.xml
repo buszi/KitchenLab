@@ -4,5 +4,6 @@
     <!-- Accents of the dough categories, as in the app's theme. -->
     <color name="category_pizza">#B04F2C</color>
     <color name="category_focaccia">#7A5C2E</color>
+    <color name="category_pasta">#5C6E58</color>
     <color name="category_other">#5C6E58</color>
 </resources>

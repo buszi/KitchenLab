@@ -8,6 +8,7 @@ import io.buszi.kitchenlab.core.sync.SyncKoinModule
 import io.buszi.kitchenlab.feature.focaccia.FocacciaKoinModule
 import io.buszi.kitchenlab.feature.dough.DoughKoinModule
 import io.buszi.kitchenlab.feature.home.HomeKoinModule
+import io.buszi.kitchenlab.feature.pasta.PastaKoinModule
 import io.buszi.kitchenlab.feature.pizza.PizzaKoinModule
 import io.buszi.kitchenlab.feature.recipes.RecipesKoinModule
 import io.buszi.kitchenlab.feature.settings.SettingsKoinModule
@@ -23,6 +24,7 @@ import org.koin.core.annotation.Module
         DoughKoinModule::class,
         PizzaKoinModule::class,
         FocacciaKoinModule::class,
+        PastaKoinModule::class,
         RecipesKoinModule::class,
         SettingsKoinModule::class,
         PlannerKoinModule::class,

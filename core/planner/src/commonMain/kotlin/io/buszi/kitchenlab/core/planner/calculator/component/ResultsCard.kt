@@ -39,9 +39,11 @@ import io.buszi.kitchenlab.core.math.dough.DoughConfig
 import io.buszi.kitchenlab.core.math.dough.DoughPortion
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorUiState
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
+import io.buszi.kitchenlab.core.planner.preview.PreviewEggDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.PreviewUnleavenedDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.previewState
 import io.buszi.kitchenlab.core.planner.resources.Res
+import io.buszi.kitchenlab.core.planner.resources.eggs
 import io.buszi.kitchenlab.core.planner.resources.flour
 import io.buszi.kitchenlab.core.planner.resources.olive_oil_short
 import io.buszi.kitchenlab.core.planner.resources.preferment_biga
@@ -50,14 +52,17 @@ import io.buszi.kitchenlab.core.planner.resources.result_hide_biga
 import io.buszi.kitchenlab.core.planner.resources.result_show_biga
 import io.buszi.kitchenlab.core.planner.resources.result_total
 import io.buszi.kitchenlab.core.planner.resources.salt
+import io.buszi.kitchenlab.core.planner.resources.semolina
 import io.buszi.kitchenlab.core.planner.resources.water
 import io.buszi.kitchenlab.core.planner.resources.yeast
+import io.buszi.kitchenlab.core.planner.resources.yolks
 import io.buszi.kitchenlab.core.planner.text.batchText
 import io.buszi.kitchenlab.core.ui.component.RollingText
 import io.buszi.kitchenlab.core.ui.component.Unfold
 import io.buszi.kitchenlab.core.ui.format.gramsText
 import io.buszi.kitchenlab.core.ui.format.percentText
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
+import io.buszi.kitchenlab.core.ui.resources.ic_egg
 import io.buszi.kitchenlab.core.ui.resources.ic_flour
 import io.buszi.kitchenlab.core.ui.resources.ic_oil
 import io.buszi.kitchenlab.core.ui.resources.ic_salt
@@ -119,7 +124,7 @@ internal fun ResultsCard(uiState: CalculatorUiState<DoughConfig>, modifier: Modi
             val total = amounts(breakdown.total).filter { it.grams > 0 }
             ProportionBar(total.map { BarPart(it.tag, it.grams, it.color) }, height = 12.dp)
             Row {
-                for (amount in total) Total(amount, breakdown.total.flourGrams)
+                for (amount in total) Total(amount, breakdown.total.allFlourGrams)
             }
             if (biga != null) {
                 Unfold(showsBiga) { BigaTable(biga, breakdown.finalDough) }
@@ -135,13 +140,19 @@ internal fun ResultsCard(uiState: CalculatorUiState<DoughConfig>, modifier: Modi
     }
 }
 
-/** @property color marks the ingredient in the bar and on its icon. */
-private class Amount(val label: StringResource, val tag: String, val grams: Double, val color: Color, val icon: DrawableResource)
+/**
+ * @property color marks the ingredient in the bar and on its icon.
+ * @property pieces for what is counted, instead of its percentage.
+ */
+private class Amount(val label: StringResource, val tag: String, val grams: Double, val color: Color, val icon: DrawableResource, val pieces: Int? = null)
 
 @Composable
 private fun amounts(portion: DoughPortion): List<Amount> = with(MaterialTheme.colorScheme) {
     listOf(
         Amount(Res.string.flour, "flour", portion.flourGrams, primary, CoreRes.drawable.ic_flour),
+        Amount(Res.string.semolina, "semolina", portion.semolinaGrams, tertiary, CoreRes.drawable.ic_flour),
+        Amount(Res.string.eggs, "eggs", portion.eggs?.wholeGrams ?: 0.0, secondary, CoreRes.drawable.ic_egg, portion.eggs?.whole),
+        Amount(Res.string.yolks, "yolks", portion.eggs?.yolkGrams ?: 0.0, onSurfaceVariant, CoreRes.drawable.ic_egg, portion.eggs?.yolks),
         Amount(Res.string.water, "water", portion.waterGrams, secondary, CoreRes.drawable.ic_water),
         Amount(Res.string.olive_oil_short, "oil", portion.oilGrams, tertiary, CoreRes.drawable.ic_oil),
         Amount(Res.string.salt, "salt", portion.saltGrams, onSurfaceVariant, CoreRes.drawable.ic_salt),
@@ -150,7 +161,7 @@ private fun amounts(portion: DoughPortion): List<Amount> = with(MaterialTheme.co
 }
 
 @Composable
-private fun RowScope.Total(amount: Amount, flourGrams: Double) {
+private fun RowScope.Total(amount: Amount, allFlourGrams: Double) {
     Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(painterResource(amount.icon), contentDescription = null, Modifier.size(18.dp), tint = amount.color)
         Text(
@@ -161,14 +172,14 @@ private fun RowScope.Total(amount: Amount, flourGrams: Double) {
             autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = MaterialTheme.typography.labelSmall.fontSize, stepSize = 0.5.sp),
         )
         RollingText(
-            text = gramsText(amount.grams),
-            modifier = Modifier.testTag("result_${amount.tag}_grams"),
+            text = amount.pieces?.toString() ?: gramsText(amount.grams),
+            modifier = Modifier.testTag("result_${amount.tag}_${if (amount.pieces == null) "grams" else "pieces"}"),
             style = MaterialTheme.typography.titleMedium.tabular(),
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 16.sp, stepSize = 1.sp),
         )
         RollingText(
-            text = percentText(amount.grams / flourGrams * 100, decimals = 2),
+            text = if (amount.pieces == null) percentText(amount.grams / allFlourGrams * 100, decimals = 2) else gramsText(amount.grams),
             style = MaterialTheme.typography.labelSmall.tabular(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -217,6 +228,7 @@ private fun ResultsCardPreview() {
             ResultsCard(previewState(PreviewDoughConfig(usesBiga = true)))
             ResultsCard(previewState(PreviewDoughConfig.twoPans))
             ResultsCard(previewState(PreviewUnleavenedDoughConfig))
+            ResultsCard(previewState(PreviewEggDoughConfig))
         }
     }
 }

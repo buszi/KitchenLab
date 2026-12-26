@@ -70,6 +70,62 @@ class SyncTest(AppTest):
         self.assertEqual(documents, self.server.documents())
         self.check_changes_on_both_sides()
 
+    def test_pasta_comes_back_in_english(self):
+        self.check_pasta("en-US")
+
+    def test_pasta_comes_back_in_polish(self):
+        self.check_pasta("pl-PL")
+
+    def check_pasta(self, locale: str):
+        """A plan in each mode and one that is being cooked."""
+        app = self.app
+        app.start_fresh(locale)
+        app.tap("planner_card_pasta")
+        app.tap("pasta_water")
+        self.save_plan("Orecchiette")
+        app.tap("btn_back")
+        app.tap("home_tab_create")
+        app.tap("planner_card_pasta")
+        app.tap("egg_size_l")
+        app.tap("semolina_preset_30")
+        self.save_plan("Tagliatelle")
+        app.tap("btn_start_baking")
+        app.tap("btn_confirm_baking")
+        app.wait_for("btn_finish_bake")
+        app.tap("tab_toppings")
+        app.tap("ingredient_eggs_l")
+        self.connect()
+        self.wait_for_kinds({"plan": 3})
+        before = self.pasta_screens()
+        documents = self.server.documents()
+
+        app.start_fresh(locale)
+        self.connect()
+        app.wait_until(lambda: app.is_shown("btn_sync_now") and app.attribute("btn_sync_now", "enabled") == "true", "the first sync to end", 30)
+        self.assertEqual(before, self.pasta_screens())
+        self.sync_now()
+        self.assertEqual(documents, self.server.documents())
+
+    def pasta_screens(self) -> list[list[str]]:
+        app = self.app
+        found = []
+        self.leave_to_section("section_dough")
+        for title in ("Orecchiette", "Tagliatelle"):
+            app.tap("home_tab_plans")
+            app.type("home_search_bar", title)
+            app.expect_text("home_tab_plans_count", "1")
+            app.tap("saved_plan_card")
+            app.expect_text("plan_title", title)
+            for tab in ("tab_dough", "tab_toppings"):
+                app.tap(tab)
+                found.append(self.texts())
+            app.tap("btn_back")
+            app.tap("home_search_bar_clear")
+        app.tap("home_tab_baking")
+        self.assertIn("1/3", app.text("saved_plan_progress"))
+        found.append(self.texts())
+        return found
+
     def check_changes_on_both_sides(self):
         """Another device changes a recipe, and the phone deletes a plan while the server is off."""
         app = self.app

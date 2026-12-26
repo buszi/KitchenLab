@@ -13,8 +13,9 @@ import io.buszi.kitchenlab.core.model.planner.PlannerCategory
 /**
  * @property title null for a photo, which has none. That of a topping set may be a localization key.
  * @property category of the dough a topping set is for.
+ * @property plannerId of a plan or bake.
  */
-data class ItemDescription(val type: ItemType, val title: String?, val category: PlannerCategory? = null)
+data class ItemDescription(val type: ItemType, val title: String?, val category: PlannerCategory? = null, val plannerId: String? = null)
 
 /** Null if the document can't be read, as one from a newer version of the app. */
 fun DeletedItem.describe(): ItemDescription? = try {
@@ -23,7 +24,7 @@ fun DeletedItem.describe(): ItemDescription? = try {
         SyncKind.TOPPING_SET -> read<ToppingSetDocument>().let { set ->
             ItemDescription(ItemType.TOPPING_SET, set.name, PlannerCategory.entries.find { it.name == set.category })
         }
-        SyncKind.PLAN -> read<PlanDocument>().let { ItemDescription(if (it.targetBakeEpochMillis == null) ItemType.PLAN else ItemType.BAKE, it.title) }
+        SyncKind.PLAN -> read<PlanDocument>().let { ItemDescription(if (it.targetBakeEpochMillis == null) ItemType.PLAN else ItemType.BAKE, it.title, plannerId = it.plannerId) }
         SyncKind.RECIPE -> ItemDescription(ItemType.RECIPE, read<RecipeDocument>().title)
         SyncKind.PLANNED_RECIPE -> ItemDescription(ItemType.PLANNED_RECIPE, read<PlannedRecipeDocument>().title)
         SyncKind.PHOTO -> read<PhotoDocument>().let { ItemDescription(ItemType.PHOTO, title = null) }

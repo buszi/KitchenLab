@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.pasta
 
+import io.buszi.kitchenlab.core.math.dough.DoughEggs
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -49,9 +50,7 @@ object PastaCalculator {
         return PastaDough(
             flourGrams = allFlour - semolina,
             semolinaGrams = semolina,
-            wholeEggs = wholeEggs,
-            yolks = yolks,
-            eggSize = input.eggSize,
+            eggs = DoughEggs(input.eggSize, whole = wholeEggs, yolks = yolks),
         )
     }
 }

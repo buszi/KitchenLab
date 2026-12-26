@@ -41,18 +41,15 @@ import io.buszi.kitchenlab.core.planner.plan.model.PlanTimer
 import io.buszi.kitchenlab.core.planner.plan.previewArchivedBake
 import io.buszi.kitchenlab.core.planner.plan.previewPlan
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
+import io.buszi.kitchenlab.core.planner.preview.PreviewEggDoughConfig
 import io.buszi.kitchenlab.core.planner.resources.Res
-import io.buszi.kitchenlab.core.planner.resources.bake_again
-import io.buszi.kitchenlab.core.planner.resources.bake_start
-import io.buszi.kitchenlab.core.planner.resources.ic_bake
 import io.buszi.kitchenlab.core.planner.resources.ic_stop
 import io.buszi.kitchenlab.core.planner.resources.ic_timer
-import io.buszi.kitchenlab.core.planner.resources.plan_duration
 import io.buszi.kitchenlab.core.planner.resources.preferment_biga
-import io.buszi.kitchenlab.core.planner.resources.schedule_start_and_bake
 import io.buszi.kitchenlab.core.planner.resources.timer_notifications_off
 import io.buszi.kitchenlab.core.planner.resources.timer_start
 import io.buszi.kitchenlab.core.planner.resources.timer_stop
+import io.buszi.kitchenlab.core.planner.text.bakeTexts
 import io.buszi.kitchenlab.core.planner.text.batchText
 import io.buszi.kitchenlab.core.ui.component.ButtonIcon
 import io.buszi.kitchenlab.core.ui.component.Fact
@@ -139,11 +136,12 @@ private fun Batch(plan: PlanDetailUiState.Ready) {
         plan.config?.let { config ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(batchText(config.batch), Modifier.testTag("plan_batch"), style = MaterialTheme.typography.titleLarge.tabular())
+                val hydration = config.hydrationPercent ?: return@Column
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Chip(percentText(config.hydrationPercent), CoreRes.drawable.ic_water, testTag = "plan_hydration")
+                    Chip(percentText(hydration), CoreRes.drawable.ic_water, testTag = "plan_hydration")
                     if (config is YeastDoughConfig<*> && config.usesBiga) Chip(stringResource(Res.string.preferment_biga), CoreRes.drawable.ic_yeast, testTag = "plan_biga")
                 }
             }
@@ -159,13 +157,13 @@ private fun Schedule(plan: PlanDetailUiState.Ready) {
     val bakeAt = plan.steps.lastOrNull()?.startAt
     if (startAt != null && bakeAt != null) {
         Fact(
-            text = stringResource(Res.string.schedule_start_and_bake, dates.weekdayAndTime(startAt), dates.weekdayAndTime(bakeAt)),
+            text = stringResource(plan.look.category.bakeTexts.startAndTime, dates.weekdayAndTime(startAt), dates.weekdayAndTime(bakeAt)),
             icon = CoreRes.drawable.ic_schedule,
             testTag = "plan_schedule",
         )
     } else if (plan.steps.isNotEmpty()) {
         Fact(
-            text = stringResource(Res.string.plan_duration, durationText(plan.steps.last().offsetMinutes)),
+            text = stringResource(plan.look.category.bakeTexts.duration, durationText(plan.steps.last().offsetMinutes)),
             icon = CoreRes.drawable.ic_schedule,
             testTag = "plan_duration",
         )
@@ -190,8 +188,9 @@ private fun Actions(
     val canBakeAgain = plan.archived != null && plan.config != null
     if (isSavedPlan || canBakeAgain) {
         Button(onScheduleBake, shapes, mainModifier.testTag(if (canBakeAgain) "btn_bake_again" else "btn_start_baking"), colors = mainColors) {
-            ButtonIcon(Res.drawable.ic_bake)
-            Text(stringResource(if (canBakeAgain) Res.string.bake_again else Res.string.bake_start))
+            val texts = plan.look.category.bakeTexts
+            ButtonIcon(texts.icon)
+            Text(stringResource(if (canBakeAgain) texts.again else texts.start))
         }
     }
     if (!plan.isBaking) return
@@ -247,6 +246,8 @@ private fun PlanHeaderPreview() {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             PreviewHeader(previewPlan(PreviewDoughConfig(), isBaking = false))
             PreviewHeader(plan)
+            PreviewHeader(previewPlan(PreviewEggDoughConfig, isBaking = false))
+            PreviewHeader(previewPlan(PreviewEggDoughConfig))
             PreviewHeader(plan.copy(photoPath = ""))
             PreviewHeader(previewArchivedBake)
             PreviewHeader(plan.copy(timer = PlanTimer.RUNNING), areNotificationsOff = true)

@@ -44,6 +44,7 @@
     <string name="trash_type_recipe">Przepis</string>
     <string name="trash_type_planned_recipe">Zaplanowany przepis</string>
     <string name="trash_type_plan">Plan</string>
+    <string name="trash_type_cooking">Gotowanie</string>
     <string name="trash_type_bake">Pieczenie</string>
     <string name="trash_type_topping_set">Zestaw dodatków</string>
     <string name="trash_type_tag">Tag</string>

@@ -7,23 +7,28 @@ import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.ball_count_and_weight
 import io.buszi.kitchenlab.core.planner.resources.ball_count_short
 import io.buszi.kitchenlab.core.planner.resources.pan_count
+import io.buszi.kitchenlab.core.planner.resources.serving_count_and_dry_weight
 import io.buszi.kitchenlab.core.ui.format.gramsText
+import io.buszi.kitchenlab.core.ui.format.loadGramsText
 import io.buszi.kitchenlab.core.ui.format.loadPercentText
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.pluralStringResource
 
-/** "4 balls × 260 g" or "2 pans" */
+/** "4 balls × 260 g", "2 pans" or "4 servings · 412 g of dry pasta" */
 @Composable
 internal fun batchText(batch: DoughBatch): String = when (batch) {
     is DoughBatch.Balls -> pluralStringResource(Res.plurals.ball_count_and_weight, batch.count, batch.count, gramsText(batch.gramsPerBall))
     is DoughBatch.Pans -> batch.gramsPerPan.size.let { pluralStringResource(Res.plurals.pan_count, it, it) }
+    is DoughBatch.Servings -> pluralStringResource(Res.plurals.serving_count_and_dry_weight, batch.count, batch.count, gramsText(batch.dryGrams.roundToInt().toDouble()))
 }
 
-/** "4 balls · 65%", for lists of plans. */
+/** "4 balls · 65%" or "4 servings · 412 g of dry pasta", for lists of plans. */
 suspend fun loadPlanDescription(config: DoughConfig): String {
     val batch = when (val batch = config.batch) {
         is DoughBatch.Balls -> getPluralString(Res.plurals.ball_count_short, batch.count, batch.count)
         is DoughBatch.Pans -> batch.gramsPerPan.size.let { getPluralString(Res.plurals.pan_count, it, it) }
+        is DoughBatch.Servings -> getPluralString(Res.plurals.serving_count_and_dry_weight, batch.count, batch.count, loadGramsText(batch.dryGrams.roundToInt().toDouble()))
     }
-    return "$batch · ${loadPercentText(config.hydrationPercent)}"
+    return listOfNotNull(batch, config.hydrationPercent?.let { loadPercentText(it) }).joinToString(" · ")
 }

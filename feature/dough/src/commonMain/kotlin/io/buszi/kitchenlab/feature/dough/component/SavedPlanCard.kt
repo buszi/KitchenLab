@@ -34,6 +34,7 @@ import io.buszi.kitchenlab.feature.dough.DoughHomeRoute
 import io.buszi.kitchenlab.feature.dough.model.SavedPlanCardUi
 import io.buszi.kitchenlab.feature.dough.resources.Res
 import io.buszi.kitchenlab.feature.dough.resources.dough_plan_bake_at
+import io.buszi.kitchenlab.feature.dough.resources.dough_plan_cook_at
 import io.buszi.kitchenlab.feature.dough.resources.dough_plan_progress
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.painterResource
@@ -75,7 +76,7 @@ internal fun SavedPlanCard(plan: SavedPlanCardUi, onClick: () -> Unit, modifier:
                         style = MaterialTheme.typography.bodyMedium.tabular(),
                         color = if (isBake) colors.onContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    plan.bakeAt?.let { BakeTime(it) }
+                    plan.bakeAt?.let { BakeTime(it, isCooked = plan.category.isCooked) }
                 }
             }
             if (isBake && plan.ingredientCount > 0) Progress(plan)
@@ -84,12 +85,12 @@ internal fun SavedPlanCard(plan: SavedPlanCardUi, onClick: () -> Unit, modifier:
 }
 
 @Composable
-private fun BakeTime(bakeAt: Instant) {
+private fun BakeTime(bakeAt: Instant, isCooked: Boolean) {
     val dates = rememberDateFormat()
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(CoreRes.drawable.ic_schedule), contentDescription = null, Modifier.size(16.dp))
         Text(
-            text = stringResource(Res.string.dough_plan_bake_at, dates.day(bakeAt), dates.time(bakeAt)),
+            text = stringResource(if (isCooked) Res.string.dough_plan_cook_at else Res.string.dough_plan_bake_at, dates.day(bakeAt), dates.time(bakeAt)),
             modifier = Modifier.testTag("active_plan_bake_time"),
             style = MaterialTheme.typography.labelLarge.tabular(),
         )
@@ -121,6 +122,7 @@ private fun SavedPlanCardPreview() {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SavedPlanCard(plan, onClick = {})
             SavedPlanCard(plan.copy(bakeAt = Instant.parse("2026-12-26T18:00:00Z")), onClick = {})
+            SavedPlanCard(plan.copy(title = "Tagliatelle", summary = "4 servings · 412 g of dry pasta", bakeAt = Instant.parse("2026-12-26T18:00:00Z"), category = PlannerCategory.PASTA), onClick = {})
         }
     }
 }

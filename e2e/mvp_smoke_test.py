@@ -19,6 +19,7 @@ from app_test import ROOT, AppTest
 NAPOLETANA = "planner_card_pizza_napoletana"
 TEGLIA = "planner_card_pizza_teglia"
 FOCACCIA = "planner_card_focaccia"
+PASTA = "planner_card_pasta"
 
 options = argparse.Namespace()
 
@@ -1243,6 +1244,133 @@ tags: dinner, vegetarian
         self.assertFalse(app.is_shown("saved_plan_progress"), "Only bakes show what is prepped")
         app.tap("saved_plan_card")
         app.expect_text("plan_title", "Friday focaccia")
+
+    def test_pasta_with_eggs_is_cooked_in_english(self):
+        self.check_egg_pasta("en-US", "4 servings · 412 g of dry pasta", ["Flour – 251 g", "Semolina – 107 g", "Eggs (L) – 4"])
+
+    def test_pasta_with_eggs_is_cooked_in_polish(self):
+        self.check_egg_pasta("pl-PL", "4 porcje · 412 g suchego makaronu", ["Mąka – 251 g", "Semolina – 107 g", "Jajka (L) – 4"])
+
+    def test_pasta_with_water_is_cooked_in_english(self):
+        self.check_water_pasta("en-US", "4 servings · 400 g of dry pasta")
+
+    def test_pasta_with_water_is_cooked_in_polish(self):
+        self.check_water_pasta("pl-PL", "4 porcje · 400 g suchego makaronu")
+
+    def check_egg_pasta(self, locale: str, summary: str, shopping: list[str]):
+        app = self.app
+        app.start_fresh(locale)
+        app.tap("category_chip_pasta")
+        app.wait_until_gone(NAPOLETANA)
+        app.tap(PASTA)
+        app.expect_text("result_batch", summary)
+        app.expect_text("result_total_dough_weight", "564 g")
+        app.expect_text("result_eggs_pieces", "4")
+        self.assertFalse(app.is_shown("result_yolks_pieces"))
+        app.tap("egg_size_l")
+        app.expect_text("result_eggs_pieces", "3")
+        app.expect_text("result_yolks_pieces", "1")
+        app.tap("semolina_preset_30")
+        app.expect_text("result_semolina_grams", "107 g")
+        app.return_after_process_death()
+        app.expect_text("result_semolina_grams", "107 g")
+        self.save_pasta_screenshot("calculator-eggs", locale)
+        self.check_pasta(locale, "Tagliatelle", summary, shopping, ticked="ingredient_eggs_l")
+
+    def check_water_pasta(self, locale: str, summary: str):
+        app = self.app
+        app.start_fresh(locale)
+        app.tap(PASTA)
+        app.tap("pasta_water")
+        app.wait_until_gone("egg_size_l")
+        app.expect_text("result_water_grams", "203 g")
+        app.expect_text("result_batch", summary)
+        self.save_pasta_screenshot("calculator-water", locale)
+        self.check_pasta(locale, "Orecchiette", summary, ["Semolina – 407 g"], ticked="ingredient_semolina")
+
+    def save_pasta_screenshot(self, name: str, locale: str):
+        if options.screenshots:
+            self.app.save_screenshot(options.screenshots / f"pasta-{name}-{locale}.png")
+
+    def check_pasta(self, locale: str, title: str, summary: str, shopping: list[str], ticked: str):
+        """The plan open in the calculator is saved, cooked and archived, and comes back from the trash."""
+        app = self.app
+        is_english = locale == "en-US"
+        start = "Takes 1 h 15 min from start to cooking" if is_english else "Od startu do gotowania: 1 h 15 min"
+        cook = "Cook" if is_english else "Gotowanie"
+        type_name = "Cooking" if is_english else "Gotowanie"
+        self.save_plan(title)
+        app.expect_text("plan_batch", summary)
+        app.expect_text("plan_duration", start)
+        self.assertFalse(app.is_shown("plan_hydration"))
+        self.assertFalse(app.is_shown("portion_0"))
+        self.assertEqual(shopping, app.shared_lines())
+        self.save_pasta_screenshot(f"plan-{ticked}", locale)
+        app.restart()
+        app.tap("home_tab_plans")
+        app.expect_text("saved_plan_summary", summary)
+        app.tap("saved_plan_card")
+        app.expect_text("plan_title", title)
+        app.tap("tab_dough")
+        app.wait_for("ingredient_semolina")
+        self.save_pasta_screenshot(f"dough-{ticked}", locale)
+
+        app.tap("btn_start_baking")
+        app.expect_text("stepper_bake_hour_value", "19:00")
+        self.save_pasta_screenshot(f"start-{ticked}", locale)
+        app.tap("btn_confirm_baking")
+        app.wait_for("btn_finish_bake")
+        self.assertRegex(app.text("plan_schedule"), rf"^Start \S+ 17:45 · {cook} \S+ 19:00$")
+        app.wait_for("step_cook_pasta")
+        self.save_pasta_screenshot(f"cooking-{ticked}", locale)
+        app.tap("btn_start_live_timer")
+        app.tap(ALLOW_BUTTON)
+        app.wait_until(lambda: "PROMOTED_ONGOING" in app.notifications(), "the Live Update")
+        app.tap("btn_stop_live_timer")
+        app.wait_for("btn_start_live_timer")
+        app.tap("tab_toppings")
+        app.tap(ticked)
+        app.wait_until(lambda: app.attribute(ticked, "checked") == "true", "it to be ticked")
+        app.restart()
+        self.assertRegex(app.text("active_plan_bake_time"), rf"^{cook} .+, 19:00$")
+        self.assertIn(f"1/{len(shopping)}", app.text("saved_plan_progress"))
+        self.save_pasta_screenshot(f"home-{ticked}", locale)
+        app.tap("active_plan_card")
+        self.finish("btn_finish_bake", rating=5, note="Al dente")
+
+        # The archived one and its plan are deleted and brought back.
+        app.tap("btn_open_archive")
+        app.expect_text("archive_summary", summary)
+        app.tap("archive_card")
+        app.expect_text("result_note", "Al dente")
+        app.tap("btn_delete_plan")
+        app.tap("btn_confirm_delete")
+        app.wait_for("archive_empty")
+        app.tap("btn_back")
+        app.tap("saved_plan_card")
+        app.tap("btn_delete_plan")
+        app.tap("btn_confirm_delete")
+        app.wait_until_gone("saved_plan_card")
+        self.open_trash()
+        self.assertEqual([title, title], self.trash_names())
+        self.assertIn(f'"{type_name} · ', app.source())
+        for left in (1, 0):
+            app.tap("trash_item_name")
+            app.tap("btn_bring_back")
+            app.wait_until(lambda: len(self.trash_names()) == left, f"{left} items to be left")
+        app.tap("btn_back")
+        app.tap("btn_back")
+        app.tap("section_dough")
+        app.tap("home_tab_plans")
+        app.expect_text("saved_plan_summary", summary)
+        app.tap("btn_open_archive")
+        app.tap("archive_card")
+        app.expect_text("plan_title", title)
+        app.expect_text("plan_batch", summary)
+        app.tap("btn_bake_again")
+        app.tap("btn_confirm_baking")
+        app.wait_for("btn_finish_bake")
+        app.expect_text("plan_title", title)
 
     def test_live_timer_shows_on_home_and_as_live_update(self):
         app = self.app

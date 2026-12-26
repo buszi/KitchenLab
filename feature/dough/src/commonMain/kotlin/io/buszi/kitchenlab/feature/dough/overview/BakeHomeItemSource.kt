@@ -3,6 +3,7 @@ package io.buszi.kitchenlab.feature.dough.overview
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
 import io.buszi.kitchenlab.core.math.dough.DoughPlanner
+import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
 import io.buszi.kitchenlab.core.model.plan.SavedPlan
 import io.buszi.kitchenlab.core.model.plan.SavedPlanSummary
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
@@ -71,7 +72,7 @@ internal class BakeHomeItemSource(
                     id = it.id,
                     name = planner?.ingredientName(it.nameKey) ?: it.nameKey,
                     isChecked = it.isChecked,
-                    texts = ToppingTexts(it.amountGrams),
+                    texts = ToppingTexts(it.amountGrams, gramsPerPiece(it.nameKey)),
                     icon = planner?.ingredientIcon(it.nameKey) ?: Res.drawable.ic_basket,
                 )
             },

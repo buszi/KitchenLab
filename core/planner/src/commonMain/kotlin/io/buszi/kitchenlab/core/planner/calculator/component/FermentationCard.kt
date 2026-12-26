@@ -19,10 +19,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.math.dough.Biga
-import io.buszi.kitchenlab.core.math.dough.DoughConfig
-import io.buszi.kitchenlab.core.planner.calculator.CalculatorUiState
+import io.buszi.kitchenlab.core.math.dough.YeastDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
-import io.buszi.kitchenlab.core.planner.preview.previewState
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.fermentation
 import io.buszi.kitchenlab.core.planner.resources.fermentation_biga
@@ -43,7 +41,7 @@ import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 
 /** Summary of the fermentation; opens [FermentationSheet]. */
 @Composable
-internal fun FermentationCard(uiState: CalculatorUiState<DoughConfig>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun FermentationCard(config: YeastDoughConfig<*>, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interactions = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
@@ -58,9 +56,9 @@ internal fun FermentationCard(uiState: CalculatorUiState<DoughConfig>, onClick: 
                 Text(stringResource(Res.string.fermentation), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Icon(painterResource(CoreRes.drawable.ic_edit), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            FermentationBar(uiState.config.fermentation)
+            FermentationBar(config.fermentation)
             Text(
-                text = fermentationText(uiState.config),
+                text = fermentationText(config),
                 modifier = Modifier.testTag("fermentation_summary"),
                 style = MaterialTheme.typography.bodyMedium.tabular(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -70,7 +68,7 @@ internal fun FermentationCard(uiState: CalculatorUiState<DoughConfig>, onClick: 
 }
 
 @Composable
-private fun fermentationText(config: DoughConfig): String {
+private fun fermentationText(config: YeastDoughConfig<*>): String {
     val profile = config.fermentation
     val room = stringResource(Res.string.fermentation_room, hoursText(profile.roomHours), celsiusText(profile.roomCelsius))
     val dough = if (profile.coldHours > 0) {
@@ -93,8 +91,8 @@ private fun fermentationText(config: DoughConfig): String {
 private fun FermentationCardPreview() {
     PreviewSurface {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            FermentationCard(previewState(PreviewDoughConfig()), onClick = {})
-            FermentationCard(previewState(PreviewDoughConfig(usesBiga = true)), onClick = {})
+            FermentationCard(PreviewDoughConfig(), onClick = {})
+            FermentationCard(PreviewDoughConfig(usesBiga = true), onClick = {})
         }
     }
 }

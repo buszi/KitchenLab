@@ -15,10 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import io.buszi.kitchenlab.core.math.dough.DoughConfig
+import io.buszi.kitchenlab.core.math.dough.YeastDoughConfig
 import io.buszi.kitchenlab.core.math.yeast.YeastEstimator
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorEvent
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorUiState
+import io.buszi.kitchenlab.core.planner.calculator.yeastPercent
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.previewState
 import io.buszi.kitchenlab.core.planner.resources.Res
@@ -41,7 +42,7 @@ import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SaltAndYeast(
-    uiState: CalculatorUiState<DoughConfig>,
+    uiState: CalculatorUiState<YeastDoughConfig<*>>,
     saltPercent: Double,
     saltRange: ClosedFloatingPointRange<Double>,
     onSaltStep: (Double) -> Unit,

@@ -267,7 +267,7 @@ class PlanDetailViewModel(
             dough = config?.calculate()?.total?.toIngredients().orEmpty(),
             portions = portions,
             toppingSets = toppingSets,
-            shoppingList = plan.ingredients.map { it.toShoppingItem(portions) },
+            shoppingList = plan.ingredients.map { it.toShoppingItem(portions, hasToppings = config?.hasToppings ?: true) },
             steps = steps,
             timer = when {
                 archived != null || steps.isEmpty() || plan.targetBakeAt.let { it == null || it <= now } -> PlanTimer.UNAVAILABLE
@@ -321,8 +321,9 @@ class PlanDetailViewModel(
         },
     )
 
-    private fun IngredientItem.toShoppingItem(portions: List<ToppingSet>): ShoppingItemUi {
-        val isAddedByHand = role != IngredientRole.TOPPING
+    /** @param hasToppings without them, the list starts with what is in the dough. */
+    private fun IngredientItem.toShoppingItem(portions: List<ToppingSet>, hasToppings: Boolean): ShoppingItemUi {
+        val isAddedByHand = if (hasToppings) role != IngredientRole.TOPPING else role == IngredientRole.OTHER
         return ShoppingItemUi(
             id = id,
             nameKey = nameKey,

@@ -4,7 +4,7 @@ import io.buszi.kitchenlab.core.math.dough.DoughBatch
 import io.buszi.kitchenlab.core.math.dough.DoughBreakdown
 import io.buszi.kitchenlab.core.math.dough.DoughConfigJson
 import io.buszi.kitchenlab.core.math.dough.DoughTimeline
-import io.buszi.kitchenlab.core.math.dough.EditableDoughConfig
+import io.buszi.kitchenlab.core.math.dough.YeastDoughConfig
 import io.buszi.kitchenlab.core.math.timeline.PrepTimeline
 import io.buszi.kitchenlab.core.math.yeast.FermentationProfile
 import io.buszi.kitchenlab.core.model.topping.ToppingSet
@@ -17,7 +17,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class FocacciaConfig(
     val input: FocacciaInput = FocacciaInput(),
-) : EditableDoughConfig<FocacciaConfig> {
+) : YeastDoughConfig<FocacciaConfig> {
     override val plannerId: String get() = PLANNER_ID
     override val batch: DoughBatch get() = DoughBatch.Pans(input.pans.map(input::doughWeightFor))
     override val hydrationPercent: Double get() = input.hydrationPercent

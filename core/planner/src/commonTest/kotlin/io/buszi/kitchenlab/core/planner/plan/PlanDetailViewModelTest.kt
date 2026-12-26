@@ -3,6 +3,8 @@ package io.buszi.kitchenlab.core.planner.plan
 import androidx.lifecycle.SavedStateHandle
 import io.buszi.kitchenlab.core.math.dough.DoughIngredientKeys
 import io.buszi.kitchenlab.core.math.dough.DoughStepKeys
+import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
+import io.buszi.kitchenlab.core.model.ingredient.IngredientRole
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.plan.SavedPlan
@@ -22,6 +24,7 @@ import io.buszi.kitchenlab.core.planner.plan.model.ToppingSetDraft
 import io.buszi.kitchenlab.core.planner.plan.model.ToppingSetOrigin
 import io.buszi.kitchenlab.core.planner.plan.model.ToppingSetUi
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
+import io.buszi.kitchenlab.core.planner.preview.PreviewUnleavenedDoughConfig
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivePhotosUi
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivedUi
 import io.buszi.kitchenlab.core.ui.archive.model.LastResultUi
@@ -147,6 +150,24 @@ class PlanDetailViewModelTest {
     fun plansWithoutChosenToppingsGetTheFirstClassic() = test {
         repository.plans.update { plans -> plans.map { it.copy(toppings = emptyList()) } }
         assertEquals(List(4) { "Margherita" }, ready.portions.map { it.nameKey })
+    }
+
+    @Test
+    fun aDoughWithoutYeastAndToppingsHasOnlyItsOwnIngredients() = runTest(UnconfinedTestDispatcher()) {
+        val flour = IngredientItem("", DoughIngredientKeys.FLOUR, amountGrams = 400.0, role = IngredientRole.FLOUR)
+        val draft = PreviewUnleavenedDoughConfig.toDraft("Friday")
+        assertEquals(emptyList(), draft.toppings)
+        assertEquals(emptyList(), draft.ingredients)
+        repository.createPlan(draft.copy(ingredients = listOf(flour)))
+        openedId = repository.startBake("1", bakeAt)!!
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.onEvent(PlanDetailEvent.AddItem("Lemonade", 0.0))
+
+        assertFalse(ready.hasToppings)
+        assertEquals(emptyList(), ready.portions)
+        assertEquals(mapOf(DoughIngredientKeys.FLOUR to 400.0, DoughIngredientKeys.WATER to 200.0), ready.dough.associate { it.nameKey to it.amountGrams })
+        assertEquals(listOf(DoughIngredientKeys.FLOUR to false, "Lemonade" to true), ready.shoppingList.map { it.nameKey to it.isAddedByHand })
+        assertEquals(listOf(DoughStepKeys.MIX_DOUGH, DoughStepKeys.SHAPE_BALLS, DoughStepKeys.BAKE), ready.steps.map { it.titleKey })
     }
 
     @Test

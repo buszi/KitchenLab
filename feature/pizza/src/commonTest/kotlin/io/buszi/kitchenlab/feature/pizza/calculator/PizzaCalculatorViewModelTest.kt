@@ -6,6 +6,7 @@ import io.buszi.kitchenlab.core.math.pan.RoundPan
 import io.buszi.kitchenlab.core.pizza.config.PizzaConfig
 import io.buszi.kitchenlab.core.pizza.config.PizzaStyle
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorEvent
+import io.buszi.kitchenlab.core.planner.calculator.yeastPercent
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorEvent.UpdateFermentation
 import io.buszi.kitchenlab.feature.pizza.FakePlanRepository
 import kotlin.test.Test

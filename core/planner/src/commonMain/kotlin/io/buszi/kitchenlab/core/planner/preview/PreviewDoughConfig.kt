@@ -3,7 +3,7 @@ package io.buszi.kitchenlab.core.planner.preview
 import io.buszi.kitchenlab.core.math.dough.DoughBatch
 import io.buszi.kitchenlab.core.math.dough.DoughFormula
 import io.buszi.kitchenlab.core.math.dough.DoughTimeline
-import io.buszi.kitchenlab.core.math.dough.EditableDoughConfig
+import io.buszi.kitchenlab.core.math.dough.YeastDoughConfig
 import io.buszi.kitchenlab.core.math.yeast.FermentationProfile
 import io.buszi.kitchenlab.core.model.topping.Topping
 import io.buszi.kitchenlab.core.model.topping.ToppingSet
@@ -15,7 +15,7 @@ internal data class PreviewDoughConfig(
     override val usesBiga: Boolean = false,
     override val fermentation: FermentationProfile = FermentationProfile(totalHours = 24.0, firstRiseHours = 2.0, finalRiseHours = 4.0),
     override val yeastPercentOverride: Double? = null,
-) : EditableDoughConfig<PreviewDoughConfig> {
+) : YeastDoughConfig<PreviewDoughConfig> {
     override val plannerId = "preview"
     override val hydrationPercent = 65.0
 

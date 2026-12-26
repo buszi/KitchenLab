@@ -1117,7 +1117,7 @@ New doughs for the dough section, without new features. The phase stays open: ea
 
 ### Task 24.1: Doughs Without Yeast (`:core:math`, `:core:planner`, `:core:ai`)
 
-* \[ \] **Task 24.1 Complete**
+* \[x\] **Task 24.1 Complete**
 * **Scope:** yeast, fermentation and toppings become optional for a dough, in the calculator, the saved plan and its texts.
 * **Acceptance Criteria:**
   * Pizza and focaccia look and calculate as before, and old plans still open.

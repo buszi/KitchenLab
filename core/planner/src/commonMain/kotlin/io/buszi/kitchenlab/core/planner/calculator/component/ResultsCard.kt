@@ -39,6 +39,7 @@ import io.buszi.kitchenlab.core.math.dough.DoughConfig
 import io.buszi.kitchenlab.core.math.dough.DoughPortion
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorUiState
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
+import io.buszi.kitchenlab.core.planner.preview.PreviewUnleavenedDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.previewState
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.flour
@@ -115,9 +116,10 @@ internal fun ResultsCard(uiState: CalculatorUiState<DoughConfig>, modifier: Modi
                     style = MaterialTheme.typography.headlineMedium.tabular(),
                 )
             }
-            ProportionBar(amounts(breakdown.total).map { BarPart(it.tag, it.grams, it.color) }, height = 12.dp)
+            val total = amounts(breakdown.total).filter { it.grams > 0 }
+            ProportionBar(total.map { BarPart(it.tag, it.grams, it.color) }, height = 12.dp)
             Row {
-                for (amount in amounts(breakdown.total)) Total(amount, breakdown.total.flourGrams)
+                for (amount in total) Total(amount, breakdown.total.flourGrams)
             }
             if (biga != null) {
                 Unfold(showsBiga) { BigaTable(biga, breakdown.finalDough) }
@@ -138,10 +140,10 @@ private class Amount(val label: StringResource, val tag: String, val grams: Doub
 
 @Composable
 private fun amounts(portion: DoughPortion): List<Amount> = with(MaterialTheme.colorScheme) {
-    listOfNotNull(
+    listOf(
         Amount(Res.string.flour, "flour", portion.flourGrams, primary, CoreRes.drawable.ic_flour),
         Amount(Res.string.water, "water", portion.waterGrams, secondary, CoreRes.drawable.ic_water),
-        Amount(Res.string.olive_oil_short, "oil", portion.oilGrams, tertiary, CoreRes.drawable.ic_oil).takeIf { it.grams > 0 },
+        Amount(Res.string.olive_oil_short, "oil", portion.oilGrams, tertiary, CoreRes.drawable.ic_oil),
         Amount(Res.string.salt, "salt", portion.saltGrams, onSurfaceVariant, CoreRes.drawable.ic_salt),
         Amount(Res.string.yeast, "yeast", portion.yeastGrams, onSurface, CoreRes.drawable.ic_yeast),
     )
@@ -183,7 +185,7 @@ private fun BigaTable(biga: DoughPortion, finalDough: DoughPortion) {
             finalDough = stringResource(Res.string.result_final_dough),
             testTag = "header",
         )
-        amounts(biga).zip(amounts(finalDough)).forEach { (inBiga, inFinalDough) ->
+        amounts(biga).zip(amounts(finalDough)).filter { (inBiga, inFinalDough) -> inBiga.grams > 0 || inFinalDough.grams > 0 }.forEach { (inBiga, inFinalDough) ->
             TableRow(
                 label = stringResource(inBiga.label),
                 biga = gramsOrDash(inBiga.grams),
@@ -214,6 +216,7 @@ private fun ResultsCardPreview() {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ResultsCard(previewState(PreviewDoughConfig(usesBiga = true)))
             ResultsCard(previewState(PreviewDoughConfig.twoPans))
+            ResultsCard(previewState(PreviewUnleavenedDoughConfig))
         }
     }
 }

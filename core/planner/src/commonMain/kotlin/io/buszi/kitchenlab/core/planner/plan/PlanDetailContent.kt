@@ -43,6 +43,7 @@ import io.buszi.kitchenlab.core.planner.plan.component.ToppingsTab
 import io.buszi.kitchenlab.core.planner.plan.model.PlanDetailUiState
 import io.buszi.kitchenlab.core.planner.plan.model.PlanTab
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
+import io.buszi.kitchenlab.core.planner.preview.PreviewUnleavenedDoughConfig
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.ask_assistant
 import io.buszi.kitchenlab.core.planner.resources.bake_delete
@@ -117,6 +118,7 @@ internal fun PlanDetailContent(
                 )
                 is PlanDetailUiState.Ready -> PlanPages(
                     tab = tab,
+                    hasToppings = uiState.hasToppings,
                     onTabSelect = { tab = it },
                     bottomPadding = insets.calculateBottomPadding(),
                     header = {
@@ -252,6 +254,12 @@ private fun PlanTopBar(plan: PlanDetailUiState.Ready?, scrollBehavior: TopAppBar
 private fun SavedBigaDoughPreview() {
     val plan = previewPlan(PreviewDoughConfig(usesBiga = true), isBaking = false)
     PreviewSurface { PlanDetailContent(plan, {}, {}, {}, {}, {}, initialTab = PlanTab.DOUGH) }
+}
+
+@PreviewLightDark
+@Composable
+private fun UnleavenedDoughPreview() {
+    PreviewSurface { PlanDetailContent(previewPlan(PreviewUnleavenedDoughConfig), {}, {}, {}, {}, {}) }
 }
 
 @PreviewLightDark

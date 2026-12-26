@@ -2,7 +2,6 @@ package io.buszi.kitchenlab.core.math.dough
 
 import io.buszi.kitchenlab.core.math.timeline.PrepTimeline
 import io.buszi.kitchenlab.core.math.topping.shoppingList
-import io.buszi.kitchenlab.core.math.yeast.FermentationProfile
 import io.buszi.kitchenlab.core.model.plan.PlanDraft
 import io.buszi.kitchenlab.core.model.time.TimeCalculator
 import io.buszi.kitchenlab.core.model.topping.ToppingSet
@@ -13,28 +12,25 @@ private val dinnerTime = LocalTime(19, 0)
 
 /**
  * Everything the user can set in a dough calculator, and what follows from it. Each category saves its
- * own implementation with the plan, and [DoughPlanner.readConfig] reads it back.
+ * own implementation with the plan, and [DoughPlanner.readConfig] reads it back. A dough that rises implements
+ * [YeastDoughConfig].
  */
 interface DoughConfig {
     val plannerId: String
     val batch: DoughBatch
     val hydrationPercent: Double
-    val usesBiga: Boolean
-    val fermentation: FermentationProfile
-
-    /** Fresh yeast set by hand, or null to estimate it. */
-    val yeastPercentOverride: Double?
 
     fun calculate(): DoughBreakdown
 
     fun timeline(bakeAt: Instant): PrepTimeline
 
+    /** The classic toppings of this category. New plans start with the first one. Needed if there are [toppingScales]. */
+    val classicToppings: List<ToppingSet> get() = emptyList()
 
-    /** The classic toppings of this category. New plans start with the first one. */
-    val classicToppings: List<ToppingSet>
+    /** How much of a [ToppingSet] each ball or pan needs, in the order of [batch]. Empty for a dough without toppings. */
+    val toppingScales: List<Double> get() = emptyList()
 
-    /** How much of a [ToppingSet] each ball or pan needs, in the order of [batch]. */
-    val toppingScales: List<Double>
+    val hasToppings: Boolean get() = toppingScales.isNotEmpty()
 
     fun toJson(): String
 

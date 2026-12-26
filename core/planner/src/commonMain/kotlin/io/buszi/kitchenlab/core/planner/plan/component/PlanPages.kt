@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.planner.plan.model.PlanTab
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.tab_dough
+import io.buszi.kitchenlab.core.planner.resources.tab_shopping
 import io.buszi.kitchenlab.core.planner.resources.tab_timeline
 import io.buszi.kitchenlab.core.planner.resources.tab_toppings
 import io.buszi.kitchenlab.core.ui.component.CountedTab
@@ -46,12 +47,14 @@ import org.jetbrains.compose.resources.stringResource
  * [header] scrolls away, the tabs stay at the top, and their pages can be swiped. Everything scrolls as one, so the
  * whole height of the screen is there to read.
  *
+ * @param hasToppings without them, the first tab is only the shopping list.
  * @param bottomPadding what the last row must be able to scroll clear of, besides the assistant button.
  * @param page the content of a tab, given its horizontal padding.
  */
 @Composable
 internal fun PlanPages(
     tab: PlanTab,
+    hasToppings: Boolean,
     onTabSelect: (PlanTab) -> Unit,
     header: @Composable () -> Unit,
     page: @Composable (tab: PlanTab, modifier: Modifier) -> Unit,
@@ -86,7 +89,7 @@ internal fun PlanPages(
             }
             stickyHeader(key = "tabs") {
                 CountedTabRow(
-                    tabs = PlanTab.entries.map { it.asCountedTab() },
+                    tabs = PlanTab.entries.map { it.asCountedTab(hasToppings) },
                     selectedIndex = tabs.selectedIndex,
                     onSelect = tabs::select,
                     modifier = Modifier.background(MaterialTheme.colorScheme.background).onSizeChanged { tabsHeight = it.height },
@@ -124,8 +127,8 @@ private fun LazyListState.hiddenPageHeight(tabsHeight: Int): Int {
 }
 
 @Composable
-private fun PlanTab.asCountedTab() = when (this) {
-    PlanTab.TOPPINGS -> CountedTab(stringResource(Res.string.tab_toppings), count = 0, "tab_toppings")
+private fun PlanTab.asCountedTab(hasToppings: Boolean) = when (this) {
+    PlanTab.TOPPINGS -> CountedTab(stringResource(if (hasToppings) Res.string.tab_toppings else Res.string.tab_shopping), count = 0, "tab_toppings")
     PlanTab.DOUGH -> CountedTab(stringResource(Res.string.tab_dough), count = 0, "tab_dough")
     PlanTab.TIMELINE -> CountedTab(stringResource(Res.string.tab_timeline), count = 0, "tab_timeline")
 }
@@ -137,5 +140,5 @@ private val MAX_WIDTH = 640.dp
 @PreviewLightDark
 @Composable
 private fun PlanPagesPreview() {
-    PreviewSurface { PlanPages(PlanTab.DOUGH, {}, header = { Text("Header") }, page = { tab, modifier -> Text(tab.name, modifier) }) }
+    PreviewSurface { PlanPages(PlanTab.DOUGH, hasToppings = true, {}, header = { Text("Header") }, page = { tab, modifier -> Text(tab.name, modifier) }) }
 }

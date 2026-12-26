@@ -42,7 +42,7 @@ The app uses a **plugin-style modular architecture**. Adding a future culinary c
 :composeApp                  // KMP umbrella module: App() root composable, Navigation host, Koin @Module aggregator
 
 :core:model                  // Pure Kotlin domain models, PlannerDescriptor plugin contract, Search models
-:core:math                   // Pure math any dough can use: pan area, baker's %, biga, yeast estimate, prep timeline, DoughConfig & DoughPlanner contracts
+:core:math                   // Pure math any dough can use: pan area, baker's %, biga, yeast estimate, prep timeline, DoughConfig (YeastDoughConfig for doughs that rise) & DoughPlanner contracts
 :core:pizza                  // Pizza-only models & math: Napoletana & Teglia inputs, toppings
 :core:focaccia               // Focaccia-only models & math
 :core:recipe                 // Written recipes: amounts, units, scaling. Independent of the dough planners

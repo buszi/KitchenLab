@@ -193,7 +193,7 @@
    * **Dough Profile Card:**
      * Preferment segmented chips (`Direct` | `Biga`) + biga flour % slider that unfolds when Biga is selected.
      * Salt compact stepper (`2.8%`).
-   * **Fermentation Summary Row:** Tappable card with a `FermentationBar` (`72 h in total: 66 h in the fridge (4°C) and 6 h at room temperature (24°C)`) opening a bottom sheet with the same bar at the top: total time first, then the first and final rise taken out of it, the calculated fridge time, and temperatures. Dates are picked only when baking starts.
+   * **Fermentation Summary Row** (only for a dough with yeast)**:** Tappable card with a `FermentationBar` (`72 h in total: 66 h in the fridge (4°C) and 6 h at room temperature (24°C)`) opening a bottom sheet with the same bar at the top: total time first, then the first and final rise taken out of it, the calculated fridge time, and temperatures. Dates are picked only when baking starts.
 4. **Input Controls (Teglia mode):**
    * Replaces Ball Count/Weight with a list of pans, each with a Shape toggle (`Rect` | `Round`), its own Dimensions (`40 × 30 cm`), its dough weight and a remove button, plus an `Add pan` button and a Surface Factor slider (`0.45–0.75 g/cm²`). Adds Olive Oil % stepper (`2.5%`).
    * Each pan has a `PanDrawing`: the pan from above in its real proportions, all to the same scale, so that a smaller pan looks smaller. It changes together with the dimensions.
@@ -216,13 +216,13 @@
    * **In the archive:** the day of the bake with its year, the planned `Start … · Bake …` line, and a `ResultCard` above the tabs. The tabs look the same but can only be read: no checkboxes, edit, add, remove or share buttons, and no assistant. Every stage of the timeline is completed. The main button is `Bake again`, which opens the start baking sheet under that name. The archived bake turns into the new one in the same place.
    * `LastResultCard` is above the tabs, on a saved plan and while baking.
    * **Start Baking Sheet:** day and time steppers (30 min) for both the start and the bake. Moving one moves the other by the same amount, since the dough's total time is fixed. Opens on the first 19:00 that leaves enough time. A start in the past shows a warning in `error`; a bake time in the past also disables the button.
-2. **Tab Switcher:** The same underlined tabs as in DoughLab, for **Toppings**, **Dough** and **Timeline**.
+2. **Tab Switcher:** The same underlined tabs as in DoughLab, for **Toppings**, **Dough** and **Timeline**. A dough without toppings has **Shopping** instead of **Toppings**, with only the shopping list and without the line about essentials.
 3. **Toppings Tab:**
    * **Pizzas** (or **Pans**): one `ListSegment` for each ball or pan with its number, the name of its toppings and what is in them. Tapping opens the toppings sheet.
    * **Shopping list:** `IngredientRow`s with total grams and `for 4 pizzas`, ticked with instant Room persistence while baking and without checkboxes in a saved plan, and an `Add item` button. While baking, a `ProgressWave` above the rows shows how much is ready (`1 of 3 ready`). A share button is next to the heading, disabled when there is nothing left to buy. Only items added by hand have a remove button. A line above says that essentials aren't listed.
    * **Toppings sheet:** the classic and own sets, each with the icons of its ingredients above their names and an edit button, the current one ticked, and `Create your own`. Choosing one closes the sheet.
    * **Toppings editor:** covers the screen, so that a swipe can't lose what was typed. A name, then for each ingredient a card with its icon and name, grams for this ball or pan, an `Always at home` chip and a remove button. Own sets can be deleted and changed classics restored.
-   * **Dough Tab:** Flour, Water, Salt, Yeast and Oil as `ListSegment`s without a checkbox, with a line above saying what goes into the biga, or how much dough each of several pans gets.
+   * **Dough Tab:** Flour, Water, Salt, Yeast and Oil as `ListSegment`s without a checkbox, leaving out what isn't in the dough, with a line above saying what goes into the biga, or how much dough each of several pans gets.
 4. **Timeline Tab:**
    * Vertical list of `PrepTimelineItem`s with dates and the current stage highlighted while baking. Otherwise each shows how long after the start it begins (`After 2 h`).
 5. **Assistant Action:**

@@ -3,7 +3,7 @@ package io.buszi.kitchenlab.core.pizza.config
 import io.buszi.kitchenlab.core.math.dough.DoughBatch
 import io.buszi.kitchenlab.core.math.dough.DoughBreakdown
 import io.buszi.kitchenlab.core.math.dough.DoughConfigJson
-import io.buszi.kitchenlab.core.math.dough.EditableDoughConfig
+import io.buszi.kitchenlab.core.math.dough.YeastDoughConfig
 import io.buszi.kitchenlab.core.math.dough.PrefermentMode
 import io.buszi.kitchenlab.core.math.timeline.PrepTimeline
 import io.buszi.kitchenlab.core.math.yeast.FermentationProfile
@@ -26,7 +26,7 @@ data class PizzaConfig(
     val style: PizzaStyle,
     val napoletana: NapoletanaInput = NapoletanaInput(),
     val teglia: TegliaInput = TegliaInput(),
-) : EditableDoughConfig<PizzaConfig> {
+) : YeastDoughConfig<PizzaConfig> {
     override val fermentation: FermentationProfile
         get() = when (style) {
             PizzaStyle.NAPOLETANA -> napoletana.fermentation

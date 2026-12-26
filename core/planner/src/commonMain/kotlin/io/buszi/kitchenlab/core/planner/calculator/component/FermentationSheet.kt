@@ -12,17 +12,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import io.buszi.kitchenlab.core.math.dough.DoughConfig
 import io.buszi.kitchenlab.core.math.yeast.FermentationProfile
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorEvent
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorEvent.UpdateFermentation
-import io.buszi.kitchenlab.core.planner.calculator.CalculatorUiState
 import io.buszi.kitchenlab.core.planner.calculator.step
 import io.buszi.kitchenlab.core.planner.calculator.stepFinalRise
 import io.buszi.kitchenlab.core.planner.calculator.stepFirstRise
 import io.buszi.kitchenlab.core.planner.calculator.withTotalHours
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
-import io.buszi.kitchenlab.core.planner.preview.previewState
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.final_rise
 import io.buszi.kitchenlab.core.planner.resources.first_rise
@@ -57,24 +54,23 @@ import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 @Composable
 internal fun FermentationSheet(
     isOpen: Boolean,
-    uiState: CalculatorUiState<DoughConfig>,
+    profile: FermentationProfile,
     onEvent: (CalculatorEvent) -> Unit,
     totalHoursPresets: List<Double>,
     onDismiss: () -> Unit,
 ) {
     KitchenLabSheet(isOpen, onDismiss) {
-        FermentationSheetContent(uiState, onEvent, totalHoursPresets)
+        FermentationSheetContent(profile, onEvent, totalHoursPresets)
     }
 }
 
 @Composable
 private fun FermentationSheetContent(
-    uiState: CalculatorUiState<DoughConfig>,
+    profile: FermentationProfile,
     onEvent: (CalculatorEvent) -> Unit,
     totalHoursPresets: List<Double>,
     modifier: Modifier = Modifier,
 ) {
-    val profile = uiState.config.fermentation
     SheetContent(
         icon = painterResource(CoreRes.drawable.ic_schedule),
         title = stringResource(Res.string.total_time),
@@ -191,5 +187,5 @@ private fun RowScope.Stepper(
 @PreviewLightDark
 @Composable
 private fun FermentationSheetPreview() {
-    PreviewSurface { FermentationSheetContent(previewState(PreviewDoughConfig()), {}, listOf(8.0, 24.0, 48.0, 72.0)) }
+    PreviewSurface { FermentationSheetContent(PreviewDoughConfig().fermentation, {}, listOf(8.0, 24.0, 48.0, 72.0)) }
 }

@@ -17,7 +17,7 @@ sealed interface PlanDetailUiState {
     /**
      * @property config null if the saved inputs can't be read. The shopping list still works then.
      * @property dough what to weigh out.
-     * @property portions what goes on each pizza or pan, scaled to its size.
+     * @property portions what goes on each pizza or pan, scaled to its size. Empty for a dough without toppings.
      * @property toppingSets everything the user can choose for a pizza or pan, not scaled.
      * @property names the names of toppings, topping sets and steps by their keys. Those typed by the user aren't in it.
      * @property steps chronological; empty without a [config].
@@ -47,6 +47,9 @@ sealed interface PlanDetailUiState {
         val photoPath: String? = null,
         val changedPlanId: String? = null,
     ) : PlanDetailUiState {
+        /** Also when the inputs can't be read, because the shopping list is still there then. */
+        val hasToppings: Boolean get() = config?.hasToppings ?: true
+
         private val knownToppings get() = toppingSets.flatMap { it.set.toppings } + portions.flatMap { it.toppings }
 
         fun nameOf(key: String): String = names[key] ?: key

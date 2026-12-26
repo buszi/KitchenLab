@@ -2,6 +2,7 @@ package io.buszi.kitchenlab.core.ai
 
 import androidx.navigation3.runtime.NavKey
 import io.buszi.kitchenlab.core.focaccia.FocacciaConfig
+import io.buszi.kitchenlab.core.math.dough.DoughConfig
 import io.buszi.kitchenlab.core.math.dough.DoughIngredientKeys
 import io.buszi.kitchenlab.core.math.dough.DoughPlanner
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
@@ -27,8 +28,11 @@ class FakePlanner(override val id: String, title: String, tags: String) : DoughP
     override fun planRoute(planId: String, showTimeline: Boolean) = route
     override suspend fun stepTitle(titleKey: String) = "Step $titleKey"
     override suspend fun stepShortTitle(titleKey: String) = error("Not used")
-    override fun readConfig(configJson: String) =
-        if (id == FocacciaConfig.PLANNER_ID) FocacciaConfig.fromJson(configJson) else PizzaConfig.fromJson(configJson)
+    override fun readConfig(configJson: String): DoughConfig? = when (id) {
+        UnleavenedConfig.plannerId -> UnleavenedConfig
+        FocacciaConfig.PLANNER_ID -> FocacciaConfig.fromJson(configJson)
+        else -> PizzaConfig.fromJson(configJson)
+    }
 
     override suspend fun describePlan(configJson: String) = "About the plan"
 

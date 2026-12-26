@@ -68,7 +68,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 
-/** What goes on each pizza or pan, and what to buy for all of them. Only an active bake has something to tick, and a finished one can only be read. */
+/** What goes on each pizza or pan, if the dough has toppings, and what to buy for all of them. Only an active bake has something to tick, and a finished one can only be read. */
 @Composable
 internal fun ToppingsTab(
     plan: PlanDetailUiState.Ready,
@@ -106,7 +106,8 @@ internal fun ToppingsTab(
             PartTitle(stringResource(Res.string.section_shopping), Modifier.weight(1f).heightIn(min = Spacing.minTouchTarget), CoreRes.drawable.ic_basket)
             if (!isReadOnly) ShareListButton(plan.title, shoppingLines(plan))
         }
-        if (!isReadOnly || plan.shoppingList.isEmpty()) Text(
+        // Only toppings leave the essentials out.
+        if (plan.shoppingList.isEmpty() || !isReadOnly && plan.hasToppings) Text(
             text = stringResource(if (plan.shoppingList.isEmpty()) Res.string.shopping_empty else Res.string.shopping_hint),
             modifier = Modifier.padding(bottom = 12.dp).testTag("shopping_hint"),
             style = MaterialTheme.typography.bodyMedium,

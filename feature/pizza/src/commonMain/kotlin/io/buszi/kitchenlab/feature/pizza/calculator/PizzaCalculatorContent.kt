@@ -38,7 +38,7 @@ internal fun PizzaCalculatorContent(
     onSave: (title: String) -> Unit,
     onBack: () -> Unit,
 ) {
-    CalculatorScaffold(stringResource(Res.string.calculator_title), uiState, onEvent, onSave, onBack) {
+    CalculatorScaffold(stringResource(Res.string.calculator_title), uiState, onSave, onBack, onEvent) {
         SegmentedControl(
             options = listOf(
                 SegmentedOption(PizzaStyle.NAPOLETANA, stringResource(Res.string.style_napoletana), "style_napoletana"),

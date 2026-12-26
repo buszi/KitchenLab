@@ -3,7 +3,7 @@ package io.buszi.kitchenlab.core.planner.calculator
 import io.buszi.kitchenlab.core.math.yeast.FermentationProfile
 
 /**
- * What every calculator can do. Changes to a planner's own inputs go through [CalculatorViewModel.update].
+ * What every calculator of a dough that rises can do. Changes to a planner's own inputs go through [CalculatorViewModel.update].
  *
  * Updates carry a function of the current value rather than a new one, so that taps faster than
  * recomposition all count.

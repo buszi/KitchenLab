@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.math.dough.DoughConfig
+import io.buszi.kitchenlab.core.math.dough.YeastDoughConfig
 import io.buszi.kitchenlab.core.math.pan.RectangularPan
 import io.buszi.kitchenlab.core.planner.calculator.component.FermentationCard
 import io.buszi.kitchenlab.core.planner.calculator.component.FermentationSheet
@@ -48,6 +49,7 @@ import io.buszi.kitchenlab.core.planner.calculator.component.PansInput
 import io.buszi.kitchenlab.core.planner.calculator.component.ResultsCard
 import io.buszi.kitchenlab.core.planner.calculator.component.SavePlanDialog
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
+import io.buszi.kitchenlab.core.planner.preview.PreviewUnleavenedDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.previewState
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.navigate_back
@@ -60,20 +62,22 @@ import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 
 /**
- * The frame of a calculator: the planner's own [inputs], then the fermentation and the live totals.
+ * The frame of a calculator: the planner's own [inputs], then the fermentation of a dough that rises, and the live totals.
  *
+ * @param onEvent needed only for a dough that rises.
  * @param totalHoursPresets fermentation times offered as chips.
  */
 @Composable
 fun CalculatorScaffold(
     title: String,
     uiState: CalculatorUiState<DoughConfig>,
-    onEvent: (CalculatorEvent) -> Unit,
     onSave: (title: String) -> Unit,
     onBack: () -> Unit,
+    onEvent: (CalculatorEvent) -> Unit = {},
     totalHoursPresets: List<Double> = listOf(8.0, 24.0, 48.0, 72.0),
     inputs: @Composable ColumnScope.() -> Unit,
 ) {
+    val yeastDough = uiState.config as? YeastDoughConfig<*>
     var isFermentationOpen by rememberSaveable { mutableStateOf(false) }
     var isSaveOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -86,7 +90,7 @@ fun CalculatorScaffold(
         ) { insets ->
             Row(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets)) {
                 CalculatorInputs(
-                    uiState = uiState,
+                    yeastDough = yeastDough,
                     onFermentationClick = { isFermentationOpen = true },
                     modifier = Modifier.weight(3f),
                     inputs = inputs,
@@ -105,7 +109,9 @@ fun CalculatorScaffold(
             }
         }
     }
-    FermentationSheet(isFermentationOpen, uiState, onEvent, totalHoursPresets, onDismiss = { isFermentationOpen = false })
+    if (yeastDough != null) {
+        FermentationSheet(isFermentationOpen, yeastDough.fermentation, onEvent, totalHoursPresets, onDismiss = { isFermentationOpen = false })
+    }
     if (isSaveOpen) {
         SavePlanDialog(
             onSave = { title ->
@@ -143,9 +149,10 @@ private fun CalculatorTopBar(title: String, onBack: () -> Unit, onSaveClick: () 
     )
 }
 
+/** @param yeastDough null if the dough doesn't rise. */
 @Composable
 private fun CalculatorInputs(
-    uiState: CalculatorUiState<DoughConfig>,
+    yeastDough: YeastDoughConfig<*>?,
     onFermentationClick: () -> Unit,
     modifier: Modifier = Modifier,
     inputs: @Composable ColumnScope.() -> Unit,
@@ -161,7 +168,7 @@ private fun CalculatorInputs(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             inputs()
-            FermentationCard(uiState, onClick = onFermentationClick)
+            if (yeastDough != null) FermentationCard(yeastDough, onClick = onFermentationClick)
         }
     }
 }
@@ -170,8 +177,16 @@ private fun CalculatorInputs(
 @Composable
 private fun CalculatorScaffoldPreview() {
     PreviewSurface {
-        CalculatorScaffold("Calculator", previewState(PreviewDoughConfig.twoPans), {}, {}, {}) {
+        CalculatorScaffold("Calculator", previewState(PreviewDoughConfig.twoPans), {}, {}) {
             PansInput(listOf(RectangularPan(40.0, 30.0)), gramsPerPan = listOf(720.0), onChange = {})
         }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun UnleavenedDoughPreview() {
+    PreviewSurface {
+        CalculatorScaffold("Calculator", previewState(PreviewUnleavenedDoughConfig), {}, {}) { Text("Inputs") }
     }
 }

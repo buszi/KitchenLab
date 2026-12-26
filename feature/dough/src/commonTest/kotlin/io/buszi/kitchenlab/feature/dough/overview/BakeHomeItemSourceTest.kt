@@ -114,11 +114,6 @@ class BakeHomeItemSourceTest {
         override val plannerId get() = error("Not used")
         override val batch get() = error("Not used")
         override val hydrationPercent get() = error("Not used")
-        override val usesBiga get() = error("Not used")
-        override val fermentation get() = error("Not used")
-        override val yeastPercentOverride get() = error("Not used")
-        override val classicToppings get() = error("Not used")
-        override val toppingScales get() = error("Not used")
         override fun calculate() = error("Not used")
         override fun toJson() = error("Not used")
     }

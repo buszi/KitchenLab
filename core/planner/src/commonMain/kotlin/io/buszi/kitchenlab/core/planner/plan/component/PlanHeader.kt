@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.buszi.kitchenlab.core.math.dough.YeastDoughConfig
 import io.buszi.kitchenlab.core.planner.plan.model.PlanDetailUiState
 import io.buszi.kitchenlab.core.planner.plan.model.PlanTimer
 import io.buszi.kitchenlab.core.planner.plan.previewArchivedBake
@@ -143,7 +144,7 @@ private fun Batch(plan: PlanDetailUiState.Ready) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Chip(percentText(config.hydrationPercent), CoreRes.drawable.ic_water, testTag = "plan_hydration")
-                    if (config.usesBiga) Chip(stringResource(Res.string.preferment_biga), CoreRes.drawable.ic_yeast, testTag = "plan_biga")
+                    if (config is YeastDoughConfig<*> && config.usesBiga) Chip(stringResource(Res.string.preferment_biga), CoreRes.drawable.ic_yeast, testTag = "plan_biga")
                 }
             }
         }

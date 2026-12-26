@@ -1,12 +1,15 @@
 package io.buszi.kitchenlab.core.ai.usecase
 
 import io.buszi.kitchenlab.core.ai.FakePlanRepository
+import io.buszi.kitchenlab.core.ai.FakePlanner
+import io.buszi.kitchenlab.core.ai.UnleavenedConfig
 import io.buszi.kitchenlab.core.ai.fakeRegistry
 import io.buszi.kitchenlab.core.focaccia.FocacciaConfig
 import io.buszi.kitchenlab.core.math.dough.Biga
 import io.buszi.kitchenlab.core.math.dough.PrefermentMode
 import io.buszi.kitchenlab.core.model.result.CookingResult
 import io.buszi.kitchenlab.core.model.time.TimeCalculator
+import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
 import io.buszi.kitchenlab.core.pizza.config.PizzaConfig
 import io.buszi.kitchenlab.core.pizza.config.PizzaStyle
 import io.buszi.kitchenlab.core.pizza.napoletana.NapoletanaInput
@@ -24,9 +27,10 @@ import kotlinx.datetime.TimeZone
 class DescribeSavedPlanUseCaseTest {
     private val repository = FakePlanRepository()
     private val bakeAt = Instant.parse("2026-12-25T18:00:00Z")
+    private val registry = PlannerRegistry(fakeRegistry.planners + FakePlanner(UnleavenedConfig.plannerId, "Plain", "plain"))
     private val describe = DescribeSavedPlanUseCase(
-        getPlan = GetSavedPlanUseCase(repository, fakeRegistry),
-        getChecklist = GetSavedPlanChecklistUseCase(repository, fakeRegistry),
+        getPlan = GetSavedPlanUseCase(repository, registry),
+        getChecklist = GetSavedPlanChecklistUseCase(repository, registry),
         planRepository = repository,
         timeCalculator = TimeCalculator(clock = Clock.System, timeZoneProvider = { TimeZone.UTC }),
     )
@@ -89,6 +93,13 @@ class DescribeSavedPlanUseCaseTest {
         val text = describe(repository.createPlan(config.toDraft("Biga")))
         assertContains(text, "Biga, mixed first: flour ")
         assertContains(text, "Added to the ripe biga: ")
+    }
+
+    @Test
+    fun leavesOutToppingsAndYeastOfADoughWithoutThem() = runTest {
+        val text = describe(repository.createPlan(UnleavenedConfig.toDraft("Plain")))
+        assertContains(text, "To weigh for the whole dough: flour 400 g, water 200 g\nShopping list, ")
+        for (word in listOf("yeast", "Pizzas", "Pans", "staples")) assertFalse(word in text, word)
     }
 
     @Test

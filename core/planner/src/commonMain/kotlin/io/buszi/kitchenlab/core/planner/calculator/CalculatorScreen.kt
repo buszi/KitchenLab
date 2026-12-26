@@ -5,11 +5,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.buszi.kitchenlab.core.math.dough.EditableDoughConfig
+import io.buszi.kitchenlab.core.math.dough.DoughConfig
 
 /** Connects a planner's [content] to its [viewModel]. */
 @Composable
-fun <C : EditableDoughConfig<C>> CalculatorScreen(
+fun <C : DoughConfig> CalculatorScreen(
     viewModel: CalculatorViewModel<C>,
     onPlanSaved: (planId: String) -> Unit,
     content: @Composable (CalculatorUiState<C>) -> Unit,

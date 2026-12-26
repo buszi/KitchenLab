@@ -1111,7 +1111,7 @@ New doughs for the dough section, without new features. The phase stays open: ea
 * For lasagna, the size is given by the dishes and the number of layers instead. The weight follows from the area and the thickness of the sheets, and the dry equivalent is shown too.
 * One planner with a switch, as for direct dough or biga. `Eggs` has a share of semolina from 0 to 100% of the flour, and `Water` is semolina and water.
 * The size of the eggs is a switch in the calculator, M at first or L, to match the eggs at hand.
-* As many whole eggs as fit, and yolks for the rest, all in whole pieces. The flour follows them, and the app shows the dry amount that really comes out.
+* As many whole eggs as fit, and yolks for the rest, all in whole pieces. One more whole egg is taken instead if it comes closer. The flour follows them, and the app shows the dry amount that really comes out.
 * No sauce or toppings, because pasta is a part of other recipes. No salt in the dough either, since it goes in the water.
 * It is cooked the same day: knead, rest, roll and cut, cook. No drying or freezing.
 
@@ -1124,7 +1124,7 @@ New doughs for the dough section, without new features. The phase stays open: ea
 
 ### Task 24.2: Pasta Calculations (`:core:pasta`)
 
-* \[ \] **Task 24.2 Complete**
+* \[x\] **Task 24.2 Complete**
 * **Scope:** the dry equivalent, eggs and yolks of the chosen size, and the timeline.
 * **Acceptance Criteria:**
   * Tests cover both modes, shares of semolina, whole pieces, and the smallest and largest amounts.

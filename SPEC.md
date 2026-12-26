@@ -45,6 +45,7 @@ The app uses a **plugin-style modular architecture**. Adding a future culinary c
 :core:math                   // Pure math any dough can use: pan area, baker's %, biga, yeast estimate, prep timeline, DoughConfig (YeastDoughConfig for doughs that rise) & DoughPlanner contracts
 :core:pizza                  // Pizza-only models & math: Napoletana & Teglia inputs, toppings
 :core:focaccia               // Focaccia-only models & math
+:core:pasta                  // Pasta-only models & math: dry equivalent, eggs and yolks, timeline
 :core:recipe                 // Written recipes: amounts, units, scaling. Independent of the dough planners
 :core:database               // Room KMP database, entities, DAOs, expect/actual DatabaseBuilderFactory, repositories
 :core:ui                     // Shared CMP theme, Material 3 components (IngredientList, StepTimeline, SearchBar)
@@ -68,7 +69,7 @@ The app uses a **plugin-style modular architecture**. Adding a future culinary c
 ### Strict Dependency Rules
 
 1. `:feature:*` modules MAY depend ONLY on `:core:*` modules. **Feature-to-feature dependencies are FORBIDDEN.**
-2. `:core:model`, `:core:math`, `:core:pizza`, `:core:focaccia` and `:core:recipe` MUST have zero UI and zero database dependencies (pure Kotlin + `kotlinx.*` + `StringResource` refs where needed in model/UI metadata).
+2. `:core:model`, `:core:math`, `:core:pizza`, `:core:focaccia`, `:core:pasta` and `:core:recipe` MUST have zero UI and zero database dependencies (pure Kotlin + `kotlinx.*` + `StringResource` refs where needed in model/UI metadata).
 3. Models and math specific to one culinary category live in their own `:core:<category>` module (e.g. `:core:pizza`), used only by the matching `:feature:<category>` and `:core:ai`. Shared code goes to `:core:math` only once a second category needs it, and shared dough screens to `:core:planner`.
    `:core:recipe` depends on no other module, and only `:feature:recipes`, `:core:database` and `:core:ai` may use it.
 4. `:composeApp` is the only module that aggregates all `:feature:*` Koin `@Module` classes and navigation graphs.
@@ -213,6 +214,17 @@ One planner (`focaccia`) for a soft, very wet focaccia, using `:core:focaccia`:
   * Olive oil (default `4.0` %, range `0.0..10.0`) and salt (default `2.0` %, range `1.5..3.0`)
   * Fermentation profile with 48 h in total by default, of which `2 h` for the first rise and `5 h` for the final rise in the pan. The yeast estimate is doubled as in Teglia
 * **Toppings:** one classic set for a 40 x 30 cm pan: 30 g olive oil, 3 g rosemary, 5 g coarse salt. The last two are estimates, since recipes don't weigh them.
+
+#### Pasta calculations (`:core:pasta`)
+
+The module has no planner yet. `PastaCalculator` turns a `PastaInput` into a `PastaDough`:
+
+* **Size:** servings (default `4`, range `1..12`) and grams of dry pasta for each (default `100` g, range `50..150`). Dry pasta has 12.5% water. Flour and semolina count with 14% water, a whole egg with 76.15% and a yolk with 52.3%, so `dry = (flour × 0.86 + whole egg × 0.2385 + yolk × 0.477) / 0.875`.
+* **`WATER`:** semolina with 50% water. 400 g dry is 407 g of semolina and 203 g of water.
+* **`EGGS`:** 55 g of whole egg or 65 g of yolk for 100 g of flour, of which `0..100` % is semolina (default `0`). An egg without its shell is 50 g in size M, with an 18 g yolk, and 60 g and 20 g in size L.
+* **Whole pieces:** as many whole eggs as fit and up to two yolks, or one more whole egg if that comes closer to the chosen amount. There is always at least one yolk. The flour follows the eggs, so the result can differ from the chosen amount by up to about 20 g of dry pasta: 400 g gives 4 eggs of size M and 364 g of flour, which is 412 g.
+* **Timeline (`PastaTimeline`):** knead 15 min, rest 30 min, roll and cut 30 min, then cook. The times are typical ones and don't depend on the amount.
+* Compared with recipes: 400 g of semolina with 200 g of water, 50 to 60 g of egg for 100 g of flour, 30 to 40 yolks for a kilogram of flour, and 1.25 to 1.5 times as much fresh pasta as dry (here 1.37 with whole eggs and 1.53 with water).
 
 ### 5.4 Baking and the Active Fermentation Timer (Live Updates)
 

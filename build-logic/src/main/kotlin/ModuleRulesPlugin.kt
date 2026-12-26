@@ -21,6 +21,7 @@ class ModuleRulesPlugin : Plugin<Project> {
     private val categoryUsers = mapOf(
         ":core:pizza" to setOf(":feature:pizza", ":core:ai"),
         ":core:focaccia" to setOf(":feature:focaccia", ":core:ai"),
+        ":core:pasta" to setOf(":feature:pasta", ":core:ai"),
     )
 
     /** Recipes know nothing about doughs, and doughs nothing about recipes. */

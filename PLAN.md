@@ -1092,7 +1092,7 @@ What was made once can be made again straight from the archive, the server's dat
 
 ### Task 23.5: Final Pass (all modules)
 
-* \[ \] **Task 23.5 Complete**
+* \[x\] **Task 23.5 Complete**
 * **Acceptance Criteria:**
   * End-to-end tests in EN and PL.
   * On the user's NAS: the new image runs with the key, the worker uploads a copy, and that copy from Google Drive was opened once.

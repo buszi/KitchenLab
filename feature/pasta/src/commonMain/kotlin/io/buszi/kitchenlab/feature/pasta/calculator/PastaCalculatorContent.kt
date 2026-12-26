@@ -3,6 +3,8 @@ package io.buszi.kitchenlab.feature.pasta.calculator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.buszi.kitchenlab.core.pasta.PastaConfig
+import io.buszi.kitchenlab.core.pasta.PastaInput
+import io.buszi.kitchenlab.core.pasta.PastaMeasure
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorScaffold
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorUiState
 import io.buszi.kitchenlab.core.planner.preview.previewState
@@ -25,7 +27,7 @@ internal fun PastaCalculatorContent(
         onSave = onSave,
         onBack = onBack,
     ) {
-        PastaInputs(uiState.config.input, onChange = { change -> onChange { it.copy(input = change(it.input)) } })
+        PastaInputs(uiState.config, onChange = { change -> onChange { it.copy(input = change(it.input)) } })
     }
 }
 
@@ -33,4 +35,10 @@ internal fun PastaCalculatorContent(
 @Composable
 private fun PastaCalculatorPreview() {
     PreviewSurface { PastaCalculatorContent(previewState(PastaConfig()), {}, {}, {}) }
+}
+
+@PreviewLightDark
+@Composable
+private fun LasagnaCalculatorPreview() {
+    PreviewSurface { PastaCalculatorContent(previewState(PastaConfig(PastaInput(measure = PastaMeasure.LASAGNA))), {}, {}, {}) }
 }

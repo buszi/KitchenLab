@@ -1257,6 +1257,35 @@ tags: dinner, vegetarian
     def test_pasta_with_water_is_cooked_in_polish(self):
         self.check_water_pasta("pl-PL", "4 porcje · 400 g suchego makaronu")
 
+    def test_lasagna_sheets_are_cooked_in_english(self):
+        self.check_lasagna("en-US", "2 dishes · 4 layers · 329 g of dry pasta", ["Flour – 196 g", "Semolina – 83.9 g", "Eggs (L) – 4"], "Dish 1: 251 g · Dish 2: 189 g")
+
+    def test_lasagna_sheets_are_cooked_in_polish(self):
+        self.check_lasagna("pl-PL", "2 naczynia · 4 warstwy · 329 g suchego makaronu", ["Mąka – 196 g", "Semolina – 83,9 g", "Jajka (L) – 4"], "Naczynie 1: 251 g · Naczynie 2: 189 g")
+
+    def check_lasagna(self, locale: str, summary: str, shopping: list[str], split: str):
+        app = self.app
+        app.start_fresh(locale)
+        app.tap(PASTA)
+        app.tap("egg_size_l")
+        app.tap("semolina_preset_30")
+        app.tap("pasta_for_lasagna")
+        app.wait_until_gone("stepper_servings_value")
+        app.expect_text("result_total_dough_weight", "389 g")
+        self.save_pasta_screenshot("calculator-lasagna", locale)
+        app.tap("btn_add_pan")
+        app.tap("pan_1_round")
+        app.expect_text("pan_1_diameter_value", "24 cm")
+        app.tap("stepper_layers_minus")
+        app.expect_text("stepper_layers_value", "4")
+        app.tap("sheet_thickness_preset_0.8")
+        app.expect_text("result_batch", summary)
+        app.expect_text("result_total_dough_weight", "440 g")
+        app.return_after_process_death()
+        app.expect_text("result_batch", summary)
+        self.save_pasta_screenshot("calculator-lasagna-end", locale)
+        self.check_pasta(locale, "Lasagne", summary, shopping, ticked="ingredient_eggs_l", split=split)
+
     def check_egg_pasta(self, locale: str, summary: str, shopping: list[str]):
         app = self.app
         app.start_fresh(locale)
@@ -1292,7 +1321,7 @@ tags: dinner, vegetarian
         if options.screenshots:
             self.app.save_screenshot(options.screenshots / f"pasta-{name}-{locale}.png")
 
-    def check_pasta(self, locale: str, title: str, summary: str, shopping: list[str], ticked: str):
+    def check_pasta(self, locale: str, title: str, summary: str, shopping: list[str], ticked: str, split: str | None = None):
         """The plan open in the calculator is saved, cooked and archived, and comes back from the trash."""
         app = self.app
         is_english = locale == "en-US"
@@ -1305,7 +1334,7 @@ tags: dinner, vegetarian
         self.assertFalse(app.is_shown("plan_hydration"))
         self.assertFalse(app.is_shown("portion_0"))
         self.assertEqual(shopping, app.shared_lines())
-        self.save_pasta_screenshot(f"plan-{ticked}", locale)
+        self.save_pasta_screenshot(f"plan-{title}", locale)
         app.restart()
         app.tap("home_tab_plans")
         app.expect_text("saved_plan_summary", summary)
@@ -1313,16 +1342,18 @@ tags: dinner, vegetarian
         app.expect_text("plan_title", title)
         app.tap("tab_dough")
         app.wait_for("ingredient_semolina")
-        self.save_pasta_screenshot(f"dough-{ticked}", locale)
+        if split:
+            app.expect_text("dough_portions", split)
+        self.save_pasta_screenshot(f"dough-{title}", locale)
 
         app.tap("btn_start_baking")
         app.expect_text("stepper_bake_hour_value", "19:00")
-        self.save_pasta_screenshot(f"start-{ticked}", locale)
+        self.save_pasta_screenshot(f"start-{title}", locale)
         app.tap("btn_confirm_baking")
         app.wait_for("btn_finish_bake")
         self.assertRegex(app.text("plan_schedule"), rf"^Start \S+ 17:45 · {cook} \S+ 19:00$")
         app.wait_for("step_cook_pasta")
-        self.save_pasta_screenshot(f"cooking-{ticked}", locale)
+        self.save_pasta_screenshot(f"cooking-{title}", locale)
         app.tap("btn_start_live_timer")
         app.tap(ALLOW_BUTTON)
         app.wait_until(lambda: "PROMOTED_ONGOING" in app.notifications(), "the Live Update")
@@ -1334,7 +1365,7 @@ tags: dinner, vegetarian
         app.restart()
         self.assertRegex(app.text("active_plan_bake_time"), rf"^{cook} .+, 19:00$")
         self.assertIn(f"1/{len(shopping)}", app.text("saved_plan_progress"))
-        self.save_pasta_screenshot(f"home-{ticked}", locale)
+        self.save_pasta_screenshot(f"home-{title}", locale)
         app.tap("active_plan_card")
         self.finish("btn_finish_bake", rating=5, note="Al dente")
 

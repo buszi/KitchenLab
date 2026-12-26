@@ -8,6 +8,7 @@ import io.buszi.kitchenlab.core.ui.resources.unit_celsius
 import io.buszi.kitchenlab.core.ui.resources.unit_centimeters
 import io.buszi.kitchenlab.core.ui.resources.unit_grams
 import io.buszi.kitchenlab.core.ui.resources.unit_hours
+import io.buszi.kitchenlab.core.ui.resources.unit_millimeters
 import io.buszi.kitchenlab.core.ui.resources.unit_minutes
 import io.buszi.kitchenlab.core.ui.resources.unit_percent
 import org.jetbrains.compose.resources.getString
@@ -38,6 +39,10 @@ fun celsiusText(celsius: Double): String =
 @Composable
 fun centimetersText(centimeters: Double): String =
     stringResource(Res.string.unit_centimeters, rememberNumberFormat().format(centimeters, 1))
+
+@Composable
+fun millimetersText(millimeters: Double): String =
+    stringResource(Res.string.unit_millimeters, rememberNumberFormat().format(millimeters, 1))
 
 /** "20 min", "2 h" or "1 h 40 min" */
 @Composable

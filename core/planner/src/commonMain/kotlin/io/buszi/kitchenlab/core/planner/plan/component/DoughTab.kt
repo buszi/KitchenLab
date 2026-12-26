@@ -79,9 +79,14 @@ private fun portionsText(config: DoughConfig): String? {
             gramsText(biga.yeastGrams),
         )
     }
-    val pans = (config.batch as? DoughBatch.Pans)?.gramsPerPan.orEmpty()
-    if (pans.size < 2) return null
-    return pans.mapIndexed { index, grams -> "${portionText(config.batch, index)}: ${gramsText(grams)}" }.joinToString(" · ")
+    val batch = config.batch
+    val portions = when (batch) {
+        is DoughBatch.Pans -> batch.gramsPerPan
+        is DoughBatch.Dishes -> batch.gramsPerDish
+        is DoughBatch.Balls, is DoughBatch.Servings -> emptyList()
+    }
+    if (portions.size < 2) return null
+    return portions.mapIndexed { index, grams -> "${portionText(batch, index)}: ${gramsText(grams)}" }.joinToString(" · ")
 }
 
 @PreviewLightDark

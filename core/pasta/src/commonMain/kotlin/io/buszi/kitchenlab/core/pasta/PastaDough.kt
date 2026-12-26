@@ -19,6 +19,9 @@ data class PastaDough(
     /** The dry pasta with as much flour and egg solids. */
     val dryGrams: Double get() = DryPasta.gramsFrom(flourGrams + semolinaGrams, eggs?.wholeGrams ?: 0.0, eggs?.yolkGrams ?: 0.0)
 
+    /** The fresh dough. */
+    val totalGrams: Double get() = flourGrams + semolinaGrams + waterGrams + (eggs?.wholeGrams ?: 0.0) + (eggs?.yolkGrams ?: 0.0)
+
     fun toBreakdown(): DoughBreakdown {
         val total = DoughPortion(flourGrams, waterGrams, saltGrams = 0.0, yeastGrams = 0.0, semolinaGrams = semolinaGrams, eggs = eggs)
         return DoughBreakdown(total, biga = null, finalDough = total)

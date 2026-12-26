@@ -9,4 +9,12 @@ sealed interface DoughBatch {
 
     /** @property dryGrams the dry pasta that all of the dough stands for. */
     data class Servings(val count: Int, val dryGrams: Double) : DoughBatch
+
+    /**
+     * Sheets of pasta that cover each dish in several layers.
+     *
+     * @property gramsPerDish the dough for each dish, in the order the user gave them.
+     * @property dryGrams the dry pasta that all of the dough stands for.
+     */
+    data class Dishes(val gramsPerDish: List<Double>, val layers: Int, val dryGrams: Double) : DoughBatch
 }

@@ -18,6 +18,12 @@
     <string name="pan_remove">Remove pan %1$d</string>
     <string name="pan_shape_rectangular">Rectangular</string>
     <string name="pan_shape_round">Round</string>
+    <string name="dish_number">Dish %1$d</string>
+    <string name="dish_add">Add dish</string>
+    <string name="dish_remove">Remove dish %1$d</string>
+    <string name="dish_shape_rectangular">Rectangular</string>
+    <string name="dish_shape_round">Round</string>
+    <string name="dry_pasta">%1$s of dry pasta</string>
     <string name="pan_length">Length</string>
     <string name="pan_width">Width</string>
     <string name="pan_diameter">Diameter</string>

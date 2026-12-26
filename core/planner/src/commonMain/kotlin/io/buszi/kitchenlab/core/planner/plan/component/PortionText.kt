@@ -7,15 +7,17 @@ import io.buszi.kitchenlab.core.math.dough.DoughBatch
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.for_pans
 import io.buszi.kitchenlab.core.planner.resources.for_pizzas
+import io.buszi.kitchenlab.core.planner.resources.dish_number
 import io.buszi.kitchenlab.core.planner.resources.pan_number
 import io.buszi.kitchenlab.core.planner.resources.pizza_number
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** "Pizza 2" or "Pan 2" */
+/** "Pizza 2", "Pan 2" or "Dish 2" */
 @Composable
 internal fun portionText(batch: DoughBatch?, index: Int): String = when (batch) {
     is DoughBatch.Pans -> stringResource(Res.string.pan_number, index + 1)
+    is DoughBatch.Dishes -> stringResource(Res.string.dish_number, index + 1)
     else -> stringResource(Res.string.pizza_number, index + 1)
 }
 

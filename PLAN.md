@@ -1139,7 +1139,7 @@ New doughs for the dough section, without new features. The phase stays open: ea
 
 ### Task 24.4: Lasagna Sheets (`:core:pasta`, `:feature:pasta`)
 
-* \[ \] **Task 24.4 Complete**
+* \[x\] **Task 24.4 Complete**
 * **Scope:** a switch between `Dry pasta` and `Lasagna`, which has dishes entered like the pans of a pizza, layers and the thickness of the sheets. Eggs, water and semolina work the same in both.
 * **Acceptance Criteria:**
   * Tests cover dishes of several sizes and shapes, and the grams per cm² were compared with published recipes.

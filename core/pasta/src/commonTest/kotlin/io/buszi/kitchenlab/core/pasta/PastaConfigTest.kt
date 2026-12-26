@@ -3,6 +3,8 @@ package io.buszi.kitchenlab.core.pasta
 import io.buszi.kitchenlab.core.math.dough.DoughBatch
 import io.buszi.kitchenlab.core.math.dough.EggSize
 import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
+import io.buszi.kitchenlab.core.math.pan.RectangularPan
+import io.buszi.kitchenlab.core.math.pan.RoundPan
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,7 +26,27 @@ class PastaConfigTest {
     fun readsSavedPlans() {
         val saved = """{"input":{"mode":"water","servings":2,"dryGramsPerServing":120.0,"semolinaPercent":0.0,"eggSize":"l"}}"""
         assertEquals(PastaConfig(PastaInput(PastaMode.WATER, servings = 2, dryGramsPerServing = 120.0, eggSize = EggSize.L)), PastaConfig.fromJson(saved))
+    }
+
+    @Test
+    fun lasagnaKeepsItsFormat() {
+        val saved = """{"input":{"mode":"water","servings":4,"dryGramsPerServing":100.0,"semolinaPercent":0.0,"eggSize":"m","measure":"lasagna",""" +
+            """"lasagna":{"dishes":[{"type":"rectangular","lengthCm":35.0,"widthCm":25.0},{"type":"round","diameterCm":24.0}],"layers":4,"thicknessMm":0.8}}}"""
+        val lasagna = LasagnaInput(listOf(RectangularPan(35.0, 25.0), RoundPan(24.0)), layers = 4, thicknessMm = 0.8)
+        assertEquals(PastaConfig(PastaInput(PastaMode.WATER, measure = PastaMeasure.LASAGNA, lasagna = lasagna)), PastaConfig.fromJson(saved))
         assertEquals(saved, PastaConfig.fromJson(saved)!!.toJson())
+        assertNull(PastaConfig.fromJson(saved.replace("\"layers\":4", "\"layers\":0")))
+    }
+
+    @Test
+    fun dishesShareAllOfTheDough() {
+        val dishes = listOf(RectangularPan(30.0, 20.0), RectangularPan(20.0, 15.0))
+        val config = PastaConfig(PastaInput(measure = PastaMeasure.LASAGNA, lasagna = LasagnaInput(dishes)))
+        val batch = config.batch as DoughBatch.Dishes
+        assertEquals(5, batch.layers)
+        assertEquals(config.calculate().total.totalGrams, batch.gramsPerDish.sum(), 0.001)
+        assertEquals(batch.gramsPerDish[0], batch.gramsPerDish[1] * 2, 0.001)
+        assertEquals(listOf("ingredient_flour", "ingredient_eggs_m"), config.toDraft("Sunday").ingredients.map { it.nameKey })
     }
 
     @Test

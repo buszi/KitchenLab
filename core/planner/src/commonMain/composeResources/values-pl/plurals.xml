@@ -35,4 +35,16 @@
         <item quantity="many">%1$d porcji · %2$s suchego makaronu</item>
         <item quantity="other">%1$d porcji · %2$s suchego makaronu</item>
     </plurals>
+    <plurals name="dish_count">
+        <item quantity="one">%1$d naczynie</item>
+        <item quantity="few">%1$d naczynia</item>
+        <item quantity="many">%1$d naczyń</item>
+        <item quantity="other">%1$d naczynia</item>
+    </plurals>
+    <plurals name="layer_count">
+        <item quantity="one">%1$d warstwa</item>
+        <item quantity="few">%1$d warstwy</item>
+        <item quantity="many">%1$d warstw</item>
+        <item quantity="other">%1$d warstwy</item>
+    </plurals>
 </resources>

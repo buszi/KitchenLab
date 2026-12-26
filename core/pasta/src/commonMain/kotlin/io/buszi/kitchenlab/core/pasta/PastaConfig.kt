@@ -18,7 +18,19 @@ data class PastaConfig(val input: PastaInput = PastaInput()) : DoughConfig {
     private val dough: PastaDough get() = PastaCalculator.calculate(input)
 
     override val plannerId: String get() = PLANNER_ID
-    override val batch: DoughBatch get() = DoughBatch.Servings(input.servings, dough.dryGrams)
+    override val batch: DoughBatch
+        get() = when (input.measure) {
+            PastaMeasure.DRY_WEIGHT -> DoughBatch.Servings(input.servings, dough.dryGrams)
+            PastaMeasure.LASAGNA -> DoughBatch.Dishes(gramsPerDish, input.lasagna.layers, dough.dryGrams)
+        }
+
+    /** The dough that really comes out, divided by the area of the dishes. The same for any [PastaInput.measure]. */
+    val gramsPerDish: List<Double>
+        get() {
+            val total = PastaCalculator.calculate(input.copy(measure = PastaMeasure.LASAGNA)).totalGrams
+            val allDishes = input.lasagna.dishes.sumOf { it.areaCm2 }
+            return input.lasagna.dishes.map { total * it.areaCm2 / allDishes }
+        }
 
     /** The one with water always has the same, and that of eggs can't be compared. */
     override val hydrationPercent: Double? get() = null

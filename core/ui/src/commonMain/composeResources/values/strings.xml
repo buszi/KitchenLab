@@ -16,6 +16,7 @@
     <string name="unit_minutes">%1$d min</string>
     <string name="unit_celsius">%1$s°C</string>
     <string name="unit_centimeters">%1$s cm</string>
+    <string name="unit_millimeters">%1$s mm</string>
     <string-array name="weekdays_short">
         <item>Mon</item>
         <item>Tue</item>

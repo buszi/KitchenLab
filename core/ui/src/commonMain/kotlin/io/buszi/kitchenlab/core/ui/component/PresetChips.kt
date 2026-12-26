@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import io.buszi.kitchenlab.core.ui.theme.tabular
 
-/** Buttons with quick picks for a number. Tagged `<testTag>_preset_<whole number>`. */
+/** Buttons with quick picks for a number. Tagged `<testTag>_preset_<number>`, such as `_preset_30` or `_preset_0.8`. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PresetChips(
@@ -36,7 +36,7 @@ fun PresetChips(
             ToggleButton(
                 checked = preset == selected,
                 onCheckedChange = { onSelect(preset) },
-                modifier = Modifier.semantics { role = Role.RadioButton }.testTag("${testTag}_preset_${preset.toInt()}"),
+                modifier = Modifier.semantics { role = Role.RadioButton }.testTag("${testTag}_preset_${if (preset % 1 == 0.0) preset.toInt() else preset}"),
                 colors = ToggleButtonDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurface,

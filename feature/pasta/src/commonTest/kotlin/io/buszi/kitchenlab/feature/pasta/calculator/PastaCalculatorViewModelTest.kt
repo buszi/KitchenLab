@@ -1,7 +1,9 @@
 package io.buszi.kitchenlab.feature.pasta.calculator
 
 import androidx.lifecycle.SavedStateHandle
+import io.buszi.kitchenlab.core.math.dough.DoughBatch
 import io.buszi.kitchenlab.core.pasta.PastaConfig
+import io.buszi.kitchenlab.core.pasta.PastaMeasure
 import io.buszi.kitchenlab.feature.pasta.FakePlanRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,5 +44,14 @@ class PastaCalculatorViewModelTest {
         } finally {
             Dispatchers.resetMain()
         }
+    }
+
+    @Test
+    fun eachWayToMeasureKeepsItsNumbers() {
+        viewModel.update { it.copy(input = it.input.copy(servings = 6)) }
+        viewModel.update { it.copy(input = it.input.copy(measure = PastaMeasure.LASAGNA, lasagna = it.input.lasagna.copy(layers = 4))) }
+        assertEquals(4, (viewModel.uiState.value.config.batch as DoughBatch.Dishes).layers)
+        viewModel.update { it.copy(input = it.input.copy(measure = PastaMeasure.DRY_WEIGHT)) }
+        assertEquals(6, (viewModel.uiState.value.config.batch as DoughBatch.Servings).count)
     }
 }

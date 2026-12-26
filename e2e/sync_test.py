@@ -77,12 +77,19 @@ class SyncTest(AppTest):
         self.check_pasta("pl-PL")
 
     def check_pasta(self, locale: str):
-        """A plan in each mode and one that is being cooked."""
+        """A plan in each mode, one for lasagna and one that is being cooked."""
         app = self.app
         app.start_fresh(locale)
         app.tap("planner_card_pasta")
         app.tap("pasta_water")
         self.save_plan("Orecchiette")
+        app.tap("btn_back")
+        app.tap("home_tab_create")
+        app.tap("planner_card_pasta")
+        app.tap("pasta_for_lasagna")
+        app.tap("btn_add_pan")
+        app.tap("pan_1_round")
+        self.save_plan("Lasagne")
         app.tap("btn_back")
         app.tap("home_tab_create")
         app.tap("planner_card_pasta")
@@ -95,7 +102,7 @@ class SyncTest(AppTest):
         app.tap("tab_toppings")
         app.tap("ingredient_eggs_l")
         self.connect()
-        self.wait_for_kinds({"plan": 3})
+        self.wait_for_kinds({"plan": 4})
         before = self.pasta_screens()
         documents = self.server.documents()
 
@@ -110,7 +117,7 @@ class SyncTest(AppTest):
         app = self.app
         found = []
         self.leave_to_section("section_dough")
-        for title in ("Orecchiette", "Tagliatelle"):
+        for title in ("Orecchiette", "Lasagne", "Tagliatelle"):
             app.tap("home_tab_plans")
             app.type("home_search_bar", title)
             app.expect_text("home_tab_plans_count", "1")

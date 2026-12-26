@@ -23,24 +23,36 @@ object PastaCalculator {
     }
 
     private fun withWater(input: PastaInput): PastaDough {
-        val semolina = DryPasta.flourFor(input.dryGrams)
+        val semolina = when (input.measure) {
+            PastaMeasure.DRY_WEIGHT -> DryPasta.flourFor(input.dryGrams)
+            PastaMeasure.LASAGNA -> input.lasagna.doughGrams / (1 + WATER_PERCENT / 100)
+        }
         return PastaDough(flourGrams = 0.0, semolinaGrams = semolina, waterGrams = semolina * WATER_PERCENT / 100)
     }
 
     /**
      * Eggs can't be divided, so the flour follows them. Of the whole eggs that fit and up to [MAX_YOLKS], or one
-     * more whole egg, it takes what comes closest to the dry pasta asked for.
+     * more whole egg, it takes what comes closest to the amount asked for.
      */
     private fun withEggs(input: PastaInput): PastaDough {
-        val dryPerWholeEgg = eggDough(input, wholeEggs = 1, yolks = 0).dryGrams
-        val dryPerYolk = eggDough(input, wholeEggs = 0, yolks = 1).dryGrams
+        val asked = when (input.measure) {
+            PastaMeasure.DRY_WEIGHT -> input.dryGrams
+            PastaMeasure.LASAGNA -> input.lasagna.doughGrams
+        }
+        val perWholeEgg = eggDough(input, wholeEggs = 1, yolks = 0).gramsBy(input.measure)
+        val perYolk = eggDough(input, wholeEggs = 0, yolks = 1).gramsBy(input.measure)
 
-        val fitting = (input.dryGrams / dryPerWholeEgg).toInt()
+        val fitting = (asked / perWholeEgg).toInt()
         val fewestYolks = if (fitting == 0) 1 else 0
-        val yolks = ((input.dryGrams - fitting * dryPerWholeEgg) / dryPerYolk).roundToInt().coerceIn(fewestYolks, MAX_YOLKS)
+        val yolks = ((asked - fitting * perWholeEgg) / perYolk).roundToInt().coerceIn(fewestYolks, MAX_YOLKS)
 
         return listOf(eggDough(input, fitting + 1, yolks = 0), eggDough(input, fitting, yolks))
-            .minBy { abs(it.dryGrams - input.dryGrams) }
+            .minBy { abs(it.gramsBy(input.measure) - asked) }
+    }
+
+    private fun PastaDough.gramsBy(measure: PastaMeasure) = when (measure) {
+        PastaMeasure.DRY_WEIGHT -> dryGrams
+        PastaMeasure.LASAGNA -> totalGrams
     }
 
     private fun eggDough(input: PastaInput, wholeEggs: Int, yolks: Int): PastaDough {

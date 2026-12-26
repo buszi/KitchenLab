@@ -222,17 +222,19 @@ One planner (`focaccia`) for a soft, very wet focaccia, using `:core:focaccia`:
 `PastaCalculator` turns a `PastaInput` into a `PastaDough`:
 
 * **Size:** servings (default `4`, range `1..12`) and grams of dry pasta for each (default `100` g, range `50..150`). Dry pasta has 12.5% water. Flour and semolina count with 14% water, a whole egg with 76.15% and a yolk with 52.3%, so `dry = (flour × 0.86 + whole egg × 0.2385 + yolk × 0.477) / 0.875`.
+* **Lasagna (`PastaMeasure.LASAGNA`):** the size comes from the dishes instead, entered like the pans of a pizza (at first one of 30 × 20 cm), with the number of layers (default `5`, range `1..10`) and the thickness of the sheets (default `1.0` mm, range `0.5..2.0`). `dough = area × layers × thickness × 1.25 g/cm³`, so sheets of 1 mm need 0.125 g/cm². The density is calculated from the ingredients, since no measured one was found. The pasta stands for as much dry pasta as its ingredients make.
 * **`WATER`:** semolina with 50% water. 400 g dry is 407 g of semolina and 203 g of water.
 * **`EGGS`:** 55 g of whole egg or 65 g of yolk for 100 g of flour, of which `0..100` % is semolina (default `0`). An egg without its shell is 50 g in size M, with an 18 g yolk, and 60 g and 20 g in size L.
-* **Whole pieces:** as many whole eggs as fit and up to two yolks, or one more whole egg if that comes closer to the chosen amount. There is always at least one yolk. The flour follows the eggs, so the result can differ from the chosen amount by up to about 20 g of dry pasta: 400 g gives 4 eggs of size M and 364 g of flour, which is 412 g.
+* **Whole pieces:** as many whole eggs as fit and up to two yolks, or one more whole egg if that comes closer to the chosen amount. There is always at least one yolk. The flour follows the eggs, so the result can differ from the chosen amount by up to about 20 g of dry pasta: 400 g gives 4 eggs of size M and 364 g of flour, which is 412 g. For lasagna the fresh dough comes as close as it can, within about 35 g, and is divided between the dishes by their area.
 * **Timeline (`PastaTimeline`):** knead 15 min, rest 30 min, roll and cut 30 min, then cook. The times are typical ones and don't depend on the amount.
 * Compared with recipes: 400 g of semolina with 200 g of water, 50 to 60 g of egg for 100 g of flour, 30 to 40 yolks for a kilogram of flour, and 1.25 to 1.5 times as much fresh pasta as dry (here 1.37 with whole eggs and 1.53 with water).
+* Lasagna compared with recipes: 500 g of dough for 5 layers in a dish of 35 × 25 cm, and 485 g for 10 to 12 sheets of 30.5 × 12.7 cm. Both are about 0.114 g/cm², which is a sheet of 0.9 mm. The recipes roll them 0.6 to 1 mm thick.
 
 #### Pasta planner (`:feature:pasta`)
 
 One planner (`pasta`) for both modes, cooked instead of baked:
 
-* **Inputs:** servings and dry pasta for each, a switch between `Eggs` and `Water`, and for eggs their size and the share of semolina.
+* **Inputs:** a switch between `Dry pasta` (servings and dry pasta for each) and `Lasagna` (dishes, layers and thickness), each keeping its own numbers. Then a switch between `Eggs` and `Water`, and for eggs their size and the share of semolina.
 * **Results:** the total and each ingredient, with eggs and yolks in pieces and their weight below, and the dry pasta that really comes out.
 * **Shopping list:** flour, semolina and eggs, one for each yolk too. There are no toppings. Eggs are saved in grams under a key for each size, and `gramsPerPiece` turns them back into pieces wherever they are shown.
 * **Words:** `PlannerCategory.isCooked` picks them, such as *"Start cooking"* and *"Time to cook"*. In the code and database it is a bake like any other, so the archive, photos, timer, sync and trash work the same.

@@ -203,7 +203,7 @@
 
 **Focaccia Calculator (`:feature:focaccia`):** The same frame without a mode switcher. Inputs as in Teglia mode, with a hydration slider of `70..100` (chips `75%`, `80%`, `90%`, `100%`) and a surface factor of `0.60–1.30 g/cm²`.
 
-**Pasta Calculator (`:feature:pasta`):** The same frame without fermentation. A row of steppers for **Servings** (`4`) and **Dry pasta each** (`100 g`), then under `Dough` a `SegmentedControl` (`Eggs` | `Water`). With eggs, a second one for their size (`Eggs (M)` | `Eggs (L)`) and a slider for the semolina (`0..100`, chips `0%`, `30%`, `50%`, `100%`) unfold below. The results say `4 servings · 412 g of dry pasta`, and eggs and yolks are shown in pieces with their grams where the others have a percentage.
+**Pasta Calculator (`:feature:pasta`):** The same frame without fermentation. Under `Size` a `SegmentedControl` (`Dry pasta` | `Lasagna`), whose inputs slide in like the styles of a pizza (`SlidingInputs`): a row of steppers for **Servings** (`4`) and **Dry pasta each** (`100 g`), or the pan cards with the words for dishes (`Dish 1`, `Add dish`), a stepper for **Layers** (`5`) and a slider for the **Sheet thickness** (`0.5..2 mm`, chips `0.6`, `0.8`, `1`, `1.5 mm`). Then under `Dough` a `SegmentedControl` (`Eggs` | `Water`). With eggs, a second one for their size (`Eggs (M)` | `Eggs (L)`) and a slider for the semolina (`0..100`, chips `0%`, `30%`, `50%`, `100%`) unfold below. The results say `4 servings · 412 g of dry pasta` or `1 dish · 5 layers · 280 g of dry pasta`, and eggs and yolks are shown in pieces with their grams where the others have a percentage.
 
 ### Screen 3: Plan Detail — Checklist & Timeline (`:core:planner`)
 

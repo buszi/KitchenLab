@@ -29,10 +29,6 @@ import io.buszi.kitchenlab.core.planner.resources.ic_height
 import io.buszi.kitchenlab.core.planner.resources.ic_length
 import io.buszi.kitchenlab.core.planner.resources.pan_diameter
 import io.buszi.kitchenlab.core.planner.resources.pan_length
-import io.buszi.kitchenlab.core.planner.resources.pan_number
-import io.buszi.kitchenlab.core.planner.resources.pan_remove
-import io.buszi.kitchenlab.core.planner.resources.pan_shape_rectangular
-import io.buszi.kitchenlab.core.planner.resources.pan_shape_round
 import io.buszi.kitchenlab.core.planner.resources.pan_width
 import io.buszi.kitchenlab.core.ui.component.RollingText
 import io.buszi.kitchenlab.core.ui.component.SegmentedControl
@@ -48,13 +44,11 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 
-private val defaultRectangular = RectangularPan(lengthCm = 40.0, widthCm = 30.0)
-private val defaultRound = RoundPan(diameterCm = 32.0)
-
 /**
  * One pan's shape and size, and how much dough goes into it.
  *
  * @param scaleCm what fills the whole drawing of a pan.
+ * @param words what the pan is called.
  * @param onRemove null when this is the only pan.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -64,6 +58,7 @@ internal fun PanCard(
     pan: Pan,
     doughGrams: Double,
     scaleCm: Double,
+    words: PanWords,
     onChange: ((Pan) -> Pan) -> Unit,
     onRemove: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -74,7 +69,7 @@ internal fun PanCard(
                 PanDrawing(pan, scaleCm, Modifier.size(88.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(Res.string.pan_number, index + 1),
+                        text = stringResource(words.number, index + 1),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -86,18 +81,18 @@ internal fun PanCard(
                 }
                 if (onRemove != null) {
                     IconButton(onClick = onRemove, shapes = IconButtonDefaults.shapes(), modifier = Modifier.testTag("pan_${index}_remove")) {
-                        Icon(painterResource(CoreRes.drawable.ic_close), stringResource(Res.string.pan_remove, index + 1))
+                        Icon(painterResource(CoreRes.drawable.ic_close), stringResource(words.remove, index + 1))
                     }
                 }
             }
             SegmentedControl(
                 options = listOf(
-                    SegmentedOption(false, stringResource(Res.string.pan_shape_rectangular), "pan_${index}_rectangular"),
-                    SegmentedOption(true, stringResource(Res.string.pan_shape_round), "pan_${index}_round"),
+                    SegmentedOption(false, stringResource(words.rectangularShape), "pan_${index}_rectangular"),
+                    SegmentedOption(true, stringResource(words.roundShape), "pan_${index}_round"),
                 ),
                 selected = pan is RoundPan,
                 onSelect = { isRound ->
-                    if (isRound != pan is RoundPan) onChange { if (isRound) defaultRound else defaultRectangular }
+                    if (isRound != pan is RoundPan) onChange { if (isRound) words.round else words.rectangular }
                 },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -161,8 +156,8 @@ private fun DimensionStepper(
 private fun PanCardPreview() {
     PreviewSurface {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PanCard(index = 0, pan = defaultRectangular, doughGrams = 720.0, scaleCm = 40.0, onChange = {}, onRemove = null)
-            PanCard(index = 1, pan = defaultRound, doughGrams = 482.5, scaleCm = 40.0, onChange = {}, onRemove = {})
+            PanCard(index = 0, pan = PanWords.PAN.rectangular, doughGrams = 720.0, scaleCm = 40.0, words = PanWords.PAN, onChange = {}, onRemove = null)
+            PanCard(index = 1, pan = PanWords.DISH.round, doughGrams = 280.0, scaleCm = 40.0, words = PanWords.DISH, onChange = {}, onRemove = {})
         }
     }
 }

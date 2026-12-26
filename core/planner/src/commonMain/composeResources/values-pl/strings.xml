@@ -18,6 +18,12 @@
     <string name="pan_remove">Usuń blachę %1$d</string>
     <string name="pan_shape_rectangular">Prostokątna</string>
     <string name="pan_shape_round">Okrągła</string>
+    <string name="dish_number">Naczynie %1$d</string>
+    <string name="dish_add">Dodaj naczynie</string>
+    <string name="dish_remove">Usuń naczynie %1$d</string>
+    <string name="dish_shape_rectangular">Prostokątne</string>
+    <string name="dish_shape_round">Okrągłe</string>
+    <string name="dry_pasta">%1$s suchego makaronu</string>
     <string name="pan_length">Długość</string>
     <string name="pan_width">Szerokość</string>
     <string name="pan_diameter">Średnica</string>

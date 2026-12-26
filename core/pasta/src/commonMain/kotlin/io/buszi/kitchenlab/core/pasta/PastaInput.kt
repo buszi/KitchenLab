@@ -4,11 +4,13 @@ import io.buszi.kitchenlab.core.math.dough.EggSize
 import kotlinx.serialization.Serializable
 
 /**
- * Fresh pasta, measured by the dry pasta it stands for.
+ * Fresh pasta, measured by the dry pasta it stands for or by the dishes of a lasagna.
  *
+ * @property servings only for [PastaMeasure.DRY_WEIGHT], like [dryGramsPerServing].
  * @property semolinaPercent how much of the flour is semolina. Only for [PastaMode.EGGS], since the dough with
  * water has nothing else.
  * @property eggSize only for [PastaMode.EGGS].
+ * @property lasagna only for [PastaMeasure.LASAGNA].
  */
 @Serializable
 data class PastaInput(
@@ -17,6 +19,8 @@ data class PastaInput(
     val dryGramsPerServing: Double = 100.0,
     val semolinaPercent: Double = 0.0,
     val eggSize: EggSize = EggSize.M,
+    val measure: PastaMeasure = PastaMeasure.DRY_WEIGHT,
+    val lasagna: LasagnaInput = LasagnaInput(),
 ) {
     init {
         require(servings in SERVINGS) { "Servings must be in $SERVINGS, was $servings" }
@@ -26,7 +30,7 @@ data class PastaInput(
         require(semolinaPercent in SEMOLINA_PERCENT) { "Semolina must be in $SEMOLINA_PERCENT %, was $semolinaPercent" }
     }
 
-    /** What the user asked for. Whole eggs can make it a little more or less, see [PastaDough.dryGrams]. */
+    /** What the user asked for in [PastaMeasure.DRY_WEIGHT]. Whole eggs can make it a little more or less, see [PastaDough.dryGrams]. */
     val dryGrams: Double get() = servings * dryGramsPerServing
 
     companion object {

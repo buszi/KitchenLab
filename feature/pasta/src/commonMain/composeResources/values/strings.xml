@@ -1,8 +1,12 @@
 <resources>
     <string name="planner_pasta_title">Fresh pasta</string>
-    <string name="planner_pasta_subtitle">Eggs or water · by dry weight</string>
-    <string name="planner_pasta_tags">italian, pasta, noodles, egg, eggs, semolina, durum, tagliatelle, fettuccine, pappardelle, orecchiette, dough</string>
+    <string name="planner_pasta_subtitle">Eggs or water · also for lasagna</string>
+    <string name="planner_pasta_tags">italian, pasta, noodles, egg, eggs, semolina, durum, tagliatelle, fettuccine, pappardelle, orecchiette, lasagna, lasagne, sheets, dough</string>
     <string name="calculator_title">Pasta calculator</string>
+    <string name="measure_dry">Dry pasta</string>
+    <string name="measure_lasagna">Lasagna</string>
+    <string name="layers">Layers</string>
+    <string name="sheet_thickness">Sheet thickness</string>
     <string name="servings">Servings</string>
     <string name="dry_grams">Dry pasta each</string>
     <string name="semolina_share">Semolina in the flour</string>

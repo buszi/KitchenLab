@@ -1,8 +1,12 @@
 <resources>
     <string name="planner_pasta_title">Świeży makaron</string>
-    <string name="planner_pasta_subtitle">Jajka lub woda · wg suchej wagi</string>
-    <string name="planner_pasta_tags">włoska, makaron, kluski, jajka, jajeczny, semolina, durum, tagliatelle, fettuccine, pappardelle, orecchiette, ciasto</string>
+    <string name="planner_pasta_subtitle">Jajka lub woda · także na lasagne</string>
+    <string name="planner_pasta_tags">włoska, makaron, kluski, jajka, jajeczny, semolina, durum, tagliatelle, fettuccine, pappardelle, orecchiette, lasagne, lazania, płaty, ciasto</string>
     <string name="calculator_title">Kalkulator makaronu</string>
+    <string name="measure_dry">Suchy makaron</string>
+    <string name="measure_lasagna">Lasagne</string>
+    <string name="layers">Warstwy</string>
+    <string name="sheet_thickness">Grubość płatów</string>
     <string name="servings">Porcje</string>
     <string name="dry_grams">Suchy na porcję</string>
     <string name="semolina_share">Semolina w mące</string>

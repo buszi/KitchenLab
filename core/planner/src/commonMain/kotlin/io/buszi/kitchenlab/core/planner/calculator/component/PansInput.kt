@@ -19,8 +19,6 @@ import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.math.pan.Pan
 import io.buszi.kitchenlab.core.math.pan.RectangularPan
 import io.buszi.kitchenlab.core.math.pan.RoundPan
-import io.buszi.kitchenlab.core.planner.resources.Res
-import io.buszi.kitchenlab.core.planner.resources.pan_add
 import io.buszi.kitchenlab.core.ui.component.ButtonIcon
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import io.buszi.kitchenlab.core.ui.resources.ic_add
@@ -40,6 +38,7 @@ fun PansInput(
     gramsPerPan: List<Double>,
     onChange: ((List<Pan>) -> List<Pan>) -> Unit,
     modifier: Modifier = Modifier,
+    words: PanWords = PanWords.PAN,
 ) {
     val scaleCm = pans.maxOf { it.longestCm }
     Column(
@@ -52,6 +51,7 @@ fun PansInput(
                 pan = pan,
                 doughGrams = gramsPerPan[index],
                 scaleCm = scaleCm,
+                words = words,
                 onChange = { change -> onChange { all -> all.mapIndexed { i, old -> if (i == index) change(old) else old } } },
                 onRemove = if (pans.size > 1) {
                     { onChange { all -> if (all.size > 1) all.filterIndexed { i, _ -> i != index } else all } }
@@ -68,7 +68,7 @@ fun PansInput(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("btn_add_pan"),
             ) {
                 ButtonIcon(CoreRes.drawable.ic_add)
-                Text(stringResource(Res.string.pan_add))
+                Text(stringResource(words.add))
             }
         }
     }

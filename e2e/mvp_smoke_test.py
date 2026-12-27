@@ -1529,6 +1529,155 @@ tags: dinner, vegetarian
         app.expect_text("result_seeds_grams", "99 g")
         self.check_bread(locale, "Sunday bread", loaves, list(shopping))
 
+    def test_saved_bread_is_edited_in_english(self):
+        self.check_edited_bread("en-US", "1 loaf", "2 loaves")
+
+    def test_saved_bread_is_edited_in_polish(self):
+        self.check_edited_bread("pl-PL", "1 bochenek", "2 bochenki")
+
+    def check_edited_bread(self, locale: str, one: str, two: str):
+        app = self.app
+        app.start_fresh(locale)
+        app.tap(BREAD)
+        app.tap("seeds_both")
+        self.save_plan("Daily bread")
+        app.tap("btn_add_topping")
+        app.type("input_topping_name", "Butter")
+        app.tap("btn_confirm_topping")
+        app.wait_for("ingredient_custom")
+        app.tap("btn_start_baking")
+        app.tap("btn_confirm_baking")
+        app.wait_for("btn_finish_bake")
+        self.assertFalse(app.is_shown("btn_edit_plan"), "The dough of a bake can't be changed")
+        app.tap("btn_back")
+        app.tap("home_tab_plans")
+
+        app.tap("saved_plan_card")
+        app.tap("btn_edit_plan")
+        app.expect_text("calculator_title", "Daily bread")
+        app.expect_text("stepper_loaves_value", "1")
+        app.tap("bread_flour_preset_500")
+        app.expect_text("result_flour_grams", "390 g")
+        app.tap("stepper_loaves_plus")
+        app.tap("seeds_none")
+        app.return_after_process_death()
+        app.expect_text("result_flour_grams", "390 g")
+        app.expect_text("stepper_loaves_value", "2")
+        self.save_bread_screenshot("edit", locale)
+        app.tap("btn_save_plan")
+        app.expect_text("input_plan_title", "Daily bread")
+        app.replace_text("input_plan_title", "Sunday bread")
+        app.tap("btn_confirm_save")
+        app.expect_text("plan_title", "Sunday bread")
+        app.wait_until(lambda: app.text("plan_batch").startswith(two), "the new number of loaves")
+        app.wait_for("ingredient_custom")
+        app.wait_for("ingredient_spelt")
+        self.assertFalse(app.is_shown("ingredient_pumpkin_seeds"))
+        app.expect_text("plan_batch", f"{two} × 451 g")
+
+        app.restart()
+        app.tap("active_plan_card")
+        app.expect_text("plan_title", "Daily bread")
+        app.wait_until(lambda: app.text("plan_batch").startswith(one), "the bake to stay as it was")
+        app.tap("btn_back")
+        app.tap("home_tab_plans")
+        app.expect_text("saved_plan_summary", f"{two} · 75%")
+        self.assertEqual(1, app.source().count("saved_plan_card"))
+
+    def test_edited_pizza_keeps_its_toppings(self):
+        app = self.app
+        app.start_fresh()
+        app.tap(NAPOLETANA)
+        self.save_plan("Party")
+        app.tap("portion_1")
+        app.tap("topping_set_diavola")
+        app.wait_until_gone("topping_set_diavola")
+        app.tap("btn_edit_plan")
+        app.tap("stepper_ball_count_plus")
+        app.tap("btn_save_plan")
+        app.tap("btn_confirm_save")
+        app.expect_text("plan_title", "Party")
+        app.wait_until(lambda: app.text("plan_batch").startswith("5"), "five balls")
+        app.scroll_to("ingredient_spicy_salami")
+
+    def test_times_of_a_bake_are_changed_in_english(self):
+        self.check_changed_times("en-US")
+
+    def test_times_of_a_bake_are_changed_in_polish(self):
+        self.check_changed_times("pl-PL")
+
+    def check_changed_times(self, locale: str):
+        """A bread that was started a moment ago, so its next step is a few minutes away."""
+        app = self.app
+
+        def clock(tag: str) -> str:
+            return re.search(r"\d\d:\d\d", app.text(tag))[0]
+
+        def later(time: str, minutes: int) -> str:
+            total = (int(time[:2]) * 60 + int(time[3:]) + minutes) % (24 * 60)
+            return f"{total // 60:02}:{total % 60:02}"
+
+        app.start_fresh(locale)
+        app.tap(BREAD)
+        self.save_plan("Running bread")
+        duration = app.text("plan_duration")
+        app.tap("btn_start_baking")
+        app.wait_for("stepper_start_hour")
+        for _ in range(48):
+            if app.is_shown("bake_schedule_warning"):
+                break
+            app.tap("stepper_start_hour_minus")
+        app.tap("btn_confirm_baking")
+        app.wait_for("btn_finish_bake")
+        app.tap("btn_start_live_timer")
+        app.tap(ALLOW_BUTTON)
+        app.wait_until(lambda: app.live_updates() == 1, "the Live Update")
+        schedule = app.text("plan_schedule")
+
+        app.tap("btn_change_times")
+        step, bake = clock("moved_step"), clock("moved_bake")
+        app.tap("stepper_step_minutes_plus")
+        app.wait_until(lambda: clock("moved_step") == later(step, 5), "the step to move")
+        self.assertEqual(bake, clock("moved_bake"))
+        self.save_bread_screenshot("times", locale)
+        app.tap("btn_save_times")
+        app.wait_until_gone("btn_save_times")
+        app.expect_text("plan_schedule", schedule)
+        app.wait_until(lambda: later(step, 5) in app.notifications(), "the new time in the Live Update")
+        app.wait_until(lambda: later(step, 5) in app.source(), "the new time on the timeline")
+        self.save_bread_screenshot("times-timeline", locale)
+
+        # Without the fridge making up for it, baking moves. Leaving the sheet changes nothing.
+        app.tap("btn_change_times")
+        app.tap("switch_keep_bake_time")
+        app.tap("stepper_step_hour_plus")
+        app.wait_until(lambda: clock("moved_bake") == later(bake, 60), "baking to move")
+        app.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        app.wait_until_gone("btn_save_times")
+        app.expect_text("plan_schedule", schedule)
+        app.tap("btn_change_times")
+        app.tap("switch_keep_bake_time")
+        app.tap("stepper_step_hour_plus")
+        app.tap("btn_save_times")
+        app.wait_until(lambda: later(bake, 60) in app.text("plan_schedule"), "the new time of baking")
+
+        app.restart()
+        app.wait_until(lambda: later(bake, 60) in app.text("active_plan_bake_time"), "the new time on the card")
+        app.tap("section_home")
+        app.wait_for("home_timer_card")
+
+        def counts_down_to(time: str) -> bool:
+            hours, minutes = re.fullmatch(r"(?:(\d+)\sh)?\s?(?:(\d+)\smin)?", app.text("metric_remaining")).groups()
+            now = app.adb("shell", "date", "+%H:%M").strip()
+            left = int(hours or 0) * 60 + int(minutes or 0)
+            return time in (later(now, left), later(now, left + 1))
+
+        app.wait_until(lambda: counts_down_to(later(step, 65)), "the countdown to the moved step on Home")
+        app.tap("section_dough")
+        app.tap("home_tab_plans")
+        app.tap("saved_plan_card")
+        app.expect_text("plan_duration", duration)
+
     def check_always_at_home(self, locale: str, title: str, shopping: list[str]):
         """In the open bake with spelt flour and seeds: the flour leaves the lists of the bake and its plan until it is put back."""
         app = self.app

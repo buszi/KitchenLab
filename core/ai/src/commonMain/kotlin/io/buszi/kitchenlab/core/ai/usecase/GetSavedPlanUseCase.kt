@@ -8,6 +8,7 @@ import io.buszi.kitchenlab.core.ai.model.toCalculation
 import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
 import io.buszi.kitchenlab.core.math.dough.DoughPlanner
+import io.buszi.kitchenlab.core.math.timeline.timeline
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
 import org.koin.core.annotation.Factory
 
@@ -27,7 +28,7 @@ class GetSavedPlanUseCase(planRepository: PlanRepository, pantryRepository: Pant
         val config = planner?.readConfig(plan.configJson) ?: throw NoSuchElementException("\"${plan.title}\" can't be read")
         val bakeAt = plan.targetBakeAt
         // Without a bake time only the lengths of the steps are used, and those are always the same.
-        val timeline = config.timeline(bakeAt ?: plan.createdAt)
+        val timeline = config.timeline(bakeAt ?: plan.createdAt, plan.stepChanges)
         return PlanDetails(
             planId = plan.id,
             title = plan.title,

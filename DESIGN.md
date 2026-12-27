@@ -212,7 +212,7 @@
 **Layout:** `Scaffold` with a top bar whose title shrinks into it while scrolling. The header scrolls away, the tabs stay at the top, and their pages can be swiped. A page always starts at its top, even if the last one was scrolled far down. A floating `"Ask Assistant"` extended FAB / pill.
 
 1. **Header Block:**
-   * Delete button in the top bar, with a confirmation dialog.
+   * Delete button in the top bar, with a confirmation dialog. A saved plan also has a pencil, which opens its calculator filled in, with the plan's name as the title and a `Save` button. The save dialog starts with that name.
    * Plan title (`Friday Napoletana`) in the top bar. Everything else is on one big card in the category's colour: the planner's `ShapeIcon`, the batch (`4 balls × 260 g`), chips (`65%`, `Biga`), and the times and buttons below. The main button takes the whole width.
    * **Saved plan:** the total time (`Takes 24 h from start to baking`) and a `"Start baking"` button.
    * **Pasta** has the words and icon of cooking everywhere: `Start cooking` with a pot, `Start Sat 17:45 · Cook Sat 19:00`, `Cook again`. It has no chips, since the batch says it all.
@@ -230,6 +230,7 @@
    * **Dough Tab:** Flour, Water, Salt, Yeast and Oil as `ListSegment`s without a checkbox, leaving out what isn't in the dough, with a line above saying what goes into the biga, or how much dough each of several pans gets. Eggs are in pieces, with their grams under the name.
 4. **Timeline Tab:**
    * Vertical list of `PrepTimelineItem`s with dates and the current stage highlighted while baking. Otherwise each shows how long after the start it begins (`After 2 h`).
+   * While baking, a tonal `Change the times` button is above the list until the last step starts. Its sheet says that only this bake changes, and has the next step with its new time (`Let the dough rest: Sun 19:55`), steppers for the hour and minutes (5 min), a `Now` button, a `Keep the baking time` switch if the dough still goes to the fridge, and the baking time that results. If too little time would be left in the fridge, baking moves too, and a line in `error` says so.
 5. **Assistant Action:**
    * Floating bottom pill (`Ask Assistant` with sparkle icon) opening a modal bottom sheet to send prompts to `CulinaryAssistant` (e.g., *"When do I start the dough?"*). Hidden on phones that can't run it.
    * Questions are `primaryContainer` bubbles on the right, and answers white ones on the left next to a sparkle `ShapeIcon`. Both slide in from their side. A `LoadingIndicator` shows that the assistant is thinking.

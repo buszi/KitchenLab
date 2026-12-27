@@ -31,8 +31,12 @@ class AndroidFermentationSessionTracker(
     override val activeSessions: StateFlow<List<FermentationSession>> = mutableActiveSessions.asStateFlow()
 
     override fun start(session: FermentationSession) {
+        val isRunning = activeSessions.value.any { it.planId == session.planId }
         update(activeSessions.value.filter { it.planId != session.planId } + session)
-        store.setPinned(session.planId, true)
+        // Changed times don't bring back a Live Update that was swiped away.
+        if (!isRunning) store.setPinned(session.planId, true)
+        // It may say when the next step was going to start.
+        notifier.cancelStep(session.planId)
         refresh(session.planId)
     }
 

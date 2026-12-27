@@ -82,6 +82,7 @@ class SyncEngineTest {
         assertEquals(setOf("own", "soup"), recipe.getValue("tagIds").jsonArray.map { it.jsonPrimitive.content }.toSet())
         assertEquals("barley", server.contentOf("planned_recipe", "planned").getValue("checkedIngredientIds").jsonArray.single().jsonPrimitive.content)
         assertEquals("Basil", server.contentOf("plan", "bake").getValue("ingredients").jsonArray.single().jsonObject.getValue("name").jsonPrimitive.content)
+        assertEquals("{\"mix\":5}", server.contentOf("plan", "bake").getValue("stepChangesJson").jsonPrimitive.content)
         assertEquals("bake", server.documents.getValue("photo" to "photo").parentId)
 
         sync()
@@ -285,7 +286,7 @@ class SyncEngineTest {
     /** Six items: a bake with its photo, a topping set, a tag, a recipe with two tags and a planned recipe. */
     private suspend fun addOneOfEach() {
         val basil = PlanIngredientEntity("basil", "bake", "Basil", null, 5.0, null, "OTHER", isChecked = false, sortOrder = 0)
-        database.planDao().savePlan(SavedPlanEntity("bake", "pizza_napoletana", "Friday", 5, "{}", 1, 2, "[]"), listOf(basil))
+        database.planDao().savePlan(SavedPlanEntity("bake", "pizza_napoletana", "Friday", 5, "{}", 1, 2, "[]", stepChangesJson = "{\"mix\":5}"), listOf(basil))
         database.photoDao().addToBake("bake", listOf("photo"))
         database.toppingSetDao().upsertToppingSet(ToppingSetEntity("set", "PIZZA", "Mine", "[]"))
         database.pantryDao().upsert(listOf(PantryItemEntity("oil", "Olive oil", "Olive oil", isAtHome = true)))

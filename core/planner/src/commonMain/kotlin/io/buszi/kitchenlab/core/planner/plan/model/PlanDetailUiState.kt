@@ -29,6 +29,8 @@ sealed interface PlanDetailUiState {
      * @property look the colours and icons.
      * @property photoPath the picture of the plan, also for its bakes, or null. Null in the archive, which shows its own photos.
      * @property newBake the schedule being picked, or null if the user isn't starting to bake.
+     * @property canChangeTimes whether a step of the bake is still ahead.
+     * @property timesChange the change being made to a running bake, or null.
      * @property changedPlanId the plan the bake was copied from, if it was changed since. Set only in the archive.
      */
     data class Ready(
@@ -49,9 +51,14 @@ sealed interface PlanDetailUiState {
         val look: PlanLook = PlanLook(),
         val photoPath: String? = null,
         val changedPlanId: String? = null,
+        val canChangeTimes: Boolean = false,
+        val timesChange: TimesChangeUi? = null,
     ) : PlanDetailUiState {
         /** Also when the inputs can't be read, because the shopping list is still there then. */
         val hasToppings: Boolean get() = config?.hasToppings ?: true
+
+        /** Its calculator can't be filled in when the inputs can't be read. */
+        val canEdit: Boolean get() = !isBaking && archived == null && config != null
 
         private val knownToppings get() = toppingSets.flatMap { it.set.toppings } + portions.flatMap { it.toppings }
 

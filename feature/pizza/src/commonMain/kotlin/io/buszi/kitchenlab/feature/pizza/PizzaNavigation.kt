@@ -2,6 +2,8 @@ package io.buszi.kitchenlab.feature.pizza
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import io.buszi.kitchenlab.core.pizza.config.PizzaStyle
+import io.buszi.kitchenlab.core.planner.calculator.EditedPlan
 import io.buszi.kitchenlab.core.planner.plan.PlanDetailScreen
 import io.buszi.kitchenlab.core.planner.plan.model.PlanTab
 import io.buszi.kitchenlab.core.ui.navigation.ContinuedRoute
@@ -14,6 +16,10 @@ import kotlinx.serialization.modules.subclass
 /** @property plannerId selects the calculator's starting mode. */
 @Serializable
 data class PizzaCalculatorRoute(val plannerId: String) : NavKey
+
+/** A saved plan in its calculator. */
+@Serializable
+data class PizzaEditRoute(val plan: EditedPlan) : NavKey
 
 /**
  * One saved plan, or one bake.
@@ -34,6 +40,7 @@ data class PizzaPlanRoute(
 val pizzaRoutes = SerializersModule {
     polymorphic(NavKey::class) {
         subclass(PizzaCalculatorRoute::class)
+        subclass(PizzaEditRoute::class)
         subclass(PizzaPlanRoute::class)
     }
 }
@@ -43,8 +50,18 @@ fun EntryProviderScope<NavKey>.pizzaEntries(onOpen: (route: NavKey) -> Unit, onB
     entry<PizzaCalculatorRoute> { route ->
         PizzaCalculatorScreen(
             plannerId = route.plannerId,
+            editedPlan = null,
             onBack = onBack,
             onPlanSaved = { planId -> onReplace(PizzaPlanRoute(planId)) },
+        )
+    }
+    entry<PizzaEditRoute> { route ->
+        PizzaCalculatorScreen(
+            // The plan says which style it is.
+            plannerId = PizzaStyle.NAPOLETANA.plannerId,
+            editedPlan = route.plan,
+            onBack = onBack,
+            onPlanSaved = { onBack() },
         )
     }
     entry<PizzaPlanRoute>(clazzContentKey = { it.startedFrom ?: it.planId }) { route ->
@@ -53,6 +70,7 @@ fun EntryProviderScope<NavKey>.pizzaEntries(onOpen: (route: NavKey) -> Unit, onB
             initialTab = if (route.showTimeline) PlanTab.TIMELINE else PlanTab.TOPPINGS,
             onBack = onBack,
             onOpenPlan = { planId -> onOpen(PizzaPlanRoute(planId)) },
+            onEditPlan = { plan -> onOpen(PizzaEditRoute(plan)) },
             onBakeStarted = { bakeId -> onReplace(PizzaPlanRoute(bakeId, showTimeline = true, startedFrom = route.planId)) },
         )
     }

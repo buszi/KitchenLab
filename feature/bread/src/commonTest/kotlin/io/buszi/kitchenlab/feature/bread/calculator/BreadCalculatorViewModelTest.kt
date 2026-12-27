@@ -3,7 +3,10 @@ package io.buszi.kitchenlab.feature.bread.calculator
 import androidx.lifecycle.SavedStateHandle
 import io.buszi.kitchenlab.core.bread.BreadConfig
 import io.buszi.kitchenlab.core.bread.BreadSeeds
+import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
+import io.buszi.kitchenlab.core.model.ingredient.IngredientRole
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorEvent
+import io.buszi.kitchenlab.core.planner.calculator.EditedPlan
 import io.buszi.kitchenlab.feature.bread.FakePlanRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,10 +24,9 @@ import kotlinx.coroutines.test.setMain
 class BreadCalculatorViewModelTest {
 
     private val repository = FakePlanRepository()
-    private val viewModel = BreadCalculatorViewModel(
-        savedStateHandle = SavedStateHandle(),
-        planRepository = repository,
-    )
+    private val viewModel = viewModel(editedPlan = null)
+
+    private fun viewModel(editedPlan: EditedPlan?) = BreadCalculatorViewModel(editedPlan, SavedStateHandle(), repository)
 
     @Test
     fun savesTheShownPlan() = runTest {
@@ -42,6 +44,30 @@ class BreadCalculatorViewModelTest {
             assertNull(plan.targetBakeAt)
             assertEquals(state.config, BreadConfig.fromJson(plan.configJson))
             assertEquals(listOf("ingredient_spelt", "ingredient_sunflower_seeds", "ingredient_pumpkin_seeds"), plan.ingredients.map { it.nameKey })
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun changesASavedPlanAndKeepsWhatTheUserAdded() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val before = BreadConfig().run { copy(input = input.copy(seeds = BreadSeeds.BOTH)) }
+            val id = repository.createPlan(before.toDraft("Friday"))
+            repository.addIngredient(id, IngredientItem("", "Butter", amountGrams = 200.0, role = IngredientRole.OTHER))
+
+            val editor = viewModel(EditedPlan(id, "Friday", before.toJson()))
+            assertEquals(before, editor.uiState.value.config)
+            assertEquals("Friday", editor.uiState.value.editedTitle)
+            editor.update { it.copy(input = it.input.copy(seeds = BreadSeeds.NONE, loaves = 2)) }
+            editor.savePlan(" Sunday ")
+            assertEquals(id, editor.savedPlanIds.first())
+
+            val plan = repository.plans.value.single()
+            assertEquals("Sunday", plan.title)
+            assertEquals(editor.uiState.value.config, BreadConfig.fromJson(plan.configJson))
+            assertEquals(listOf("ingredient_spelt", "Butter"), plan.ingredients.map { it.nameKey })
         } finally {
             Dispatchers.resetMain()
         }

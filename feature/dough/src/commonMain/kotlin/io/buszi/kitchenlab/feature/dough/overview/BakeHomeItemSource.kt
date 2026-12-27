@@ -4,6 +4,7 @@ import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
 import io.buszi.kitchenlab.core.math.dough.DoughPlanner
+import io.buszi.kitchenlab.core.math.timeline.timeline
 import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
 import io.buszi.kitchenlab.core.math.topping.isAddedByHand
 import io.buszi.kitchenlab.core.model.plan.SavedPlanSummary
@@ -94,7 +95,7 @@ internal class BakeHomeItemSource(
             title = title,
             summary = planner?.describePlan(configJson).orEmpty(),
             at = bakeAt,
-            steps = planner?.steps(configJson, bakeAt).orEmpty(),
+            steps = planner?.steps(configJson, bakeAt, stepChanges).orEmpty(),
             checkedCount = shopping?.toBuy?.count { it.isChecked } ?: checkedCount,
             ingredientCount = shopping?.toBuy?.size ?: ingredientCount,
             route = planner?.planRoute(id, showTimeline = true),
@@ -105,8 +106,8 @@ internal class BakeHomeItemSource(
         )
     }
 
-    private suspend fun PlannerDescriptor.steps(configJson: String, bakeAt: Instant): List<HomeStepUi>? {
-        val timeline = (this as? DoughPlanner)?.readConfig(configJson)?.timeline(bakeAt) ?: return null
+    private suspend fun PlannerDescriptor.steps(configJson: String, bakeAt: Instant, stepChanges: Map<String, Int>): List<HomeStepUi>? {
+        val timeline = (this as? DoughPlanner)?.readConfig(configJson)?.timeline(bakeAt, stepChanges) ?: return null
         return timeline.steps.map { HomeStepUi(stepTitle(it.titleKey), timeline.startOf(it), it.temperatureCelsius) }
     }
 }

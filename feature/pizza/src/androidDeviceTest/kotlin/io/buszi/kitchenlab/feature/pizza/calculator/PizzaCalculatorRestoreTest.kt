@@ -20,6 +20,7 @@ class PizzaCalculatorRestoreTest {
 
     private fun viewModel(savedState: SavedStateHandle) = PizzaCalculatorViewModel(
         plannerId = "pizza_teglia",
+        editedPlan = null,
         savedStateHandle = savedState,
         planRepository = UnusedPlanRepository,
     )

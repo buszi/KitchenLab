@@ -293,6 +293,73 @@ class PlanDetailViewModelTest {
         assertNull(ready.newBake)
     }
 
+    /** Knead 18:00, first rise 18:20, fridge 20:00 to 14:00, balls 14:00, final rise 14:15, bake 18:00 the next day. */
+    private fun testRunningBake(body: suspend TestScope.() -> Unit) =
+        test(beforeOpening = { now = bakeAt - 24.hours + 30.minutes }, body = body)
+
+    private fun startOf(key: String) = ready.steps.single { it.titleKey == key }.startAt
+
+    @Test
+    fun aMovedStepShortensTheFridgeAndChangesOnlyThisBakeAndItsTimer() = testRunningBake {
+        val plan = repository.plans.value.first()
+        val fridgeAt = startOf(DoughStepKeys.COLD_FERMENT)!!
+        val shapeAt = startOf(DoughStepKeys.SHAPE_BALLS)
+        viewModel.onEvent(PlanDetailEvent.StartTimer)
+        viewModel.onEvent(PlanDetailEvent.ChangeTimes)
+        viewModel.onEvent(PlanDetailEvent.MoveStep(15))
+
+        val change = assertNotNull(ready.timesChange)
+        assertEquals(DoughStepKeys.COLD_FERMENT, change.titleKey)
+        assertEquals(fridgeAt + 15.minutes, change.startAt)
+        assertEquals(bakeAt, change.bakeAt)
+        assertTrue(change.hasFridge && change.canStartSooner)
+        assertEquals(fridgeAt, startOf(DoughStepKeys.COLD_FERMENT))
+
+        viewModel.onEvent(PlanDetailEvent.SaveTimes)
+        assertNull(ready.timesChange)
+        assertEquals(fridgeAt + 15.minutes, startOf(DoughStepKeys.COLD_FERMENT))
+        assertEquals(shapeAt, startOf(DoughStepKeys.SHAPE_BALLS))
+        assertEquals(plan, repository.plans.value.first())
+        assertEquals(bakeAt, repository.plans.value.last().targetBakeAt)
+        val session = sessionTracker.activeSessions.value.single()
+        assertEquals(fridgeAt + 15.minutes, session.steps.single { it.titleKey == DoughStepKeys.COLD_FERMENT }.startAt)
+    }
+
+    @Test
+    fun bakingMovesWithTheStepIfTheUserWantsIt() = testRunningBake {
+        viewModel.onEvent(PlanDetailEvent.ChangeTimes)
+        viewModel.onEvent(PlanDetailEvent.KeepBakeTime(false))
+        viewModel.onEvent(PlanDetailEvent.MoveStep(60))
+        assertEquals(bakeAt + 60.minutes, ready.timesChange?.bakeAt)
+        assertEquals(false, ready.timesChange?.isFridgeTooShort)
+        viewModel.onEvent(PlanDetailEvent.SaveTimes)
+
+        assertEquals(bakeAt + 60.minutes, repository.plans.value.last().targetBakeAt)
+        assertEquals(bakeAt - 24.hours, ready.steps.first().startAt)
+        // It wasn't running, and changing the times doesn't start it.
+        assertEquals(emptyList(), sessionTracker.activeSessions.value)
+    }
+
+    @Test
+    fun aStepStartsNowButNeverInThePast() = testRunningBake {
+        viewModel.onEvent(PlanDetailEvent.ChangeTimes)
+        viewModel.onEvent(PlanDetailEvent.MoveStep(-600))
+        assertEquals(now, ready.timesChange?.startAt)
+        assertEquals(false, ready.timesChange?.canStartSooner)
+        viewModel.onEvent(PlanDetailEvent.SaveTimes)
+
+        assertEquals(DoughStepKeys.COLD_FERMENT, ready.steps.single { it.status == PrepTimelineStatus.ACTIVE }.titleKey)
+        assertEquals(bakeAt, ready.steps.last().startAt)
+    }
+
+    @Test
+    fun timesOfASavedPlanOrAnOldBakeCannotBeChanged() = test(isBaking = false) {
+        assertFalse(ready.canChangeTimes)
+        assertTrue(ready.canEdit)
+        viewModel.onEvent(PlanDetailEvent.ChangeTimes)
+        assertNull(ready.timesChange)
+    }
+
     @Test
     fun deletingABakeKeepsThePlanAndStopsItsTimer() = test {
         assertTrue(ready.isBaking)

@@ -79,8 +79,10 @@ class SessionNotifier(private val context: Context, private val plannerRegistry:
 
     fun cancel(planId: String) {
         manager.cancel(planId, STAGE_ID)
-        manager.cancel(planId, STEP_ID)
+        cancelStep(planId)
     }
+
+    fun cancelStep(planId: String) = manager.cancel(planId, STEP_ID)
 
     /** Up to version 2.8.0 there was only one, without a tag. It may still be shown after an update. */
     fun cancelOldStage() = manager.cancel(STAGE_ID)

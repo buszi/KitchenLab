@@ -1242,6 +1242,24 @@ Found while cooking with version 2.8.0.
   * In EN and PL, the longest step of the bread can be read in full, with its temperature, the time left and the next step.
   * It is still a Live Update with a countdown in the status bar, also for two bakes.
 
+### Task 25.7: Editing a Saved Plan (`:core:math`, `:core:planner`, every dough)
+
+* \[x\] **Task 25.7 Complete**
+* **Scope:** a saved plan opens in its calculator, filled in, and is saved over itself. Toppings and items added by hand stay, and bakes don't change.
+* **Acceptance Criteria:**
+  * In EN and PL, a bread plan with changed flour and name shows the new dough and still has an item added by hand. There is still one plan.
+  * A pizza plan with one ball more keeps the toppings chosen for the others.
+  * A bake started before the change stays as it was.
+
+### Task 25.8: Changing the Times of a Bake (`:core:math`, `:core:database`, `:core:planner`, `:feature:dough`, `:core:ai`)
+
+* \[x\] **Task 25.8 Complete**
+* **Scope:** the next step of a running bake can be moved or started now, and the later ones follow. The baking time stays if the fridge can make up for it. Only the bake changes.
+* **Acceptance Criteria:**
+  * In EN and PL, the next step moved by 5 minutes shows on the timeline, on Home and in the live timer, and the saved plan is unchanged, also after a restart.
+  * With `Keep the baking time` the fridge step makes up for the change, and without it baking moves.
+  * A database of 2.9.0 keeps everything, and the new times come back from the server.
+
 ---
 
 ## Later, Not Planned Yet

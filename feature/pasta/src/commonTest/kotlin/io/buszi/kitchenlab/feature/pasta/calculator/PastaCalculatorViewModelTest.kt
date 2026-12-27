@@ -22,6 +22,7 @@ class PastaCalculatorViewModelTest {
 
     private val repository = FakePlanRepository()
     private val viewModel = PastaCalculatorViewModel(
+        editedPlan = null,
         savedStateHandle = SavedStateHandle(),
         planRepository = repository,
     )

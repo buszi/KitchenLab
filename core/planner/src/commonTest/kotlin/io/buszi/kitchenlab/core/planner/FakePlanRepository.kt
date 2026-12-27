@@ -50,6 +50,7 @@ class FakePlanRepository : PlanRepository {
             sourcePlanId = if (plan.targetBakeAt == null) planId else plan.sourcePlanId,
             finishedAt = null,
             result = CookingResult(),
+            stepChanges = emptyMap(),
         )
         return id
     }

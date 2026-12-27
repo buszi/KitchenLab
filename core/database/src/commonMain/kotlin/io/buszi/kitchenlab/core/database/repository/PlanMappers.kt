@@ -24,6 +24,7 @@ internal fun PlanWithIngredients.toSavedPlan() = SavedPlan(
     sourcePlanId = plan.sourcePlanId,
     finishedAt = plan.finishedAtEpochMillis?.let(Instant::fromEpochMilliseconds),
     result = CookingResult(plan.rating, plan.note),
+    stepChanges = StepChangesJson.decode(plan.stepChangesJson),
 )
 
 internal fun PlanWithProgress.toSummary() = SavedPlanSummary(
@@ -37,6 +38,7 @@ internal fun PlanWithProgress.toSummary() = SavedPlanSummary(
     finishedAt = plan.finishedAtEpochMillis?.let(Instant::fromEpochMilliseconds),
     result = CookingResult(plan.rating, plan.note),
     sourcePlanId = plan.sourcePlanId,
+    stepChanges = StepChangesJson.decode(plan.stepChangesJson),
 )
 
 internal fun SavedPlan.toEntity() = SavedPlanEntity(
@@ -52,6 +54,7 @@ internal fun SavedPlan.toEntity() = SavedPlanEntity(
     finishedAtEpochMillis = finishedAt?.toEpochMilliseconds(),
     rating = result.rating,
     note = result.note,
+    stepChangesJson = StepChangesJson.encode(stepChanges),
 )
 
 internal fun IngredientItem.toEntity(planId: String, sortOrder: Int) = PlanIngredientEntity(

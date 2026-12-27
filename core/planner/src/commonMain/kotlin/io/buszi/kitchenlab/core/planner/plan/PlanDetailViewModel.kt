@@ -15,6 +15,11 @@ import io.buszi.kitchenlab.core.math.dough.DoughPlanner
 import io.buszi.kitchenlab.core.math.dough.EggSize
 import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
 import io.buszi.kitchenlab.core.math.dough.toIngredients
+import io.buszi.kitchenlab.core.math.timeline.MovedSteps
+import io.buszi.kitchenlab.core.math.timeline.PrepTimeline
+import io.buszi.kitchenlab.core.math.timeline.hasFridgeFrom
+import io.buszi.kitchenlab.core.math.timeline.moveStep
+import io.buszi.kitchenlab.core.math.timeline.timeline
 import io.buszi.kitchenlab.core.math.topping.countWith
 import io.buszi.kitchenlab.core.math.topping.isAddedByHand
 import io.buszi.kitchenlab.core.math.topping.isAtHome
@@ -31,12 +36,14 @@ import io.buszi.kitchenlab.core.model.time.TimeCalculator
 import io.buszi.kitchenlab.core.model.topping.ToppingSet
 import io.buszi.kitchenlab.core.planner.plan.model.BakeDraft
 import io.buszi.kitchenlab.core.planner.plan.model.BakeScheduleUi
+import io.buszi.kitchenlab.core.planner.plan.model.MovedStepDraft
 import io.buszi.kitchenlab.core.planner.plan.model.PlanDetailUiState
 import io.buszi.kitchenlab.core.planner.plan.model.PlanExtras
 import io.buszi.kitchenlab.core.planner.plan.model.PlanLook
 import io.buszi.kitchenlab.core.planner.plan.model.PlanTimer
 import io.buszi.kitchenlab.core.planner.plan.model.ShoppingItemUi
 import io.buszi.kitchenlab.core.planner.plan.model.TimelineStepUi
+import io.buszi.kitchenlab.core.planner.plan.model.TimesChangeUi
 import io.buszi.kitchenlab.core.planner.plan.model.ToppingSetOrigin
 import io.buszi.kitchenlab.core.planner.plan.model.ToppingSetUi
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivePhotosUi
@@ -44,7 +51,9 @@ import io.buszi.kitchenlab.core.ui.archive.model.ArchivedUi
 import io.buszi.kitchenlab.core.ui.archive.model.LastResultUi
 import io.buszi.kitchenlab.core.ui.component.PrepTimelineStatus
 import io.buszi.respawn.respawnMutableStateFlow
+import kotlin.math.floor
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.DurationUnit
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -60,6 +69,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -132,7 +142,13 @@ class PlanDetailViewModel(
             is PlanDetailEvent.MoveBakeTime -> moveBake { it + event.minutes.minutes }
             PlanDetailEvent.DismissSchedule -> mutableBakeDraft.value = BakeDraft()
             PlanDetailEvent.StartBaking -> startBaking()
-            PlanDetailEvent.StartTimer -> startTimer()
+            PlanDetailEvent.ChangeTimes -> pickNextStep()
+            is PlanDetailEvent.MoveStep -> moveStep { it + event.minutes }
+            PlanDetailEvent.MoveStepToNow -> moveStep { Int.MIN_VALUE }
+            is PlanDetailEvent.KeepBakeTime -> mutableBakeDraft.update { it.copy(movedStep = it.movedStep?.copy(keepsBakeTime = event.isKept)) }
+            PlanDetailEvent.DismissTimes -> mutableBakeDraft.value = BakeDraft()
+            PlanDetailEvent.SaveTimes -> saveTimes()
+            PlanDetailEvent.StartTimer -> planRepository.observePlan(planId).first()?.let(::startTimer)
             PlanDetailEvent.StopTimer -> sessionTracker.stop(planId)
             is PlanDetailEvent.FinishBake -> {
                 sessionTracker.stop(planId)
@@ -234,10 +250,47 @@ class PlanDetailViewModel(
     private fun item(event: PlanDetailEvent.AddItem) =
         IngredientItem(id = "", nameKey = event.name.trim(), amountGrams = event.grams, role = IngredientRole.OTHER)
 
-    private suspend fun startTimer() {
+    private suspend fun pickNextStep() {
+        val timeline = planRepository.observePlan(planId).first()?.bakeTimeline() ?: return
+        val next = timeline.steps.find { timeline.startOf(it) > timeCalculator.now() } ?: return
+        mutableBakeDraft.value = BakeDraft(movedStep = MovedStepDraft(next.titleKey))
+    }
+
+    private suspend fun moveStep(change: (minutes: Int) -> Int) {
+        val step = mutableBakeDraft.value.movedStep ?: return
+        val timeline = planRepository.observePlan(planId).first()?.bakeTimeline() ?: return
+        val minutes = change(step.minutes).coerceAtLeast(timeline.minutesUntilNow(step.titleKey, timeCalculator.now()))
+        mutableBakeDraft.value = BakeDraft(movedStep = step.copy(minutes = minutes))
+    }
+
+    private suspend fun saveTimes() {
+        val step = mutableBakeDraft.value.movedStep ?: return
+        mutableBakeDraft.value = BakeDraft()
         val plan = planRepository.observePlan(planId).first() ?: return
-        val bakeAt = plan.targetBakeAt ?: return
-        val timeline = plan.readConfig()?.timeline(bakeAt) ?: return
+        val now = timeCalculator.now()
+        val moved = plan.bakeTimeline()?.move(step, now, plan.stepChanges) ?: return
+        val changed = plan.copy(targetBakeAt = moved.bakeAt, stepChanges = moved.changes)
+        if (changed == plan) return
+        planRepository.updatePlan(changed)
+        if (sessionTracker.activeSessions.value.none { it.planId == planId }) return
+        // Nothing is left to wait for if it is baked right now.
+        if (moved.bakeAt > now) startTimer(changed) else sessionTracker.stop(planId)
+    }
+
+    /** Null unless this is a bake that isn't finished. */
+    private fun SavedPlan.bakeTimeline(): PrepTimeline? =
+        targetBakeAt?.takeIf { finishedAt == null }?.let { readConfig()?.timeline(it, stepChanges) }
+
+    /** How far the step has to move to start right now. Rounded down, so that it has already started then. */
+    private fun PrepTimeline.minutesUntilNow(titleKey: String, now: Instant): Int =
+        floor((now - startOf(steps.first { it.titleKey == titleKey })).toDouble(DurationUnit.MINUTES)).toInt()
+
+    /** Time also passes while the user is choosing, so the step may have to start later than they chose. */
+    private fun PrepTimeline.move(step: MovedStepDraft, now: Instant, changes: Map<String, Int>): MovedSteps =
+        moveStep(step.titleKey, step.minutes.coerceAtLeast(minutesUntilNow(step.titleKey, now)), step.keepsBakeTime, changes)
+
+    private fun startTimer(plan: SavedPlan) {
+        val timeline = plan.bakeTimeline() ?: return
         sessionTracker.start(
             FermentationSession(
                 planId = plan.id,
@@ -263,7 +316,7 @@ class PlanDetailViewModel(
         val planner = plan.planner()
         val config = plan.readConfig()
         val portions = config?.run { toppingsFrom(plan.toppings).zip(toppingScales) { set, scale -> set.scaled(scale) } }.orEmpty()
-        val steps = config?.steps(plan.targetBakeAt, now).orEmpty()
+        val steps = config?.steps(plan.targetBakeAt, plan.stepChanges, now).orEmpty()
             // Also those planned for later, if it was finished early.
             .map { if (archived != null) it.copy(status = PrepTimelineStatus.COMPLETED, progress = null) else it }
         val names = planner?.names(steps, plan.ingredients, portions + toppingSets.map { it.set }).orEmpty()
@@ -289,7 +342,28 @@ class PlanDetailViewModel(
             lastResult = lastResult,
             look = planner?.look(steps, plan.ingredients, toppingSets.map { it.set }) ?: PlanLook(),
             photoPath = if (archived == null) pictures.ofSources[plan.sourcePlanId ?: plan.id] else null,
+            canChangeTimes = archived == null && steps.any { step -> step.startAt.let { it != null && it > now } },
+            timesChange = draft.movedStep?.let { plan.timesChange(it, now) },
             changedPlanId = source?.id.takeIf { archived != null && source != null && source.hasChangedSince(plan) },
+        )
+    }
+
+    private fun SavedPlan.timesChange(step: MovedStepDraft, now: Instant): TimesChangeUi? {
+        val timeline = bakeTimeline() ?: return null
+        val old = timeline.steps.find { it.titleKey == step.titleKey } ?: return null
+        val earliest = timeline.minutesUntilNow(step.titleKey, now)
+        val minutes = step.minutes.coerceAtLeast(earliest)
+        val hasFridge = timeline.hasFridgeFrom(step.titleKey)
+        val moved = timeline.move(step, now, stepChanges)
+        return TimesChangeUi(
+            titleKey = step.titleKey,
+            startAt = timeline.startOf(old) + minutes.minutes,
+            bakeTitleKey = timeline.steps.last().titleKey,
+            bakeAt = moved.bakeAt,
+            canStartSooner = minutes > earliest,
+            hasFridge = hasFridge,
+            keepsBakeTime = step.keepsBakeTime,
+            isFridgeTooShort = hasFridge && step.keepsBakeTime && moved.bakeAt != timeline.bakeAt,
         )
     }
 
@@ -349,9 +423,9 @@ class PlanDetailViewModel(
     }
 
     /** @param bakeAt null leaves the steps without dates. */
-    private fun DoughConfig.steps(bakeAt: Instant?, now: Instant): List<TimelineStepUi> {
+    private fun DoughConfig.steps(bakeAt: Instant?, stepChanges: Map<String, Int>, now: Instant): List<TimelineStepUi> {
         // Without a schedule only the order and lengths matter, and those are the same at any time.
-        val timeline = timeline(bakeAt ?: now)
+        val timeline = timeline(bakeAt ?: now, stepChanges)
         return timeline.steps.map { step ->
             val startAt = timeline.startOf(step)
             val endAt = startAt + (step.durationMinutes ?: 0).minutes

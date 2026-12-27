@@ -45,6 +45,7 @@ internal fun previewPlan(config: DoughConfig, isBaking: Boolean = true): PlanDet
         atHome = listOf(ShoppingItemUi("oil", "Olive oil", 28.0, isChecked = false, portionCount = 4, isAddedByHand = false)),
         timer = if (isBaking) PlanTimer.READY else PlanTimer.UNAVAILABLE,
         isBaking = isBaking,
+        canChangeTimes = isBaking,
         look = PlanLook(if (config is PreviewEggDoughConfig) PlannerCategory.PASTA else PlannerCategory.PIZZA, CoreRes.drawable.ic_flour, doughStepIcons + doughIngredientIcons),
         steps = timeline.steps.mapIndexed { index, step ->
             TimelineStepUi(

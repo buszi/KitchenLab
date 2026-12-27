@@ -52,6 +52,7 @@ import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.PreviewUnleavenedDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.previewState
 import io.buszi.kitchenlab.core.planner.resources.Res
+import io.buszi.kitchenlab.core.planner.resources.dialog_save
 import io.buszi.kitchenlab.core.planner.resources.navigate_back
 import io.buszi.kitchenlab.core.planner.resources.save_plan
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
@@ -85,7 +86,7 @@ fun CalculatorScaffold(
         // In a wide window a bottom card would leave too little height for the inputs.
         val isWide = maxWidth > maxHeight
         Scaffold(
-            topBar = { CalculatorTopBar(title, onBack, onSaveClick = { isSaveOpen = true }) },
+            topBar = { CalculatorTopBar(uiState.editedTitle ?: title, onBack, isEditing = uiState.editedTitle != null, onSaveClick = { isSaveOpen = true }) },
             bottomBar = { if (!isWide) ResultsCard(uiState) },
         ) { insets ->
             Row(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets)) {
@@ -114,6 +115,7 @@ fun CalculatorScaffold(
     }
     if (isSaveOpen) {
         SavePlanDialog(
+            initialTitle = uiState.editedTitle.orEmpty(),
             onSave = { title ->
                 isSaveOpen = false
                 onSave(title)
@@ -125,7 +127,7 @@ fun CalculatorScaffold(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun CalculatorTopBar(title: String, onBack: () -> Unit, onSaveClick: () -> Unit) {
+private fun CalculatorTopBar(title: String, onBack: () -> Unit, isEditing: Boolean, onSaveClick: () -> Unit) {
     TopAppBar(
         title = {
             Text(
@@ -143,7 +145,7 @@ private fun CalculatorTopBar(title: String, onBack: () -> Unit, onSaveClick: () 
         },
         actions = {
             Button(onClick = onSaveClick, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(end = 12.dp).testTag("btn_save_plan")) {
-                Text(stringResource(Res.string.save_plan))
+                Text(stringResource(if (isEditing) Res.string.dialog_save else Res.string.save_plan))
             }
         },
     )
@@ -180,6 +182,14 @@ private fun CalculatorScaffoldPreview() {
         CalculatorScaffold("Calculator", previewState(PreviewDoughConfig.twoPans), {}, {}) {
             PansInput(listOf(RectangularPan(40.0, 30.0)), gramsPerPan = listOf(720.0), onChange = {})
         }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun EditedPlanPreview() {
+    PreviewSurface {
+        CalculatorScaffold("Calculator", previewState(PreviewDoughConfig.twoPans).copy(editedTitle = "Friday pizza"), {}, {}) { Text("Inputs") }
     }
 }
 

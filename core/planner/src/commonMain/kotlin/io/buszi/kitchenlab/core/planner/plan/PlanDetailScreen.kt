@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.buszi.kitchenlab.core.planner.assistant.AssistantSheet
+import io.buszi.kitchenlab.core.planner.calculator.EditedPlan
 import io.buszi.kitchenlab.core.planner.plan.model.PlanDetailUiState
 import io.buszi.kitchenlab.core.planner.plan.model.PlanTab
 import io.buszi.kitchenlab.core.ui.permission.rememberNotificationPermissionRequest
@@ -21,6 +22,7 @@ import org.koin.core.parameter.parametersOf
  * A saved plan, or one bake of it. When baking starts, the same screen goes on with the id of the bake.
  *
  * @param onOpenPlan receives the id of a saved plan, or of a bake in the archive.
+ * @param onEditPlan opens the saved plan in its calculator.
  * @param onBakeStarted receives the id of the new bake, which should take the place of what is open here.
  */
 @Composable
@@ -29,6 +31,7 @@ fun PlanDetailScreen(
     initialTab: PlanTab,
     onBack: () -> Unit,
     onOpenPlan: (planId: String) -> Unit,
+    onEditPlan: (EditedPlan) -> Unit,
     onBakeStarted: (bakeId: String) -> Unit,
     viewModel: PlanDetailViewModel = koinViewModel(key = planId) { parametersOf(planId) },
 ) {
@@ -64,6 +67,10 @@ fun PlanDetailScreen(
         onAskAssistant = { isAskingAssistant = true }.takeIf { viewModel.canAskAssistant },
         onOpenPlan = onOpenPlan,
         onBack = onBack,
+        onEdit = {
+            val plan = uiState as? PlanDetailUiState.Ready
+            plan?.config?.let { onEditPlan(EditedPlan(planId, plan.title, it.toJson())) }
+        },
         initialTab = initialTab,
         areNotificationsOff = areNotificationsOff,
     )

@@ -29,7 +29,7 @@ class PizzaCalculatorViewModelTest {
     private val repository = FakePlanRepository()
 
     private fun viewModel(plannerId: String = "pizza_napoletana") =
-        PizzaCalculatorViewModel(plannerId, SavedStateHandle(), repository)
+        PizzaCalculatorViewModel(plannerId, editedPlan = null, SavedStateHandle(), repository)
 
     private val PizzaCalculatorViewModel.state get() = uiState.value
     private val PizzaCalculatorViewModel.totalGrams get() = state.breakdown.total.totalGrams

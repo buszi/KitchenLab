@@ -31,7 +31,7 @@ class FakePlanRepository : PlanRepository {
         return id
     }
 
-    override suspend fun updatePlan(plan: SavedPlan) = error("Not used")
+    override suspend fun updatePlan(plan: SavedPlan) = plans.update { plans -> plans.map { if (it.id == plan.id) plan else it } }
 
     override suspend fun startBake(planId: String, bakeAt: Instant): String? {
         val plan = plans.value.find { it.id == planId } ?: return null

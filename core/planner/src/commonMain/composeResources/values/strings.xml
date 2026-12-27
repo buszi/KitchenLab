@@ -160,4 +160,14 @@
     <string name="sunflower_seeds">Sunflower seeds</string>
     <string name="pumpkin_seeds">Pumpkin seeds</string>
     <string name="only_first_rise_hint">Kneading and folding count too. The dough goes from the fridge straight into the oven.</string>
+    <string name="edit_plan">Edit plan</string>
+    <string name="times_change">Change the times</string>
+    <string name="times_change_hint">Moves the next step and everything after it. Only this bake changes, not the saved plan.</string>
+    <string name="times_hour">Hour</string>
+    <string name="times_minutes">Minutes</string>
+    <string name="times_now">Now</string>
+    <string name="times_step">%1$s: %2$s</string>
+    <string name="times_keep">Keep the baking time</string>
+    <string name="times_keep_hint">The dough spends less or more time in the fridge instead.</string>
+    <string name="times_fridge_too_short">Too little time would be left in the fridge, so baking moves too.</string>
 </resources>

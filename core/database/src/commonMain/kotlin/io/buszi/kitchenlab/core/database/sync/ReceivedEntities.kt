@@ -60,6 +60,7 @@ private fun PlanDocument.toEntity(id: String) = PlanWithIngredients(
         finishedAtEpochMillis = finishedAtEpochMillis,
         rating = rating,
         note = note,
+        stepChangesJson = stepChangesJson,
     ),
     ingredients = ingredients.map { it.toEntity(planId = id) },
 )

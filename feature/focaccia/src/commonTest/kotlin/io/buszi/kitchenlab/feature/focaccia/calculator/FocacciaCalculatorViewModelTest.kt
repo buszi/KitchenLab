@@ -21,6 +21,7 @@ class FocacciaCalculatorViewModelTest {
 
     private val repository = FakePlanRepository()
     private val viewModel = FocacciaCalculatorViewModel(
+        editedPlan = null,
         savedStateHandle = SavedStateHandle(),
         planRepository = repository,
     )

@@ -18,6 +18,7 @@ import kotlin.time.Instant
  * plan, and for bakes started before the app kept it.
  * @property finishedAt when a bake was finished and archived, or null.
  * @property result how a bake turned out.
+ * @property stepChanges minutes by which steps of a bake were made longer, or shorter if negative, by their title keys.
  */
 data class SavedPlan(
     val id: String,
@@ -32,6 +33,7 @@ data class SavedPlan(
     val sourcePlanId: String? = null,
     val finishedAt: Instant? = null,
     val result: CookingResult = CookingResult(),
+    val stepChanges: Map<String, Int> = emptyMap(),
 ) {
     /** The date of a finished bake, or null for anything else. */
     val bakedAt: Instant? get() = finishedAt?.let { cookedAt(targetBakeAt ?: it, it) }

@@ -40,6 +40,22 @@ sealed interface PlanDetailEvent {
     /** Starts a bake at the chosen time. The plan or finished bake itself stays as it is. */
     data object StartBaking : PlanDetailEvent
 
+    /** Opens the change of a running bake, starting with its next step. */
+    data object ChangeTimes : PlanDetailEvent
+
+    /** Moves the step by some minutes more, but never into the past. */
+    data class MoveStep(val minutes: Int) : PlanDetailEvent
+
+    data object MoveStepToNow : PlanDetailEvent
+
+    /** Whether the time in the fridge should make up for the moved step. */
+    data class KeepBakeTime(val isKept: Boolean) : PlanDetailEvent
+
+    data object DismissTimes : PlanDetailEvent
+
+    /** Changes only the bake that is open here, and its timer if it is running. */
+    data object SaveTimes : PlanDetailEvent
+
     data object StartTimer : PlanDetailEvent
 
     data object StopTimer : PlanDetailEvent

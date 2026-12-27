@@ -9,6 +9,7 @@ import androidx.room3.PrimaryKey
  *
  * @property sourcePlanId the plan a bake was copied from. The bake outlives it, so it isn't a foreign key. Null for a saved
  * plan, and for bakes started before version 4.
+ * @property stepChangesJson see `SavedPlan.stepChanges`. Empty if there are none.
  * @property finishedAtEpochMillis null until the bake is finished. After that it is only kept for the archive.
  */
 @Entity(tableName = "saved_plan")
@@ -25,4 +26,5 @@ data class SavedPlanEntity(
     val finishedAtEpochMillis: Long? = null,
     val rating: Int? = null,
     @ColumnInfo(defaultValue = "") val note: String = "",
+    @ColumnInfo(defaultValue = "") val stepChangesJson: String = "",
 )

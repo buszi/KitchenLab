@@ -2,6 +2,7 @@ package io.buszi.kitchenlab.feature.bread
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import io.buszi.kitchenlab.core.planner.calculator.EditedPlan
 import io.buszi.kitchenlab.core.planner.plan.PlanDetailScreen
 import io.buszi.kitchenlab.core.planner.plan.model.PlanTab
 import io.buszi.kitchenlab.core.ui.navigation.ContinuedRoute
@@ -13,6 +14,10 @@ import kotlinx.serialization.modules.subclass
 
 @Serializable
 data object BreadCalculatorRoute : NavKey
+
+/** A saved plan in its calculator. */
+@Serializable
+data class BreadEditRoute(val plan: EditedPlan) : NavKey
 
 /**
  * One saved plan, or one bake.
@@ -33,6 +38,7 @@ data class BreadPlanRoute(
 val breadRoutes = SerializersModule {
     polymorphic(NavKey::class) {
         subclass(BreadCalculatorRoute::class)
+        subclass(BreadEditRoute::class)
         subclass(BreadPlanRoute::class)
     }
 }
@@ -41,8 +47,16 @@ val breadRoutes = SerializersModule {
 fun EntryProviderScope<NavKey>.breadEntries(onOpen: (route: NavKey) -> Unit, onBack: () -> Unit, onReplace: (route: NavKey) -> Unit) {
     entry<BreadCalculatorRoute> {
         BreadCalculatorScreen(
+            editedPlan = null,
             onBack = onBack,
             onPlanSaved = { planId -> onReplace(BreadPlanRoute(planId)) },
+        )
+    }
+    entry<BreadEditRoute> { route ->
+        BreadCalculatorScreen(
+            editedPlan = route.plan,
+            onBack = onBack,
+            onPlanSaved = { onBack() },
         )
     }
     entry<BreadPlanRoute>(clazzContentKey = { it.startedFrom ?: it.planId }) { route ->
@@ -51,6 +65,7 @@ fun EntryProviderScope<NavKey>.breadEntries(onOpen: (route: NavKey) -> Unit, onB
             initialTab = if (route.showTimeline) PlanTab.TIMELINE else PlanTab.TOPPINGS,
             onBack = onBack,
             onOpenPlan = { planId -> onOpen(BreadPlanRoute(planId)) },
+            onEditPlan = { plan -> onOpen(BreadEditRoute(plan)) },
             onBakeStarted = { bakeId -> onReplace(BreadPlanRoute(bakeId, showTimeline = true, startedFrom = route.planId)) },
         )
     }

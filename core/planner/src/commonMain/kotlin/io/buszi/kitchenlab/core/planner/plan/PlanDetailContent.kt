@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.buszi.kitchenlab.core.model.result.CookingResult
 import io.buszi.kitchenlab.core.planner.plan.component.AddItemDialog
+import io.buszi.kitchenlab.core.planner.plan.component.ChangeTimesSheet
 import io.buszi.kitchenlab.core.planner.plan.component.DeletePlanDialog
 import io.buszi.kitchenlab.core.planner.plan.component.DoughTab
 import io.buszi.kitchenlab.core.planner.plan.component.PlanHeader
@@ -50,6 +51,7 @@ import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.ask_assistant
 import io.buszi.kitchenlab.core.planner.resources.bake_finish_message
 import io.buszi.kitchenlab.core.planner.resources.delete_plan
+import io.buszi.kitchenlab.core.planner.resources.edit_plan
 import io.buszi.kitchenlab.core.planner.resources.navigate_back
 import io.buszi.kitchenlab.core.planner.resources.photo_of_plan
 import io.buszi.kitchenlab.core.planner.resources.plan_not_found
@@ -64,6 +66,7 @@ import io.buszi.kitchenlab.core.ui.component.ResultCard
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import io.buszi.kitchenlab.core.ui.resources.ic_arrow_back
 import io.buszi.kitchenlab.core.ui.resources.ic_delete
+import io.buszi.kitchenlab.core.ui.resources.ic_edit
 import io.buszi.kitchenlab.core.ui.resources.ic_search
 import io.buszi.kitchenlab.core.ui.resources.ic_sparkle
 import kotlin.time.Instant
@@ -71,7 +74,10 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 
-/** @param onAskAssistant null hides the assistant. */
+/**
+ * @param onAskAssistant null hides the assistant.
+ * @param onEdit opens the calculator of a saved plan.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PlanDetailContent(
@@ -81,6 +87,7 @@ internal fun PlanDetailContent(
     onAskAssistant: (() -> Unit)?,
     onOpenPlan: (planId: String) -> Unit,
     onBack: () -> Unit,
+    onEdit: () -> Unit = {},
     initialTab: PlanTab = PlanTab.TOPPINGS,
     areNotificationsOff: Boolean = false,
 ) {
@@ -96,7 +103,7 @@ internal fun PlanDetailContent(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = { PlanTopBar(plan, scrollBehavior, onBack, onDelete = { isDeleting = true }) },
+        topBar = { PlanTopBar(plan, scrollBehavior, onBack, onEdit, onDelete = { isDeleting = true }) },
         floatingActionButton = {
             if (plan != null && plan.archived == null && onAskAssistant != null) {
                 ExtendedFloatingActionButton(
@@ -149,7 +156,13 @@ internal fun PlanDetailContent(
                                 modifier = pageModifier,
                             )
                             PlanTab.DOUGH -> DoughTab(uiState, pageModifier)
-                            PlanTab.TIMELINE -> TimelineTab(uiState.steps, uiState.names, uiState.look, pageModifier)
+                            PlanTab.TIMELINE -> TimelineTab(
+                                steps = uiState.steps,
+                                names = uiState.names,
+                                look = uiState.look,
+                                onChangeTimes = { onEvent(PlanDetailEvent.ChangeTimes) }.takeIf { uiState.canChangeTimes },
+                                modifier = pageModifier,
+                            )
                         }
                     },
                 )
@@ -179,6 +192,7 @@ internal fun PlanDetailContent(
         },
         onEvent = onEvent,
     )
+    ChangeTimesSheet(plan?.timesChange, nameOf = { plan?.nameOf(it) ?: it }, onEvent)
     FinishSheet(
         isOpen = isFinishing,
         title = stringResource((plan?.look ?: PlanLook()).category.bakeTexts.finishTitle),
@@ -221,7 +235,7 @@ private fun PaddingValues.withoutBottom(): PaddingValues {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlanTopBar(plan: PlanDetailUiState.Ready?, scrollBehavior: TopAppBarScrollBehavior, onBack: () -> Unit, onDelete: () -> Unit) {
+private fun PlanTopBar(plan: PlanDetailUiState.Ready?, scrollBehavior: TopAppBarScrollBehavior, onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     // The title gets a line of its own until the plan is scrolled.
     MediumFlexibleTopAppBar(
         title = {
@@ -238,6 +252,11 @@ private fun PlanTopBar(plan: PlanDetailUiState.Ready?, scrollBehavior: TopAppBar
             }
         },
         actions = {
+            if (plan?.canEdit == true) {
+                IconButton(onClick = onEdit, shapes = IconButtonDefaults.shapes(), modifier = Modifier.testTag("btn_edit_plan")) {
+                    Icon(painterResource(CoreRes.drawable.ic_edit), stringResource(Res.string.edit_plan))
+                }
+            }
             if (plan != null) {
                 IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes(), modifier = Modifier.testTag("btn_delete_plan")) {
                     Icon(painterResource(CoreRes.drawable.ic_delete), stringResource(if (plan.isBaking || plan.archived != null) plan.look.category.bakeTexts.delete else Res.string.delete_plan))

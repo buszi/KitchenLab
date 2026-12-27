@@ -16,6 +16,7 @@ data class SavedPlanSummary(
     val finishedAt: Instant? = null,
     val result: CookingResult = CookingResult(),
     val sourcePlanId: String? = null,
+    val stepChanges: Map<String, Int> = emptyMap(),
 ) {
     /** The date of a finished bake, or null for anything else. */
     val bakedAt: Instant? get() = finishedAt?.let { cookedAt(targetBakeAt ?: it, it) }

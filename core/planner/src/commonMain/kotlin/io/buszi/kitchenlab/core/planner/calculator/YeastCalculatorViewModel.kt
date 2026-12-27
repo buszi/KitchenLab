@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.core.planner.calculator
 
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
+import io.buszi.kitchenlab.core.math.dough.DoughConfig
 import io.buszi.kitchenlab.core.math.dough.YeastDoughConfig
 import io.buszi.kitchenlab.core.math.yeast.YeastEstimator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,7 +10,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 abstract class YeastCalculatorViewModel<C : YeastDoughConfig<C>>(
     mutableConfig: MutableStateFlow<C>,
     planRepository: PlanRepository,
-) : CalculatorViewModel<C>(mutableConfig, planRepository) {
+    editedPlan: EditedPlan?,
+    readConfig: (configJson: String) -> DoughConfig?,
+) : CalculatorViewModel<C>(mutableConfig, planRepository, editedPlan, readConfig) {
 
     fun onEvent(event: CalculatorEvent) {
         val yeastPercent = uiState.value.yeastPercent

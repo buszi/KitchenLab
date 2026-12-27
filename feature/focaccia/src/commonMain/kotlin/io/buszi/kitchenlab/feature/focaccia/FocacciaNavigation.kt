@@ -2,6 +2,7 @@ package io.buszi.kitchenlab.feature.focaccia
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import io.buszi.kitchenlab.core.planner.calculator.EditedPlan
 import io.buszi.kitchenlab.core.planner.plan.PlanDetailScreen
 import io.buszi.kitchenlab.core.planner.plan.model.PlanTab
 import io.buszi.kitchenlab.core.ui.navigation.ContinuedRoute
@@ -13,6 +14,10 @@ import kotlinx.serialization.modules.subclass
 
 @Serializable
 data object FocacciaCalculatorRoute : NavKey
+
+/** A saved plan in its calculator. */
+@Serializable
+data class FocacciaEditRoute(val plan: EditedPlan) : NavKey
 
 /**
  * One saved plan, or one bake.
@@ -33,6 +38,7 @@ data class FocacciaPlanRoute(
 val focacciaRoutes = SerializersModule {
     polymorphic(NavKey::class) {
         subclass(FocacciaCalculatorRoute::class)
+        subclass(FocacciaEditRoute::class)
         subclass(FocacciaPlanRoute::class)
     }
 }
@@ -41,8 +47,16 @@ val focacciaRoutes = SerializersModule {
 fun EntryProviderScope<NavKey>.focacciaEntries(onOpen: (route: NavKey) -> Unit, onBack: () -> Unit, onReplace: (route: NavKey) -> Unit) {
     entry<FocacciaCalculatorRoute> {
         FocacciaCalculatorScreen(
+            editedPlan = null,
             onBack = onBack,
             onPlanSaved = { planId -> onReplace(FocacciaPlanRoute(planId)) },
+        )
+    }
+    entry<FocacciaEditRoute> { route ->
+        FocacciaCalculatorScreen(
+            editedPlan = route.plan,
+            onBack = onBack,
+            onPlanSaved = { onBack() },
         )
     }
     entry<FocacciaPlanRoute>(clazzContentKey = { it.startedFrom ?: it.planId }) { route ->
@@ -51,6 +65,7 @@ fun EntryProviderScope<NavKey>.focacciaEntries(onOpen: (route: NavKey) -> Unit, 
             initialTab = if (route.showTimeline) PlanTab.TIMELINE else PlanTab.TOPPINGS,
             onBack = onBack,
             onOpenPlan = { planId -> onOpen(FocacciaPlanRoute(planId)) },
+            onEditPlan = { plan -> onOpen(FocacciaEditRoute(plan)) },
             onBakeStarted = { bakeId -> onReplace(FocacciaPlanRoute(bakeId, showTimeline = true, startedFrom = route.planId)) },
         )
     }

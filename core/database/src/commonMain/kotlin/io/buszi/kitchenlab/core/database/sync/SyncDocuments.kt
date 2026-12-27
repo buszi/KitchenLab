@@ -29,6 +29,7 @@ internal fun DatabaseSnapshot.toSyncItems(): List<SyncItem> =
             finishedAtEpochMillis = plan.finishedAtEpochMillis,
             rating = plan.rating,
             note = plan.note,
+            stepChangesJson = plan.stepChangesJson,
             ingredients = ingredients.sortedWith(compareBy({ it.sortOrder }, { it.id })).map { it.toDocument() },
         )
         item(SyncKind.PLAN, plan.id, document)

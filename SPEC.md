@@ -265,6 +265,8 @@ One planner (`pasta`) for both modes, cooked instead of baked:
 ### 5.4 Baking and the Active Fermentation Timer (Live Updates)
 
 * A plan is saved without dates, so it can be used again. *"Start baking"* on the saved plan asks when to start or bake; the dough's total time links the two. This makes a separate bake: a copy of the plan with its own dates, checklist and toppings. Changing, finishing or deleting the bake never touches the plan.
+* A saved plan can be edited: its calculator opens filled in, and saving replaces the dough and the name (`SavedPlan.withDough`). Toppings stay, new balls or pans get the classic ones, and items added by hand stay on the shopping list. Another planner, such as the other style of pizza, starts with its classic toppings. Bakes made from the plan before don't change. The dough of a bake can't be edited.
+* The times of a bake can be changed while it runs. The next step moves by 5 minutes or an hour, or starts now, and the later ones follow. If there is a fridge step after it, that one becomes shorter or longer so that the baking time stays, but keeps at least an hour. The user can also let the baking time move. Only the bake changes (`SavedPlan.stepChanges`): the minutes each step is longer or shorter than its dough says. A bake that is baked again starts without them.
 * *"Finish"* archives a bake with a rating from 1 to 5 and a note on how it turned out, both optional, and stops its timer. Deleting is for one started by mistake.
 * The archive shows finished bakes, the latest first, dated as in section 6. One opened from there shows its result, toppings, dough and timeline with dates. Only the result can be changed, and the bake can be baked again or deleted. It has no timer, no assistant and nothing to tick. A new category needs no change to the archive, which opens bakes through `PlannerDescriptor.planRoute`.
 * A saved plan and an active bake show the date, rating and note of the last finished bake of the same plan that has a result (`PlanRepository.observeLastResultFor`). Tapping it opens that bake in the archive. Bakes started before database version 4 don't know their plan, so they are only in the archive.
@@ -387,6 +389,7 @@ Use **AndroidX Room 3 KMP** (`androidx.room3`) with platform-native SQLite via `
    * `sourcePlanId: String?` (the plan a bake was copied from; no foreign key, because the bake outlives it; null for a saved plan and for bakes started before version 4)
    * `finishedAtEpochMillis: Long?` (null until a bake is finished; after that it is only kept for the archive)
    * `rating: Int?` (1 to 5) and `note: String` (how a bake turned out; empty if there is no note)
+   * `stepChangesJson: String` (since version 11; the minutes each step of a bake is longer or shorter, by its key; empty if there are none)
 2. `PlanIngredientEntity` (the shopping list)
    * `id: String`
    * `planId: String` (FK -> `SavedPlanEntity.id`, `ON DELETE CASCADE`)

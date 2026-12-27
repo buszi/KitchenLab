@@ -16,5 +16,6 @@ data class PlanDocument(
     val finishedAtEpochMillis: Long? = null,
     val rating: Int? = null,
     val note: String = "",
+    val stepChangesJson: String = "",
     val ingredients: List<PlanIngredientDocument> = emptyList(),
 )

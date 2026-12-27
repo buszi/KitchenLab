@@ -27,8 +27,8 @@ import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 
 @Composable
-internal fun SavePlanDialog(onSave: (title: String) -> Unit, onDismiss: () -> Unit) {
-    var title by rememberSaveable { mutableStateOf("") }
+internal fun SavePlanDialog(onSave: (title: String) -> Unit, onDismiss: () -> Unit, initialTitle: String = "") {
+    var title by rememberSaveable { mutableStateOf(initialTitle) }
 
     KitchenLabDialog(
         icon = painterResource(CoreRes.drawable.ic_bookmark),

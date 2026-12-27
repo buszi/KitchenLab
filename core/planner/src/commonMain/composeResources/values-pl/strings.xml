@@ -160,4 +160,14 @@
     <string name="sunflower_seeds">Ziarna słonecznika</string>
     <string name="pumpkin_seeds">Pestki dyni</string>
     <string name="only_first_rise_hint">Wyrabianie i składanie też się liczą. Z lodówki ciasto trafia prosto do piekarnika.</string>
+    <string name="edit_plan">Edytuj plan</string>
+    <string name="times_change">Zmień godziny</string>
+    <string name="times_change_hint">Przesuwa następny krok i wszystko po nim. Zapisany plan się nie zmieni.</string>
+    <string name="times_hour">Godzina</string>
+    <string name="times_minutes">Minuty</string>
+    <string name="times_now">Teraz</string>
+    <string name="times_step">%1$s: %2$s</string>
+    <string name="times_keep">Zachowaj porę pieczenia</string>
+    <string name="times_keep_hint">Zamiast tego ciasto spędzi w lodówce mniej lub więcej czasu.</string>
+    <string name="times_fridge_too_short">W lodówce zostałoby za mało czasu, więc pieczenie też się przesunie.</string>
 </resources>

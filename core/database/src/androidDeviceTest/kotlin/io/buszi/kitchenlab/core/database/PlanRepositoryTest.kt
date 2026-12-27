@@ -114,6 +114,19 @@ class PlanRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun changedTimesBelongOnlyToTheBake() = runBlocking {
+        val planId = repository.createPlan(draft)
+        val bakeId = checkNotNull(repository.startBake(planId, clock.now + 24.hours))
+        val changes = mapOf("step_mix_dough" to 15, "step_cold_ferment" to -15)
+        repository.updatePlan(plan(bakeId).copy(stepChanges = changes))
+
+        assertEquals(changes, plan(bakeId).stepChanges)
+        assertEquals(changes, repository.observePlans().first().single { it.id == bakeId }.stepChanges)
+        assertEquals(emptyMap(), plan(planId).stepChanges)
+        assertEquals(emptyMap(), plan(checkNotNull(repository.startBake(bakeId, clock.now + 48.hours))).stepChanges)
+    }
+
+    @Test
     fun checkedStateSurvivesReopeningTheDatabase() = runBlocking {
         val id = repository.createPlan(draft)
         val water = plan(id).ingredients[1].id

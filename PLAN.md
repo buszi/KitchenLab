@@ -1152,6 +1152,39 @@ New doughs for the dough section, without new features. The phase stays open: ea
 * **Acceptance Criteria:**
   * Tests show that the description of a pasta plan has its amounts, eggs and steps, and no yeast or fermentation.
 
+**Decisions about bread:**
+
+* The size is the total flour, 900 g at first, and the number of loaves, one at first. The app shows the weight of the dough for each loaf. It is baked in a cast iron pot.
+* The flour is wheat type 750 with a share of whole grain spelt type 1850 from 0 to 100%, 22% at first (200 g of 900 g).
+* At first 75% water, 2% salt and 3% olive oil. The user's own bread has 3.3% salt, so the range must allow it.
+* Sunflower and pumpkin seeds are optional and roasted. They are off at first, and 11% of the flour when turned on (100 g for 900 g).
+* Fresh yeast only, from the same estimate as the other doughs and without a factor of its own: about 3.5 g for 900 g of flour and the usual day. It can be set by hand, as elsewhere.
+* No biga and no sourdough starter.
+* It is made the same day: knead at 8:00, three folds 30 minutes apart with the oil and seeds at the first one, shape, fridge from 10:30, heat the oven with the pot in it, and bake at 17:30. The loaf is shaped before the fridge and baked straight from it, so there is no final rise.
+* Spelt flour and seeds go on the shopping list. There are no toppings.
+
+### Task 24.6: Bread Calculations (`:core:bread`, `:core:math`)
+
+* \[ \] **Task 24.6 Complete**
+* **Scope:** the mix of flours, seeds, oil, yeast and the timeline with folds and heating the oven. A dough may have no final rise.
+* **Acceptance Criteria:**
+  * Tests cover shares of spelt, seeds on and off, several loaves, the usual day above with its yeast, and the smallest and largest amounts.
+  * Pizza and focaccia calculate as before, and old plans still open.
+
+### Task 24.7: Bread Planner (`:feature:bread`)
+
+* \[ \] **Task 24.7 Complete**
+* **Scope:** the calculator, saved plan, shopping list, timer and archive.
+* **Acceptance Criteria:**
+  * In EN and PL, a plan with spelt and seeds and one without them survive a restart, can be baked and archived, come back from the trash, and sync.
+
+### Task 24.8: Bread in the Assistant (`:core:ai`)
+
+* \[ \] **Task 24.8 Complete**
+* **Scope:** the assistant reads a bread plan. It still creates only pizza and focaccia plans.
+* **Acceptance Criteria:**
+  * Tests show that the description of a bread plan has both flours, the seeds, the yeast and the steps with the folds.
+
 Every task updates SPEC.md, DESIGN.md and CLAUDE.md where they are affected.
 
 ---

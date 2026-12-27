@@ -1,7 +1,6 @@
 package io.buszi.kitchenlab.session
 
 import android.app.Notification
-import android.app.Notification.Metric
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -14,6 +13,7 @@ import io.buszi.kitchenlab.core.model.planner.PlannerDescriptor
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
 import io.buszi.kitchenlab.core.model.session.FermentationSession
 import io.buszi.kitchenlab.core.model.session.SessionStage
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -27,29 +27,20 @@ import kotlin.time.toJavaInstant
 class SessionNotifier(private val context: Context, private val plannerRegistry: PlannerRegistry) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
-    /** The Live Update, always silent. */
+    /** The Live Update, always silent. Its text wraps, unlike the values of a `MetricStyle`, so the whole step can be read. */
     suspend fun showStage(session: FermentationSession, stage: SessionStage) {
-        val planner = plannerOf(session)
-        val titleKey = stage.step?.titleKey
-        val stageTitle = titleKey?.let { stepTitle(session, it) } ?: context.getString(R.string.stage_before_start)
-        // Each metric gets a third of the width, so the full name goes in the title.
-        val stageShortTitle = when (titleKey) {
-            null -> context.getString(R.string.stage_before_start_short)
-            else -> planner?.stepShortTitle(titleKey) ?: titleKey
-        }
-        val temperature = stage.step?.temperatureCelsius?.let { Metric.FixedFloat(it.toFloat(), "°C", 0, 1) }
-            ?: Metric.FixedText(context.getString(R.string.metric_no_temperature))
-        val remaining = Metric.TimeDifference.forTimer(stage.endsAt.toJavaInstant(), Metric.TimeDifference.FORMAT_ADAPTIVE)
+        val step = stage.step
+        val title = step?.let { stepTitle(session, it.titleKey) } ?: context.getString(R.string.stage_before_start)
+        val text = listOfNotNull(title, step?.temperatureCelsius?.let(::temperatureText)).joinToString(" · ")
 
         val builder = builder(session, timerChannel())
-            .setContentTitle("$stageTitle · ${session.planTitle}")
-            .setStyle(
-                Notification.MetricStyle()
-                    .addMetric(Metric(Metric.FixedText(stageShortTitle), context.getString(R.string.metric_stage)))
-                    .addMetric(Metric(remaining, context.getString(R.string.metric_remaining), Notification.SEMANTIC_STYLE_SAFE))
-                    .addMetric(Metric(temperature, context.getString(R.string.metric_temperature)))
-                    .setCriticalMetric(1),
-            )
+            .setContentTitle(session.planTitle)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText("$text\n${followingText(session, stage)}"))
+            .setWhen(stage.endsAt.toEpochMilliseconds())
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
             .setCategory(Notification.CATEGORY_STOPWATCH)
             .setOngoing(true)
             .setRequestPromotedOngoing(true)
@@ -65,10 +56,9 @@ class SessionNotifier(private val context: Context, private val plannerRegistry:
     /** Pops up with a sound when a stage starts, and stays until it is swiped away, opened or replaced by the next step. */
     suspend fun showNextStep(session: FermentationSession, stage: SessionStage) {
         val step = stage.step ?: return
-        val following = session.steps.first { it.startAt == stage.endsAt }
         val notification = builder(session, stepChannel())
             .setContentTitle(stepTitle(session, step.titleKey))
-            .setContentText(context.getString(R.string.following_step, stepTitle(session, following.titleKey), timeText(following.startAt)))
+            .setContentText(followingText(session, stage))
             .setSubText(session.planTitle)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setAutoCancel(true)
@@ -120,6 +110,15 @@ class SessionNotifier(private val context: Context, private val plannerRegistry:
 
     private suspend fun stepTitle(session: FermentationSession, titleKey: String): String =
         plannerOf(session)?.stepTitle(titleKey) ?: titleKey
+
+    /** "Next: Third fold, 19:30" */
+    private suspend fun followingText(session: FermentationSession, stage: SessionStage): String {
+        val following = session.steps.first { it.startAt == stage.endsAt }
+        return context.getString(R.string.following_step, stepTitle(session, following.titleKey), timeText(following.startAt))
+    }
+
+    /** "240°C" */
+    private fun temperatureText(celsius: Double): String = "${NumberFormat.getInstance().apply { maximumFractionDigits = 1 }.format(celsius)}°C"
 
     /** "14:30", or "Sat 14:30" if that isn't today. */
     private fun timeText(instant: Instant): String {

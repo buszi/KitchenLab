@@ -2,15 +2,11 @@
     <string name="timer_channel">Minutnik fermentacji</string>
     <string name="step_channel">Następny krok</string>
     <string name="following_step">Następnie: %1$s, %2$s</string>
-    <string name="metric_stage">Etap</string>
     <string name="metric_remaining">Pozostało</string>
-    <string name="metric_temperature">Temp.</string>
-    <string name="metric_no_temperature">–</string>
     <string name="stage_before_start">Przed startem</string>
     <string name="stop_timer">Zatrzymaj</string>
     <string name="time_to_bake">Pora piec</string>
     <string name="time_to_cook">Pora gotować</string>
-    <string name="stage_before_start_short">Czekaj</string>
     <string name="app_functions_description">Obliczanie ciasta na pizzę i focaccię, zapisywanie planów i odhaczanie składników</string>
     <string name="cooking_timer_channel">Minutniki w kuchni</string>
     <string name="ringing_timer_channel">Dzwoniące minutniki</string>

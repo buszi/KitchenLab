@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Active fermentation banner with the same values as the Android 17 Live Update. They arrive formatted.
+ * Active fermentation banner. Its values arrive formatted.
  *
  * @param title what the timer is for, where that isn't clear from the screen.
  */

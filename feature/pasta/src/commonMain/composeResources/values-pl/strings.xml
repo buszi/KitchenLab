@@ -14,8 +14,4 @@
     <string name="step_rest">Ciasto odpoczywa</string>
     <string name="step_roll_and_cut">Rozwałkuj i pokrój</string>
     <string name="step_cook">Gotowanie</string>
-    <string name="step_knead_short">Wyrób</string>
-    <string name="step_rest_short">Pauza</string>
-    <string name="step_roll_and_cut_short">Wałkuj</string>
-    <string name="step_cook_short">Gotuj</string>
 </resources>

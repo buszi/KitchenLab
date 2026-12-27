@@ -14,8 +14,4 @@
     <string name="step_rest">Let the dough rest</string>
     <string name="step_roll_and_cut">Roll and cut</string>
     <string name="step_cook">Cook</string>
-    <string name="step_knead_short">Knead</string>
-    <string name="step_rest_short">Rest</string>
-    <string name="step_roll_and_cut_short">Roll</string>
-    <string name="step_cook_short">Cook</string>
 </resources>

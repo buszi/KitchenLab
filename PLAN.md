@@ -1234,6 +1234,14 @@ Found while cooking with version 2.8.0.
   * It also comes after the Live Update was swiped away. Stopping the timer removes both.
   * With several bakes, each has its own notification, and all Live Updates stay.
 
+### Task 25.6: Readable Steps in the Live Timer (`:androidApp`, `:core:model`, `:core:planner`)
+
+* \[x\] **Task 25.6 Complete**
+* **Scope:** the live timer's notification shows the whole name of the step in smaller text that wraps, and what comes next, instead of one short word in big letters.
+* **Acceptance Criteria:**
+  * In EN and PL, the longest step of the bread can be read in full, with its temperature, the time left and the next step.
+  * It is still a Live Update with a countdown in the status bar, also for two bakes.
+
 ---
 
 ## Later, Not Planned Yet

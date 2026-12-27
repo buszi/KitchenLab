@@ -24,7 +24,6 @@ internal class FakeDoughPlanner : DoughPlanner {
 
     override fun planRoute(planId: String, showTimeline: Boolean) = route
     override suspend fun stepTitle(titleKey: String) = "Name of $titleKey"
-    override suspend fun stepShortTitle(titleKey: String) = error("Not used")
     override suspend fun describePlan(configJson: String) = error("Not used")
     override suspend fun ingredientName(nameKey: String) = if (nameKey.startsWith("ingredient_")) "Name of $nameKey" else nameKey
 

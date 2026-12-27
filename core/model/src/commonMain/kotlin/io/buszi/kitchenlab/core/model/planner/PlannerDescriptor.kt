@@ -30,9 +30,6 @@ interface PlannerDescriptor {
     /** Localized name of a step in this planner's timelines. */
     suspend fun stepTitle(titleKey: String): String
 
-    /** [stepTitle] in 6 characters or fewer, for places as narrow as a Live Update. */
-    suspend fun stepShortTitle(titleKey: String): String
-
     /** Icon of a step in this planner's timelines, or null for a common one. */
     fun stepIcon(titleKey: String): DrawableResource? = null
 

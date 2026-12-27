@@ -1669,7 +1669,7 @@ tags: dinner, vegetarian
         app.tap(ALLOW_BUTTON)
         app.wait_for("btn_stop_live_timer")
         app.wait_until(lambda: "PROMOTED_ONGOING" in app.notifications(), "the Live Update")
-        self.assertIn("MetricStyle", app.notifications())
+        self.assertIn("BigTextStyle", app.notifications())
 
         app.tap("btn_back")
         app.wait_for("home_active_fermentation_card")

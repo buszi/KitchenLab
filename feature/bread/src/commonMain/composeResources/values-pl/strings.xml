@@ -21,10 +21,4 @@
     <string name="step_third_fold">Trzecie składanie</string>
     <string name="step_shape">Uformuj chleb</string>
     <string name="step_heat_oven">Rozgrzej piekarnik z garnkiem, chleb zostaw w lodówce</string>
-    <string name="step_rest_short">Pauza</string>
-    <string name="step_first_fold_short">Złóż 1</string>
-    <string name="step_second_fold_short">Złóż 2</string>
-    <string name="step_third_fold_short">Złóż 3</string>
-    <string name="step_shape_short">Formuj</string>
-    <string name="step_heat_oven_short">Piec</string>
 </resources>

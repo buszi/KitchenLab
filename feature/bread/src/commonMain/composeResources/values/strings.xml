@@ -21,10 +21,4 @@
     <string name="step_third_fold">Third fold</string>
     <string name="step_shape">Shape the bread</string>
     <string name="step_heat_oven">Heat the oven with the pot, keep the bread in the fridge</string>
-    <string name="step_rest_short">Rest</string>
-    <string name="step_first_fold_short">Fold 1</string>
-    <string name="step_second_fold_short">Fold 2</string>
-    <string name="step_third_fold_short">Fold 3</string>
-    <string name="step_shape_short">Shape</string>
-    <string name="step_heat_oven_short">Oven</string>
 </resources>

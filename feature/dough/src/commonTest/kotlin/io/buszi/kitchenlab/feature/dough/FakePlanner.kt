@@ -18,7 +18,6 @@ internal class FakePlanner(override val id: String, override val category: Plann
 
     override fun planRoute(planId: String, showTimeline: Boolean) = FakePlanRoute(planId, showTimeline)
     override suspend fun stepTitle(titleKey: String) = "step-$titleKey"
-    override suspend fun stepShortTitle(titleKey: String) = error("Not used")
     override suspend fun ingredientName(nameKey: String) = "name-$nameKey"
     override suspend fun describePlan(configJson: String) = configJson.ifEmpty { null }
 

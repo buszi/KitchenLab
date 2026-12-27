@@ -5,7 +5,6 @@ import io.buszi.kitchenlab.core.planner.icon.doughIngredientIcons
 import io.buszi.kitchenlab.core.planner.icon.doughStepIcons
 import io.buszi.kitchenlab.core.planner.text.loadDoughText
 import io.buszi.kitchenlab.core.planner.text.loadPlanDescription
-import io.buszi.kitchenlab.core.planner.text.loadShortStepTitle
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
@@ -20,8 +19,6 @@ abstract class DoughPlannerDescriptor(
     private val toppingIcons: Map<String, DrawableResource>,
 ) : DoughPlanner {
     override suspend fun stepTitle(titleKey: String) = loadDoughText(titleKey)
-
-    override suspend fun stepShortTitle(titleKey: String) = loadShortStepTitle(titleKey)
 
     override suspend fun ingredientName(nameKey: String) = loadDoughText(nameKey, toppingNames)
 

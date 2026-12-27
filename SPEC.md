@@ -26,7 +26,7 @@ Although the initial target is **Android only (`minSdk = 37`, Android 17)**, the
 | Persistence | AndroidX Room 3 KMP (`androidx.room3`) + OS SQLite (`expect/actual`) | Define `@Database`, `@Entity`, `@Dao`, and `AppDatabaseConstructor` in `commonMain`. Provide `DatabaseBuilderFactory` via `expect/actual`: `androidMain` uses `androidx.sqlite:sqlite-framework` (`AndroidSQLiteDriver`) to leverage OS built-in SQLite without bundling native `.so` binaries. (Future targets: `NativeSQLiteDriver` on iOS, `BundledSQLiteDriver` on JVM only.) |
 | Server | Ktor + JetBrains Exposed + SQLite, in Docker | The user's own backup and sync server (section 5.10, Phase 22). |
 | Localization | Compose Multiplatform Resources (`compose.components.resources`) | Default: English (`values/strings.xml`). Secondary: Polish (`values-pl/strings.xml`). Zero hardcoded UI strings. |
-| Live Timers | Android 17 Live Updates (`Notification.MetricStyle`) | Surface active fermentation/bake stages (up to 3 metrics + semantic colors) on status bar, lock screen, and Always-On Display. |
+| Live Timers | Android Live Updates (`Notification.BigTextStyle`, and `MetricStyle` for cooking timers) | Surface active fermentation/bake stages on status bar, lock screen, and Always-On Display. |
 | AI (OS-level) | Jetpack AppFunctions (`androidx.appfunctions`) | Expose local app capabilities as on-device tools for Gemini on Android 17. |
 | AI (In-app) | Abstracted `CulinaryAssistant` interface | `commonMain` contract, implemented on the phone with Gemini Nano (ML Kit GenAI Agent API) and the AppFunctions as its tools. |
 | Build & Codegen | Gradle Kotlin DSL + Version Catalog (`libs.versions.toml`) + KSP | KSP configured for Koin Annotations (`koin-ksp-compiler` in `kspAndroid`, which also processes `commonMain`; adding `kspCommonMainMetadata` would generate definitions twice), Room 3 KMP (`kspAndroid`), and AppFunctions (`androidx.appfunctions:appfunctions-compiler`). |
@@ -127,7 +127,6 @@ interface PlannerDescriptor {
     fun stepIcon(titleKey: String): DrawableResource?       // Null for a common icon
     fun ingredientIcon(nameKey: String): DrawableResource?  // Null for a common icon
     suspend fun stepTitle(titleKey: String): String      // e.g., "In the fridge"
-    suspend fun stepShortTitle(titleKey: String): String // At most 6 characters, for Live Updates
     suspend fun ingredientName(nameKey: String): String  // e.g., "Fior di latte"
     suspend fun describePlan(configJson: String): String? // e.g., "4 balls · 65%"
 }
@@ -273,7 +272,7 @@ One planner (`pasta`) for both modes, cooked instead of baked:
 * Several bakes can be active at once, even of the same plan. Each of them can have an active fermentation session of its own at the same time.
 * Each session has its own Live Update and exact alarm, both named after the bake's id, so stopping, finishing or swiping one away leaves the others alone. How many the status bar shows at once is up to Android. Swiping the Live Update away keeps the timer running without it.
 * The Live Update is silent. When a step starts, the phone also shows an ordinary notification with a sound and vibration: the step, the bake and what comes next (*"Next: Third fold, 19:30"*). It stays until it is opened, swiped away or replaced by the next step, also if the Live Update was swiped away. The last one is *"Time to bake"* or *"Time to cook"*, which ends the session. They have a channel of their own, *"Next step"*, so the user can change the sound or turn it off in Android's settings.
-* Exposed in `commonMain` via a `FermentationSessionTracker` interface so Android renders it as an **Android 17 Live Update (`MetricStyle`)**, displaying up to 3 live metrics (e.g., **Stage:** *Cold Ferment*, **Remaining:** *14h 20m*, **Target:** *4°C*) with semantic colors on the status bar, lock screen, and Always-On Display.
+* Exposed in `commonMain` via a `FermentationSessionTracker` interface so Android renders it as a **Live Update**: the bake's title with a countdown, the full name of the step with its temperature, and what comes next. It uses `BigTextStyle`, whose text wraps. The three big values of Android 17's `MetricStyle` left only about 6 characters for the step.
 
 ### 5.5 Recipes (`:feature:recipes`)
 
@@ -572,7 +571,7 @@ Bread and pasta plans can be read and ticked, but the functions create only pizz
 
 ### 8.5 Android 17 (API 37) Platform Notes
 
-* **Live Updates (`MetricStyle`):** Implement `AndroidFermentationSessionTracker` in `:androidApp` using Android 17 Live Updates with `MetricStyle` and semantic status colors so active fermentation countdowns stay visible hands-free on the lock screen and AOD.
+* **Live Updates:** Implement `AndroidFermentationSessionTracker` in `:androidApp` using Live Updates so active fermentation countdowns stay visible hands-free on the lock screen and AOD.
 * **Distribution & In-App Updates:** A manually started GitHub Actions workflow builds a signed APK and publishes it as a GitHub release. `AppUpdater` (`:core:model`) is implemented by `GitHubAppUpdater` in `:androidApp`: it compares the latest release with the installed `versionCode`, downloads the APK with `DownloadManager` and opens it in the system's installer, which asks for the permission, checks the signature and installs it.
 * **Multitasking Readiness (App Bubbles & Handoff):** Keep Compose UI responsive to compact/resizable window bounds and preserve active plan state cleanly in Navigation/Room so the app works smoothly in floating App Bubbles and supports future Handoff ("Continue On").
 * **Future Ktor Self-Hosted Server Networking (API 37 Requirements):**
@@ -597,4 +596,4 @@ Bread and pasta plans can be read and ticked, but the functions create only pizz
 * **Phase 2 — Pure Math Engine & Tests (`:core:math`, `:core:pizza`):** Napoletana, Teglia alla Romana, biga, yeast estimation, prep timeline generator + full `commonTest` suite.
 * **Phase 3 — Persistence (`:core:database`):** Room KMP entities, DAOs, `expect/actual` `DatabaseBuilderFactory` using `AndroidSQLiteDriver` (`androidx.sqlite:sqlite-framework`), repositories + DB tests.
 * **Phase 4 — Features & Localization (`:feature:dough`, `:feature:pizza`):** Catalog + global search, Napoletana & Teglia calculators, topping/ingredient checklist, complete EN + PL Compose Resources.
-* **Phase 5 — Android 17 Platform & AI Integrations (`:core:ai` + `:androidApp`):** Shared AI use-case facade, Live Updates (`MetricStyle`) fermentation timer controller, Jetpack AppFunctions service with KDoc schemas + `adb` verification steps, and optional in-app Gemini assistant hook.
+* **Phase 5 — Android 17 Platform & AI Integrations (`:core:ai` + `:androidApp`):** Shared AI use-case facade, Live Updates fermentation timer controller, Jetpack AppFunctions service with KDoc schemas + `adb` verification steps, and optional in-app Gemini assistant hook.

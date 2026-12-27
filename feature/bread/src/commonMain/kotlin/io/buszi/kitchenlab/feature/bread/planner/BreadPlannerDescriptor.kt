@@ -8,7 +8,6 @@ import io.buszi.kitchenlab.core.model.planner.PlannerDescriptor
 import io.buszi.kitchenlab.core.planner.DoughPlannerDescriptor
 import io.buszi.kitchenlab.core.planner.resources.ic_bake
 import io.buszi.kitchenlab.core.planner.text.loadDoughText
-import io.buszi.kitchenlab.core.planner.text.loadShortStepTitle
 import io.buszi.kitchenlab.core.ui.resources.ic_schedule
 import io.buszi.kitchenlab.feature.bread.BreadCalculatorRoute
 import io.buszi.kitchenlab.feature.bread.BreadPlanRoute
@@ -19,22 +18,15 @@ import io.buszi.kitchenlab.feature.bread.resources.planner_bread_subtitle
 import io.buszi.kitchenlab.feature.bread.resources.planner_bread_tags
 import io.buszi.kitchenlab.feature.bread.resources.planner_bread_title
 import io.buszi.kitchenlab.feature.bread.resources.step_first_fold
-import io.buszi.kitchenlab.feature.bread.resources.step_first_fold_short
 import io.buszi.kitchenlab.feature.bread.resources.step_first_fold_with_oil
 import io.buszi.kitchenlab.feature.bread.resources.step_first_fold_with_oil_and_seeds
 import io.buszi.kitchenlab.feature.bread.resources.step_first_fold_with_seeds
 import io.buszi.kitchenlab.feature.bread.resources.step_heat_oven
-import io.buszi.kitchenlab.feature.bread.resources.step_heat_oven_short
 import io.buszi.kitchenlab.feature.bread.resources.step_rest
-import io.buszi.kitchenlab.feature.bread.resources.step_rest_short
 import io.buszi.kitchenlab.feature.bread.resources.step_second_fold
-import io.buszi.kitchenlab.feature.bread.resources.step_second_fold_short
 import io.buszi.kitchenlab.feature.bread.resources.step_shape
-import io.buszi.kitchenlab.feature.bread.resources.step_shape_short
 import io.buszi.kitchenlab.feature.bread.resources.step_third_fold
-import io.buszi.kitchenlab.feature.bread.resources.step_third_fold_short
 import io.buszi.kitchenlab.feature.bread.resources.wheat_flour
-import org.jetbrains.compose.resources.getString
 import org.koin.core.annotation.Single
 import io.buszi.kitchenlab.core.planner.resources.Res as PlannerRes
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
@@ -52,18 +44,6 @@ private val stepTitles = mapOf(
     BreadStepKeys.THIRD_FOLD to Res.string.step_third_fold,
     BreadStepKeys.SHAPE to Res.string.step_shape,
     BreadStepKeys.HEAT_OVEN to Res.string.step_heat_oven,
-)
-
-private val shortStepTitles = mapOf(
-    BreadStepKeys.REST to Res.string.step_rest_short,
-    BreadStepKeys.FIRST_FOLD to Res.string.step_first_fold_short,
-    BreadStepKeys.FIRST_FOLD_WITH_OIL to Res.string.step_first_fold_short,
-    BreadStepKeys.FIRST_FOLD_WITH_SEEDS to Res.string.step_first_fold_short,
-    BreadStepKeys.FIRST_FOLD_WITH_OIL_AND_SEEDS to Res.string.step_first_fold_short,
-    BreadStepKeys.SECOND_FOLD to Res.string.step_second_fold_short,
-    BreadStepKeys.THIRD_FOLD to Res.string.step_third_fold_short,
-    BreadStepKeys.SHAPE to Res.string.step_shape_short,
-    BreadStepKeys.HEAT_OVEN to Res.string.step_heat_oven_short,
 )
 
 private val stepIcons = mapOf(
@@ -93,9 +73,6 @@ internal class BreadPlannerDescriptor : DoughPlannerDescriptor(toppingNames = in
     override fun readConfig(configJson: String) = BreadConfig.fromJson(configJson)
 
     override suspend fun stepTitle(titleKey: String) = loadDoughText(titleKey, stepTitles)
-
-    override suspend fun stepShortTitle(titleKey: String) =
-        shortStepTitles[titleKey]?.let { getString(it) } ?: loadShortStepTitle(titleKey)
 
     override fun stepIcon(titleKey: String) = stepIcons[titleKey] ?: super.stepIcon(titleKey)
 }

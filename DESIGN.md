@@ -110,7 +110,7 @@
    * Pill-shaped (`height >= 56.dp`), `surfaceContainerLowest` fill, leading search icon, and a trailing clear button that springs in when non-empty.
 2. **`MetricStripCard`** (Active Fermentation Banner)
    * Filled with `secondary`: the **Stage** on top, and under it the **Remaining** time and **Target Temp** in `headlineLarge`, to be read from across the kitchen.
-   * The same three values as in the Android 17 Live Update (`MetricStyle`). The bake's title is above them, since several timers can run at once.
+   * The bake's title is above them, since several timers can run at once.
 3. **`TactileStepperCard`**
    * Used for Ball Count, Ball Weight, Dimensions.
    * Filled with `surfaceContainerLowest`, without an outline, like all input cards. Label with an optional icon on top, large `RollingText` value in center, `-` and `+` circular `48.dp` icon buttons on left/right.

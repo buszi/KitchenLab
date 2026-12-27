@@ -35,7 +35,6 @@ class FakePlanner(override val id: String, title: String, tags: String) : DoughP
 
     override fun planRoute(planId: String, showTimeline: Boolean) = route
     override suspend fun stepTitle(titleKey: String) = "Step $titleKey"
-    override suspend fun stepShortTitle(titleKey: String) = error("Not used")
     override fun readConfig(configJson: String): DoughConfig? = when (id) {
         UnleavenedConfig.plannerId -> UnleavenedConfig
         FocacciaConfig.PLANNER_ID -> FocacciaConfig.fromJson(configJson)

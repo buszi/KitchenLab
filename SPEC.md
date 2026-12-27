@@ -46,6 +46,7 @@ The app uses a **plugin-style modular architecture**. Adding a future culinary c
 :core:pizza                  // Pizza-only models & math: Napoletana & Teglia inputs, toppings
 :core:focaccia               // Focaccia-only models & math
 :core:pasta                  // Pasta-only models & math: dry equivalent, eggs and yolks, timeline
+:core:bread                  // Bread-only models & math: flours, seeds, timeline with folds
 :core:recipe                 // Written recipes: amounts, units, scaling. Independent of the dough planners
 :core:database               // Room KMP database, entities, DAOs, expect/actual DatabaseBuilderFactory, repositories
 :core:ui                     // Shared CMP theme, Material 3 components (IngredientList, StepTimeline, SearchBar)
@@ -70,7 +71,7 @@ The app uses a **plugin-style modular architecture**. Adding a future culinary c
 ### Strict Dependency Rules
 
 1. `:feature:*` modules MAY depend ONLY on `:core:*` modules. **Feature-to-feature dependencies are FORBIDDEN.**
-2. `:core:model`, `:core:math`, `:core:pizza`, `:core:focaccia`, `:core:pasta` and `:core:recipe` MUST have zero UI and zero database dependencies (pure Kotlin + `kotlinx.*` + `StringResource` refs where needed in model/UI metadata).
+2. `:core:model`, `:core:math`, `:core:pizza`, `:core:focaccia`, `:core:pasta`, `:core:bread` and `:core:recipe` MUST have zero UI and zero database dependencies (pure Kotlin + `kotlinx.*` + `StringResource` refs where needed in model/UI metadata).
 3. Models and math specific to one culinary category live in their own `:core:<category>` module (e.g. `:core:pizza`), used only by the matching `:feature:<category>` and `:core:ai`. Shared code goes to `:core:math` only once a second category needs it, and shared dough screens to `:core:planner`.
    `:core:recipe` depends on no other module, and only `:feature:recipes`, `:core:database` and `:core:ai` may use it.
 4. `:composeApp` is the only module that aggregates all `:feature:*` Koin `@Module` classes and navigation graphs.
@@ -229,6 +230,19 @@ One planner (`focaccia`) for a soft, very wet focaccia, using `:core:focaccia`:
 * **Timeline (`PastaTimeline`):** knead 15 min, rest 30 min, roll and cut 30 min, then cook. The times are typical ones and don't depend on the amount.
 * Compared with recipes: 400 g of semolina with 200 g of water, 50 to 60 g of egg for 100 g of flour, 30 to 40 yolks for a kilogram of flour, and 1.25 to 1.5 times as much fresh pasta as dry (here 1.37 with whole eggs and 1.53 with water).
 * Lasagna compared with recipes: 500 g of dough for 5 layers in a dish of 35 × 25 cm, and 485 g for 10 to 12 sheets of 30.5 × 12.7 cm. Both are about 0.114 g/cm², which is a sheet of 0.9 mm. The recipes roll them 0.6 to 1 mm thick.
+
+#### Bread calculations (`:core:bread`)
+
+`BreadCalculator` turns a `BreadInput` into a dough. Everything is relative to the total flour:
+
+* **Size:** the total flour (default `900` g, range `300..3000`) and the number of loaves (default `1`, range `1..4`), which share the dough equally.
+* **Flour:** wheat type 750 with a share of whole grain spelt type 1850 (default `22` %, range `0..100`).
+* **Water** (default `75` %, range `60..85`), **salt** (default `2` %, range `1.5..3.5`) and **olive oil** (default `3` %, range `0..8`). Bakers recommend 1.8 to 2% of salt.
+* **Seeds:** none at first, or roasted sunflower or pumpkin seeds, or half of each (default `11` %, range `5..25`). They come on top of the other percentages and don't change the water or yeast.
+* **Yeast:** fresh, from `YeastEstimator` without a factor, as for Napoletana: 3.5 g for 900 g of flour and the usual day. It can be set by hand.
+* **Fermentation:** 9.5 h in total by default, of which the first `2.5 h` (at least 2) at room temperature and at least 1 h in the fridge. The shaped loaf is baked straight from the fridge, so `finalRiseHours` is 0. Only bread allows that.
+* **Timeline (`BreadTimeline`):** knead 20 min, rest 25 min, three folds 30 min apart, shape 10 min, fridge, and heat the oven with the pot to 240 °C for the last 45 min in the fridge. The first fold adds the oil and seeds, and its key says which of them there are. It suggests baking at 17:30, so the day starts at 8:00.
+* **Shopping list:** spelt flour and seeds. There are no toppings.
 
 #### Pasta planner (`:feature:pasta`)
 

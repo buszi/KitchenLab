@@ -11,11 +11,14 @@ fun DoughPortion.toIngredients(): List<IngredientItem> {
     return listOfNotNull(
         item(DoughIngredientKeys.FLOUR, flourGrams, IngredientRole.FLOUR),
         item(DoughIngredientKeys.SEMOLINA, semolinaGrams, IngredientRole.FLOUR),
+        item(DoughIngredientKeys.SPELT, speltGrams, IngredientRole.FLOUR),
         eggs?.let { item(it.size.wholeKey, it.wholeGrams, IngredientRole.EGG) },
         eggs?.let { item(it.size.yolkKey, it.yolkGrams, IngredientRole.EGG) },
         item(DoughIngredientKeys.WATER, waterGrams, IngredientRole.WATER),
         item(DoughIngredientKeys.SALT, saltGrams, IngredientRole.SALT),
         item(DoughIngredientKeys.YEAST, yeastGrams, IngredientRole.YEAST),
         item(DoughIngredientKeys.DOUGH_OIL, oilGrams, IngredientRole.FAT),
+        item(DoughIngredientKeys.SUNFLOWER_SEEDS, sunflowerSeedGrams, IngredientRole.OTHER),
+        item(DoughIngredientKeys.PUMPKIN_SEEDS, pumpkinSeedGrams, IngredientRole.OTHER),
     ).filter { it.amountGrams > 0 }
 }

@@ -29,4 +29,20 @@ class DoughIngredientsTest {
         assertEquals(listOf(null, null, 3.0, 1.0), dough.toIngredients().map { item -> gramsPerPiece(item.nameKey)?.let { item.amountGrams / it } })
         assertEquals(0.0, DoughBreakdown(dough.copy(flourGrams = 0.0), null, dough).effectiveHydrationPercent)
     }
+
+    @Test
+    fun countsSpeltAsFlourButNotSeeds() {
+        val dough = DoughPortion(
+            flourGrams = 300.0, waterGrams = 300.0, saltGrams = 0.0, yeastGrams = 0.0,
+            speltGrams = 100.0, sunflowerSeedGrams = 20.0, pumpkinSeedGrams = 40.0,
+        )
+        assertEquals(
+            listOf(
+                DoughIngredientKeys.FLOUR to 75.0, DoughIngredientKeys.SPELT to 25.0, DoughIngredientKeys.WATER to 75.0,
+                DoughIngredientKeys.SUNFLOWER_SEEDS to 5.0, DoughIngredientKeys.PUMPKIN_SEEDS to 10.0,
+            ),
+            dough.toIngredients().map { it.nameKey to it.bakersPercentage },
+        )
+        assertEquals(760.0, dough.totalGrams)
+    }
 }

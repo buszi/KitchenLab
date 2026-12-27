@@ -28,6 +28,7 @@ data class TegliaInput(
         require(hydrationPercent in HYDRATION_PERCENT) { "Hydration must be in $HYDRATION_PERCENT %, was $hydrationPercent" }
         require(oilPercent in OIL_PERCENT) { "Olive oil must be in $OIL_PERCENT %, was $oilPercent" }
         require(saltPercent in SALT_PERCENT) { "Salt must be in $SALT_PERCENT %, was $saltPercent" }
+        require(fermentation.hasFinalRise) { "The divided dough needs a final rise" }
         require(yeastPercentOverride == null || yeastPercentOverride in YeastEstimator.FRESH_PERCENT) {
             "Yeast must be in ${YeastEstimator.FRESH_PERCENT} %, was $yeastPercentOverride"
         }

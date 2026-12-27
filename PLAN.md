@@ -1165,7 +1165,7 @@ New doughs for the dough section, without new features. The phase stays open: ea
 
 ### Task 24.6: Bread Calculations (`:core:bread`, `:core:math`)
 
-* \[ \] **Task 24.6 Complete**
+* \[x\] **Task 24.6 Complete**
 * **Scope:** the mix of flours, seeds, oil, yeast and the timeline with folds and heating the oven. A dough may have no final rise.
 * **Acceptance Criteria:**
   * Tests cover shares of spelt, seeds on and off, several loaves, the usual day above with its yeast, and the smallest and largest amounts.

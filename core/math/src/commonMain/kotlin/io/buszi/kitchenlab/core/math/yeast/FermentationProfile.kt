@@ -3,12 +3,12 @@ package io.buszi.kitchenlab.core.math.yeast
 import kotlinx.serialization.Serializable
 
 /**
- * The time from kneading to baking. The dough starts and ends at room temperature; whatever those two
- * rises leave of the total is spent in the fridge.
+ * The time from kneading to baking. The dough starts and usually also ends at room temperature; whatever those
+ * two rises leave of the total is spent in the fridge.
  *
  * @property totalHours everything, including kneading and dividing.
  * @property firstRiseHours from the start of kneading until the fridge.
- * @property finalRiseHours from leaving the fridge until baking.
+ * @property finalRiseHours from leaving the fridge until baking, or 0 if the dough is baked straight from it.
  */
 @Serializable
 data class FermentationProfile(
@@ -21,12 +21,13 @@ data class FermentationProfile(
     init {
         require(totalHours in TOTAL_HOURS) { "Total time must be in $TOTAL_HOURS h, was $totalHours" }
         require(firstRiseHours >= MIN_RISE_HOURS) { "First rise must last at least $MIN_RISE_HOURS h, was $firstRiseHours" }
-        require(finalRiseHours >= MIN_RISE_HOURS) { "Final rise must last at least $MIN_RISE_HOURS h, was $finalRiseHours" }
+        require(finalRiseHours == 0.0 || finalRiseHours >= MIN_RISE_HOURS) { "Final rise must last at least $MIN_RISE_HOURS h, was $finalRiseHours" }
         require(roomHours <= totalHours) { "Rises of $roomHours h don't fit in $totalHours h" }
         require(roomCelsius in ROOM_CELSIUS) { "Room temperature must be in $ROOM_CELSIUS °C, was $roomCelsius" }
         require(coldCelsius in COLD_CELSIUS) { "Fridge temperature must be in $COLD_CELSIUS °C, was $coldCelsius" }
     }
 
+    val hasFinalRise: Boolean get() = finalRiseHours > 0
     val roomHours: Double get() = firstRiseHours + finalRiseHours
     val coldHours: Double get() = totalHours - roomHours
 

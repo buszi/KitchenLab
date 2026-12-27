@@ -11,6 +11,18 @@
         <item quantity="many">%1$d kulek</item>
         <item quantity="other">%1$d kulki</item>
     </plurals>
+    <plurals name="loaf_count_and_weight">
+        <item quantity="one">%1$d bochenek × %2$s</item>
+        <item quantity="few">%1$d bochenki × %2$s</item>
+        <item quantity="many">%1$d bochenków × %2$s</item>
+        <item quantity="other">%1$d bochenka × %2$s</item>
+    </plurals>
+    <plurals name="loaf_count_short">
+        <item quantity="one">%1$d bochenek</item>
+        <item quantity="few">%1$d bochenki</item>
+        <item quantity="many">%1$d bochenków</item>
+        <item quantity="other">%1$d bochenka</item>
+    </plurals>
     <plurals name="pan_count">
         <item quantity="one">%1$d blacha</item>
         <item quantity="few">%1$d blachy</item>

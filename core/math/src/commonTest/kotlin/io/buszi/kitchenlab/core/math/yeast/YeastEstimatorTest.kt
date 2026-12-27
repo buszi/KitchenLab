@@ -58,6 +58,8 @@ class YeastEstimatorTest {
     fun rejectsImpossibleProfiles() {
         assertFailsWith<IllegalArgumentException> { FermentationProfile(0.5, 0.5, 0.5) }
         assertFailsWith<IllegalArgumentException> { FermentationProfile(24.0, 0.0, 4.0) }
+        assertFailsWith<IllegalArgumentException> { FermentationProfile(24.0, 2.0, 0.25) }
+        assertFailsWith<IllegalArgumentException> { FermentationProfile(24.0, 2.0, -1.0) }
         assertFailsWith<IllegalArgumentException> { FermentationProfile(24.0, 2.0, 4.0, roomCelsius = 60.0) }
         assertFailsWith<IllegalArgumentException> { FermentationProfile(24.0, 2.0, 4.0, coldCelsius = 20.0) }
         assertFailsWith<IllegalArgumentException> { FermentationProfile(24.0, Double.NaN, 4.0) }

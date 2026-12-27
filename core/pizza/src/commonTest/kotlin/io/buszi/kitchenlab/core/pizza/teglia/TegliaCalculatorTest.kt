@@ -62,4 +62,9 @@ class TegliaCalculatorTest {
         assertFailsWith<IllegalArgumentException> { TegliaInput(oilPercent = 5.1) }
         assertFailsWith<IllegalArgumentException> { TegliaInput(pans = listOf(RectangularPan(400.0, 30.0))) }
     }
+
+    @Test
+    fun needsAFinalRise() {
+        assertFailsWith<IllegalArgumentException> { TegliaInput(fermentation = TegliaInput().fermentation.copy(finalRiseHours = 0.0)) }
+    }
 }

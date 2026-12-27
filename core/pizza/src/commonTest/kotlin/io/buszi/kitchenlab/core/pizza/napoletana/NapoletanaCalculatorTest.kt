@@ -125,4 +125,9 @@ class NapoletanaCalculatorTest {
         assertFailsWith<IllegalArgumentException> { NapoletanaInput(bigaFlourPercent = 19.0) }
         assertFailsWith<IllegalArgumentException> { NapoletanaInput(yeastPercentOverride = -0.1) }
     }
+
+    @Test
+    fun needsAFinalRise() {
+        assertFailsWith<IllegalArgumentException> { NapoletanaInput(fermentation = NapoletanaInput().fermentation.copy(finalRiseHours = 0.0)) }
+    }
 }

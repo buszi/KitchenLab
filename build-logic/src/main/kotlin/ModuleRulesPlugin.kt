@@ -22,6 +22,7 @@ class ModuleRulesPlugin : Plugin<Project> {
         ":core:pizza" to setOf(":feature:pizza", ":core:ai"),
         ":core:focaccia" to setOf(":feature:focaccia", ":core:ai"),
         ":core:pasta" to setOf(":feature:pasta", ":core:ai"),
+        ":core:bread" to setOf(":feature:bread", ":core:ai"),
     )
 
     /** Recipes know nothing about doughs, and doughs nothing about recipes. */

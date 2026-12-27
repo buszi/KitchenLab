@@ -28,14 +28,14 @@ internal data class PreviewDoughConfig(
         totalWeightGrams = when (batch) {
             is DoughBatch.Balls -> batch.count * batch.gramsPerBall
             is DoughBatch.Pans -> batch.gramsPerPan.sum()
-            is DoughBatch.Servings, is DoughBatch.Dishes -> error("Not a dough that rises")
+            is DoughBatch.Loaves, is DoughBatch.Servings, is DoughBatch.Dishes -> error("Not in previews")
         },
     )
 
     override fun timeline(bakeAt: Instant) = when (batch) {
         is DoughBatch.Balls -> DoughTimeline.balls(fermentation, usesBiga, bakeAt)
         is DoughBatch.Pans -> DoughTimeline.pans(fermentation, bakeAt)
-        is DoughBatch.Servings, is DoughBatch.Dishes -> error("Not a dough that rises")
+        is DoughBatch.Loaves, is DoughBatch.Servings, is DoughBatch.Dishes -> error("Not in previews")
     }
 
     override val classicToppings = listOf(
@@ -46,7 +46,7 @@ internal data class PreviewDoughConfig(
     override val toppingScales = when (batch) {
         is DoughBatch.Balls -> List(batch.count) { 1.0 }
         is DoughBatch.Pans -> batch.gramsPerPan.map { it / 360 }
-        is DoughBatch.Servings, is DoughBatch.Dishes -> error("Not a dough that rises")
+        is DoughBatch.Loaves, is DoughBatch.Servings, is DoughBatch.Dishes -> error("Not in previews")
     }
 
     override fun withFermentation(fermentation: FermentationProfile) = copy(fermentation = fermentation)

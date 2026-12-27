@@ -34,7 +34,7 @@ internal fun DoughConfig.toCalculation(): DoughCalculation {
         doughPerPanGrams = when (val batch = batch) {
             is DoughBatch.Pans -> batch.gramsPerPan
             is DoughBatch.Dishes -> batch.gramsPerDish
-            is DoughBatch.Balls, is DoughBatch.Servings -> emptyList()
+            is DoughBatch.Balls, is DoughBatch.Loaves, is DoughBatch.Servings -> emptyList()
         }.map { it.rounded() },
     )
 }

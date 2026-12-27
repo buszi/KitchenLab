@@ -48,4 +48,9 @@ class FocacciaCalculatorTest {
         assertFailsWith<IllegalArgumentException> { FocacciaInput(pans = emptyList()) }
         assertFailsWith<IllegalArgumentException> { FocacciaInput(surfaceFactor = 2.0) }
     }
+
+    @Test
+    fun needsAFinalRise() {
+        assertFailsWith<IllegalArgumentException> { FocacciaInput(fermentation = FocacciaInput().fermentation.copy(finalRiseHours = 0.0)) }
+    }
 }

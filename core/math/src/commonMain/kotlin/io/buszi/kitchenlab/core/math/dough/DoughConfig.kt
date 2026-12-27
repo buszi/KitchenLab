@@ -23,6 +23,9 @@ interface DoughConfig {
     /** Null if it says little about the dough, such as one with eggs. */
     val hydrationPercent: Double?
 
+    /** When this dough is usually baked, for [suggestedBakeAt]. */
+    val usualBakeTime: LocalTime get() = dinnerTime
+
     fun calculate(): DoughBreakdown
 
     fun timeline(bakeAt: Instant): PrepTimeline
@@ -43,11 +46,11 @@ interface DoughConfig {
 
     fun toJson(): String
 
-    /** The first dinner time that leaves enough time to prepare. */
+    /** The first [usualBakeTime] that leaves enough time to prepare. */
     fun suggestedBakeAt(timeCalculator: TimeCalculator): Instant {
         val now = timeCalculator.now()
         val preparation = now - timeline(bakeAt = now).startAt
-        return timeCalculator.nextAt(dinnerTime, notBefore = now + preparation)
+        return timeCalculator.nextAt(usualBakeTime, notBefore = now + preparation)
     }
 
     /** One set for each ball or pan: the [chosen] ones, or the first classic where there is none. */

@@ -68,8 +68,13 @@ class MvpSmokeTest(AppTest):
         self.assertEqual("false", app.attribute("category_chip_all", "checked"))
         app.wait_for(NAPOLETANA)
         app.wait_for(TEGLIA)
-        app.tap("category_chip_all")
-        app.wait_until(lambda: app.attribute("category_chip_all", "checked") == "true", "the filter to clear")
+        # Tapping the chosen one again clears it, like "All".
+        for chip in ("category_chip_pizza", "category_chip_all"):
+            app.tap(chip)
+            app.wait_until(lambda: app.attribute("category_chip_all", "checked") == "true", "the filter to clear")
+            self.assertEqual("false", app.attribute("category_chip_pizza", "checked"))
+            app.tap("category_chip_pizza")
+            app.wait_until(lambda: app.attribute("category_chip_pizza", "checked") == "true", "the pizza filter")
 
     def test_sections_keep_their_place(self):
         app = self.app
@@ -557,8 +562,9 @@ tags: dinner, soup, Do pracy, Jesień
         app.tap("filter_tag_dinner")
         expect_recipes(2)
         app.wait_for("filter_tag_chicken")
-        app.tap("filter_tag_soup")
-        expect_recipes(1)
+        for count in (1, 2, 1):
+            app.tap("filter_tag_soup")
+            expect_recipes(count)
         app.expect_text("recipe_title", "Pea bowl")
 
         app.return_after_process_death()

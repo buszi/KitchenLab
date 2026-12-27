@@ -163,7 +163,7 @@ interface PlannerDescriptor {
 ### 5.1 DoughLab & Global Search (`:feature:dough`)
 
 * **Search Bar:** Live filtering across all registered `PlannerDescriptor` items (matching localized title, subtitle, category, and tags) AND saved user plans in Room.
-* **Category Chips:** Dynamic filter chips derived from registered `PlannerCategory` values.
+* **Category Chips:** Dynamic filter chips derived from registered `PlannerCategory` values. Tapping the chosen one again shows everything.
 * **Tabs:** Plans being baked, saved plans and planners each have a tab. Search and chips filter all of them. The chosen tab survives process death.
 * **Plans Tab:** Lists saved plans (e.g., *"Friday Napoletana – 4 balls"*) with quick access to the prep/shopping checklist and fermentation timeline.
 * **In progress Tab:** Lists plans being baked or cooked separately, with their bake time (see 5.4).

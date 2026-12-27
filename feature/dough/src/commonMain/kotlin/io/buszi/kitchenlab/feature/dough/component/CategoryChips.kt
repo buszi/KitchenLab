@@ -17,9 +17,6 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
@@ -36,7 +33,7 @@ import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 
 /**
- * Connected buttons, of which the chosen one is round.
+ * Connected buttons, of which the chosen one is round. Tapping it again goes back to "All".
  *
  * @param selected null selects "All".
  */
@@ -59,8 +56,7 @@ internal fun CategoryChips(
             ToggleButton(
                 checked = category == selected,
                 onCheckedChange = { onSelect(category) },
-                // Only one can be chosen.
-                modifier = Modifier.semantics { role = Role.RadioButton }.testTag("category_chip_${category?.name?.lowercase() ?: "all"}"),
+                modifier = Modifier.testTag("category_chip_${category?.name?.lowercase() ?: "all"}"),
                 shapes = when (index) {
                     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                     choices.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()

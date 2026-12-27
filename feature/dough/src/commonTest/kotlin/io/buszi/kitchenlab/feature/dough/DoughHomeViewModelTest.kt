@@ -139,6 +139,16 @@ class DoughHomeViewModelTest {
     }
 
     @Test
+    fun selectingTheSameCategoryAgainShowsEverything() = test {
+        repeat(2) { viewModel.onCategorySelect(PlannerCategory.BREAD) }
+        assertNull(state.selectedCategory)
+        assertEquals(listOf("1", "2", "3"), state.planIds())
+
+        repeat(2) { viewModel.onCategorySelect(null) }
+        assertNull(state.selectedCategory)
+    }
+
+    @Test
     fun reloadsTextsInTheNewLanguage() = test {
         language = "pl"
         viewModel.loadTexts()

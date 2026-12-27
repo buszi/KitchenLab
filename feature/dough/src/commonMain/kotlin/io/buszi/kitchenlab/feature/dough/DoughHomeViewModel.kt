@@ -88,8 +88,9 @@ class DoughHomeViewModel(
         query.value = text
     }
 
+    /** Selecting the same category again shows everything. */
     fun onCategorySelect(category: PlannerCategory?) {
-        selectedCategory.value = category
+        selectedCategory.update { if (it == category) null else category }
     }
 
     fun onTabSelect(tab: DoughHomeTab) {

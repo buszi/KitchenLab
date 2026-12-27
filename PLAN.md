@@ -1202,6 +1202,13 @@ Found while cooking with version 2.8.0.
   * Both timers survive a restart of the app.
   * A timer started in 2.8.0 goes on after the update, without a second notification.
 
+### Task 25.2: Clearing the Category by Tapping It Again (`:feature:dough`)
+
+* \[x\] **Task 25.2 Complete**
+* **Scope:** tapping the chosen category in DoughLab clears the filter, as with recipe tags.
+* **Acceptance Criteria:**
+  * A second tap shows everything and selects `All`, in EN and PL.
+
 ---
 
 ## Later, Not Planned Yet

@@ -100,7 +100,7 @@ abstract class BaseKitchenLabAppFunctionService : AppFunctionService() {
 
     /**
      * Gets the shopping list of a saved plan and which items are already bought or prepared. The dough and staples
-     * such as oil aren't on it.
+     * such as oil aren't on it, and neither is anything else the user always has at home.
      *
      * @param planTitleOrId The ID of the plan, its title, or part of the title. If several plans have the same
      *   title, the most recently changed one is used.

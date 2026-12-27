@@ -4,17 +4,20 @@ import androidx.compose.foundation.layout.size
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipe
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipeRepository
 import io.buszi.kitchenlab.core.database.repository.RecipeRepository
 import io.buszi.kitchenlab.core.database.repository.RecipeTag
 import io.buszi.kitchenlab.core.database.repository.SavedRecipe
+import io.buszi.kitchenlab.core.model.ingredient.Pantry
 import io.buszi.kitchenlab.core.model.text.SearchQuery
 import io.buszi.kitchenlab.core.model.text.withoutCaseAndDiacritics
 import io.buszi.kitchenlab.core.recipe.model.BuiltInTag
 import io.buszi.kitchenlab.core.recipe.model.Recipe
 import io.buszi.kitchenlab.core.recipe.scaling.exact
+import io.buszi.kitchenlab.feature.recipes.component.ingredientsToBuy
 import io.buszi.kitchenlab.feature.recipes.list.model.PlannedRecipeCardUi
 import io.buszi.kitchenlab.feature.recipes.list.model.RecipeCardUi
 import io.buszi.kitchenlab.feature.recipes.list.model.RecipeListSelection
@@ -40,6 +43,7 @@ internal class RecipeListViewModel(
     private val recipeRepository: RecipeRepository,
     private val plannedRecipeRepository: PlannedRecipeRepository,
     photoRepository: PhotoRepository,
+    pantryRepository: PantryRepository,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
@@ -49,10 +53,10 @@ internal class RecipeListViewModel(
     val uiState: StateFlow<RecipeListUiState> = combine(
         query,
         combine(recipeRepository.observeRecipes(), photoRepository.observeRecipePictures(), ::Pair),
-        plannedRecipeRepository.observePlannedRecipes(),
+        combine(plannedRecipeRepository.observePlannedRecipes(), pantryRepository.observePantry(), ::Pair),
         mutableSelection,
         builtInNames,
-    ) { query, (recipes, pictures), planned, selection, builtInNames ->
+    ) { query, (recipes, pictures), (planned, pantry), selection, builtInNames ->
         val tab = selection.tab ?: return@combine RecipeListUiState()
         val search = SearchQuery(query)
         val tags = recipes.tagsInUse()
@@ -62,7 +66,7 @@ internal class RecipeListViewModel(
         RecipeListUiState(
             isLoading = false,
             selectedTab = tab,
-            planned = planned.filter { search.matches(it.title, it.recipe) }.map { it.toCard(looks[it.recipeId] ?: RecipeLook(), pictures.ofSources[it.recipeId]) },
+            planned = planned.filter { search.matches(it.title, it.recipe) }.map { it.toCard(looks[it.recipeId] ?: RecipeLook(), pantry, pictures.ofSources[it.recipeId]) },
             recipes = recipes
                 .filter { recipe -> recipe.tags.map { it.id }.containsAll(chosenTagIds) && search.matches(recipe, builtInNames) }
                 .map { it.toCard(pictures.ofSources[it.id]) },
@@ -129,15 +133,18 @@ internal class RecipeListViewModel(
     private fun SearchQuery.matches(title: String, recipe: Recipe?, others: List<String> = emptyList()): Boolean =
         matches(title, *(recipe?.ingredients.orEmpty().map { it.name } + others).toTypedArray())
 
-    private fun PlannedRecipe.toCard(look: RecipeLook, photoPath: String?) = PlannedRecipeCardUi(
-        id = id,
-        title = title,
-        plannedFor = plannedFor,
-        checkedCount = checkedIngredientIds.size,
-        ingredientCount = recipe?.ingredients.orEmpty().size,
-        look = look,
-        photoPath = photoPath,
-    )
+    private fun PlannedRecipe.toCard(look: RecipeLook, pantry: Pantry, photoPath: String?): PlannedRecipeCardUi {
+        val toBuy = recipe?.ingredientsToBuy(pantry).orEmpty()
+        return PlannedRecipeCardUi(
+            id = id,
+            title = title,
+            plannedFor = plannedFor,
+            checkedCount = toBuy.count { it.id in checkedIngredientIds },
+            ingredientCount = toBuy.size,
+            look = look,
+            photoPath = photoPath,
+        )
+    }
 
     private fun SavedRecipe.toCard(photoPath: String?) = RecipeCardUi(
         id = id,

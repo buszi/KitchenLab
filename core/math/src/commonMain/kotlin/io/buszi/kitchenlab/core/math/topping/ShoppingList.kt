@@ -1,7 +1,9 @@
 package io.buszi.kitchenlab.core.math.topping
 
+import io.buszi.kitchenlab.core.math.dough.DoughConfig
 import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
 import io.buszi.kitchenlab.core.model.ingredient.IngredientRole
+import io.buszi.kitchenlab.core.model.ingredient.Pantry
 import io.buszi.kitchenlab.core.model.topping.ToppingSet
 
 /** Smaller changes don't show, so they don't matter for what is already bought. */
@@ -40,3 +42,20 @@ fun List<IngredientItem>.withToppings(toppings: List<ToppingSet>, scales: List<D
 /** How many of the pizzas or pans need the ingredient. */
 fun List<ToppingSet>.countWith(nameKey: String): Int =
     count { set -> set.toppings.any { !it.isStaple && sameName(it.nameKey) == sameName(nameKey) } }
+
+/**
+ * Whether the user has added the item to the list. What a dough without toppings needs may have the same role as such an item.
+ *
+ * @param config of the plan, or null if it can't be read.
+ */
+fun IngredientItem.isAddedByHand(config: DoughConfig?): Boolean =
+    if (config == null || config.hasToppings) role != IngredientRole.TOPPING else role == IngredientRole.OTHER && config.shopping.none { it.nameKey == nameKey }
+
+/**
+ * Whether the item isn't on the shopping list because the user always has it. One added by hand always is, since the user
+ * wants to buy it this time.
+ *
+ * @param name as the user sees it.
+ */
+fun IngredientItem.isAtHome(pantry: Pantry, name: String, config: DoughConfig?): Boolean =
+    !isAddedByHand(config) && pantry.has(nameKey, name)

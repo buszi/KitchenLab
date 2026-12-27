@@ -3,6 +3,7 @@ package io.buszi.kitchenlab.feature.recipes.planned
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipe
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipeRepository
@@ -50,6 +51,7 @@ internal class PlannedRecipeViewModel(
     private val repository: PlannedRecipeRepository,
     private val recipeRepository: RecipeRepository,
     private val photoRepository: PhotoRepository,
+    private val pantryRepository: PantryRepository,
     timeCalculator: TimeCalculator,
     @Provided private val timerTracker: KitchenTimerTracker,
 ) : ViewModel() {
@@ -138,9 +140,10 @@ internal class PlannedRecipeViewModel(
         photoRepository.observePhotos(owner),
         photoRepository.observeRecipePictures(),
         planning.draft,
+        pantryRepository.observePantry(),
         // The chosen time may pass while the sheet is open.
         timeCalculator.everyMinute(),
-    ) { photos, pictures, draft, _ -> PlannedRecipeExtras(photos, pictures, draft) }
+    ) { photos, pictures, draft, pantry, _ -> PlannedRecipeExtras(photos, pictures, draft, pantry) }
 
     private fun createState(
         planned: PlannedRecipe?,
@@ -149,7 +152,7 @@ internal class PlannedRecipeViewModel(
         source: SavedRecipe?,
         extras: PlannedRecipeExtras,
     ): PlannedRecipeUiState {
-        val (photos, pictures, draft) = extras
+        val (photos, pictures, draft, pantry) = extras
         val look = source?.tags.orEmpty().look()
         val archived = planned?.cookedAt?.let { ArchivedUi(it, planned.result, ArchivePhotosUi(photos, hasSource = source != null)) }
         if (planned == null || archived != null && wasPlanned) return PlannedRecipeUiState.Closed
@@ -159,6 +162,7 @@ internal class PlannedRecipeViewModel(
             scaled = recipe.inSize(chosen ?: planned.size),
             plannedFor = planned.plannedFor,
             tickedIds = planned.checkedIngredientIds,
+            pantry = pantry,
             archived = archived,
             lastResult = lastResult,
             look = look,

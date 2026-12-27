@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipeRepository
+import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.RecipeRepository
 import io.buszi.kitchenlab.core.database.repository.RecipeTag
 import io.buszi.kitchenlab.core.database.repository.TagRepository
@@ -21,6 +22,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
+import io.buszi.kitchenlab.core.model.ingredient.Pantry
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
@@ -149,7 +151,7 @@ class MigrationTest : DatabaseTest() {
 
     /** The names of all tables, after a check that the file was brought to the current version. */
     private fun tables(): List<String> = openFile(SQLiteDatabase.OPEN_READONLY).use { db ->
-        assertEquals(9, db.version)
+        assertEquals(10, db.version)
         db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
     }
 
@@ -394,5 +396,10 @@ class MigrationTest : DatabaseTest() {
         app.koin.get<RecipeRepository>().deleteRecipe("recipe")
         assertEquals(listOf("recipe"), trash.observe().first().map { it.id })
         assertTrue("trash" in tables())
+
+        val pantry = app.koin.get<PantryRepository>()
+        assertEquals(Pantry(), pantry.observePantry().first())
+        pantry.setAtHome("ingredient_spelt", "Spelt flour", isAtHome = true)
+        assertTrue(pantry.observePantry().first().has("mąka", "spelt flour"))
     }
 }

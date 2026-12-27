@@ -14,6 +14,7 @@ import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
 import io.buszi.kitchenlab.core.model.session.FermentationSession
 import io.buszi.kitchenlab.core.model.session.SessionStep
 import io.buszi.kitchenlab.core.ui.home.HomeStepUi
+import io.buszi.kitchenlab.feature.dough.FakePantryRepository
 import io.buszi.kitchenlab.feature.dough.FakePhotoRepository
 import io.buszi.kitchenlab.feature.dough.FakePlanRepository
 import io.buszi.kitchenlab.feature.dough.FakePlanRoute
@@ -34,7 +35,11 @@ class BakeHomeItemSourceTest {
     private val plans = MutableStateFlow(listOf(plan("plan", bakeAt = null), plan("bake", bakeAt)))
     private val photos = FakePhotoRepository()
     private val sessionTracker = FakeSessionTracker()
-    private val source = BakeHomeItemSource(FakePlanRepository(plans), photos, PlannerRegistry(listOf(FakeDough(), FakePlanner("pasta", PlannerCategory.PASTA, "noodles"))), sessionTracker)
+    private val pantry = FakePantryRepository()
+    private val source = source(FakePlanRepository(plans), PlannerRegistry(listOf(FakeDough(), FakePlanner("pasta", PlannerCategory.PASTA, "noodles"))))
+
+    private fun source(repository: FakePlanRepository, registry: PlannerRegistry) =
+        BakeHomeItemSource(repository, photos, pantry, registry, BakesToShopFor(repository, pantry, registry), sessionTracker)
 
     @Test
     fun listsBakesWithTheirSteps() = runTest {
@@ -79,7 +84,7 @@ class BakeHomeItemSourceTest {
         val bake = SavedPlan("bake", "dough", "Bake", bakeAt, "a dough", emptyList(), listOf(cheese), Instant.DISTANT_PAST, Instant.DISTANT_PAST, sourcePlanId = "plan")
         val saved = MutableStateFlow<SavedPlan?>(bake)
         val repository = FakePlanRepository(plans, savedPlans = mapOf("bake" to saved))
-        val source = BakeHomeItemSource(repository, photos, PlannerRegistry(listOf(FakeDough())), sessionTracker)
+        val source = source(repository, PlannerRegistry(listOf(FakeDough())))
 
         val shopping = source.observeShopping().first().single()
         assertEquals("bake" to bakeAt, shopping.itemId to shopping.at)
@@ -101,6 +106,21 @@ class BakeHomeItemSourceTest {
         assertEquals(emptyList(), source.observeShopping().first())
         plans.value = emptyList()
         assertEquals(emptyList(), source.observeShopping().first())
+    }
+
+    @Test
+    fun leavesOutWhatIsAlwaysAtHome() = runTest {
+        val items = listOf("cheese", "basil", "ham").map { IngredientItem(it, it, amountGrams = 5.0, role = IngredientRole.TOPPING, isChecked = it == "ham") }
+        val bake = SavedPlan("bake", "dough", "Bake", bakeAt, "a dough", emptyList(), items, Instant.DISTANT_PAST, Instant.DISTANT_PAST)
+        val source = source(FakePlanRepository(plans, savedPlans = mapOf("bake" to MutableStateFlow(bake))), PlannerRegistry(listOf(FakeDough())))
+        pantry.setAtHome("typed", "Name-Basil", isAtHome = true)
+
+        suspend fun atHome() = source.observeShopping().first().single().ingredients.filter { it.isAtHome }.map { it.name }
+        assertEquals(listOf("name-basil"), atHome())
+        source.observeItems().first().single().run { assertEquals(Triple(1, 2, true), Triple(checkedCount, ingredientCount, hasIngredientsAtHome)) }
+        source.setAtHome("bake", "cheese", isAtHome = true)
+        source.setAtHome("bake", "basil", isAtHome = false)
+        assertEquals(listOf("name-cheese"), atHome())
     }
 
     private fun plan(id: String, bakeAt: Instant?, plannerId: String = "dough", configJson: String = "a dough") =

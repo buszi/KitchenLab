@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.feature.home
 
+import io.buszi.kitchenlab.core.ui.home.HomeIngredientUi
 import io.buszi.kitchenlab.core.ui.home.HomeItemSource
 import io.buszi.kitchenlab.core.ui.home.HomeItemUi
 import io.buszi.kitchenlab.core.ui.home.HomeShoppingUi
@@ -21,10 +22,14 @@ internal class FakeHomeItemSource(
 
     override fun observeShopping() = shopping
 
-    override suspend fun setIngredientChecked(itemId: String, ingredientId: String, isChecked: Boolean) = shopping.update { groups ->
+    override suspend fun setIngredientChecked(itemId: String, ingredientId: String, isChecked: Boolean) = change(itemId, ingredientId) { it.copy(isChecked = isChecked) }
+
+    override suspend fun setAtHome(itemId: String, ingredientId: String, isAtHome: Boolean) = change(itemId, ingredientId) { it.copy(isAtHome = isAtHome) }
+
+    private fun change(itemId: String, ingredientId: String, transform: (HomeIngredientUi) -> HomeIngredientUi) = shopping.update { groups ->
         check(groups.any { it.itemId == itemId }) { "$itemId belongs to another source" }
         groups.map { group ->
-            if (group.itemId != itemId) group else group.copy(ingredients = group.ingredients.map { if (it.id == ingredientId) it.copy(isChecked = isChecked) else it })
+            if (group.itemId != itemId) group else group.copy(ingredients = group.ingredients.map { if (it.id == ingredientId) transform(it) else it })
         }
     }
 }

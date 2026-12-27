@@ -7,6 +7,7 @@ import io.buszi.kitchenlab.core.model.time.TimeCalculator
 import io.buszi.kitchenlab.core.ui.home.HomeShoppingUi
 import io.buszi.kitchenlab.feature.home.HomeItemSources
 import io.buszi.kitchenlab.feature.home.isOverBy
+import io.buszi.kitchenlab.feature.home.shopping.model.AtHomeUi
 import io.buszi.kitchenlab.feature.home.shopping.model.ShoppingUiState
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -49,16 +50,20 @@ class ShoppingViewModel(
         viewModelScope.launch { sources.setIngredientChecked(itemId, ingredientId, isChecked) }
     }
 
+    fun onAtHomeChange(itemId: String, ingredientId: String, isAtHome: Boolean) {
+        viewModelScope.launch { sources.setAtHome(itemId, ingredientId, isAtHome) }
+    }
+
     private fun createState(all: List<HomeShoppingUi>, now: Instant): ShoppingUiState {
-        val open = all.filterNot { it.at.isOverBy(now) }
-        listed += open.flatMap { group -> group.ingredients.filterNot { it.isChecked }.map { group.keyOf(it.id) } }
+        val open = all.filterNot { it.at.isOverBy(now) }.sortedBy { it.at }
+        listed += open.flatMap { group -> group.ingredients.filterNot { it.isChecked || it.isAtHome }.map { group.keyOf(it.id) } }
         val shown = listed
         return ShoppingUiState(
             isLoading = false,
             groups = open
-                .map { group -> group.copy(ingredients = group.ingredients.filter { group.keyOf(it.id) in shown }) }
-                .filter { it.ingredients.isNotEmpty() }
-                .sortedBy { it.at },
+                .map { group -> group.copy(ingredients = group.ingredients.filter { !it.isAtHome && group.keyOf(it.id) in shown }) }
+                .filter { it.ingredients.isNotEmpty() },
+            atHome = open.flatMap { group -> group.ingredients.filter { it.isAtHome }.map { AtHomeUi(group.itemId, group.title, it) } },
         )
     }
 

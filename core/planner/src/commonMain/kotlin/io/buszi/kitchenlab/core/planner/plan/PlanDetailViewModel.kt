@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.buszi.kitchenlab.core.ai.assistant.CulinaryAssistant
+import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
 import io.buszi.kitchenlab.core.database.repository.ToppingSetRepository
@@ -15,6 +16,8 @@ import io.buszi.kitchenlab.core.math.dough.EggSize
 import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
 import io.buszi.kitchenlab.core.math.dough.toIngredients
 import io.buszi.kitchenlab.core.math.topping.countWith
+import io.buszi.kitchenlab.core.math.topping.isAddedByHand
+import io.buszi.kitchenlab.core.math.topping.isAtHome
 import io.buszi.kitchenlab.core.math.topping.withToppings
 import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
 import io.buszi.kitchenlab.core.model.ingredient.IngredientRole
@@ -72,6 +75,7 @@ class PlanDetailViewModel(
     private val planRepository: PlanRepository,
     private val toppingSetRepository: ToppingSetRepository,
     private val photoRepository: PhotoRepository,
+    private val pantryRepository: PantryRepository,
     private val plannerRegistry: PlannerRegistry,
     private val timeCalculator: TimeCalculator,
     @Provided private val sessionTracker: FermentationSessionTracker,
@@ -118,6 +122,7 @@ class PlanDetailViewModel(
         when (event) {
             is PlanDetailEvent.CheckIngredient -> planRepository.setIngredientChecked(event.id, event.checked)
             is PlanDetailEvent.AddItem -> planRepository.addIngredient(planId, item(event))
+            is PlanDetailEvent.SetAtHome -> pantryRepository.setAtHome(event.nameKey, nameOf(event.nameKey), event.isAtHome)
             is PlanDetailEvent.RemoveItem -> planRepository.deleteIngredient(event.id)
             is PlanDetailEvent.ChooseToppings -> chooseToppings(event)
             is PlanDetailEvent.SaveToppings -> saveToppings(event)
@@ -181,7 +186,10 @@ class PlanDetailViewModel(
         observeSource(),
         photoRepository.observePhotos(PhotoOwner.Bake(planId)),
         photoRepository.observeBakePictures(),
-    ) { (draft, toppingSets, lastResult), source, photos, pictures -> PlanExtras(draft, toppingSets, lastResult, source, photos, pictures) }
+        pantryRepository.observePantry(),
+    ) { (draft, toppingSets, lastResult), source, photos, pictures, pantry -> PlanExtras(draft, toppingSets, lastResult, source, photos, pictures, pantry) }
+
+    private suspend fun nameOf(nameKey: String): String = planRepository.observePlan(planId).first()?.planner()?.ingredientName(nameKey) ?: nameKey
 
     private suspend fun chooseToppings(event: PlanDetailEvent.ChooseToppings) {
         val chosen = observeToppingSets().first().find { it.set.id == event.setId }?.set ?: return
@@ -246,7 +254,7 @@ class PlanDetailViewModel(
         now: Instant,
         extras: PlanExtras,
     ): PlanDetailUiState {
-        val (draft, toppingSets, lastResult, source, photos, pictures) = extras
+        val (draft, toppingSets, lastResult, source, photos, pictures, pantry) = extras
         if (plan == null) return if (wasShown) PlanDetailUiState.Closed else PlanDetailUiState.NotFound
         val archived = plan.bakedAt?.let { ArchivedUi(it, plan.result, ArchivePhotosUi(photos, hasSource = source != null)) }
         if (archived != null && wasBaking) return PlanDetailUiState.Closed
@@ -258,14 +266,17 @@ class PlanDetailViewModel(
         val steps = config?.steps(plan.targetBakeAt, now).orEmpty()
             // Also those planned for later, if it was finished early.
             .map { if (archived != null) it.copy(status = PrepTimelineStatus.COMPLETED, progress = null) else it }
+        val names = planner?.names(steps, plan.ingredients, portions + toppingSets.map { it.set }).orEmpty()
+        val (atHome, toBuy) = plan.ingredients.partition { archived == null && it.isAtHome(pantry, names[it.nameKey] ?: it.nameKey, config) }
         return PlanDetailUiState.Ready(
             title = plan.title,
             config = config,
-            names = planner?.names(steps, plan.ingredients, portions + toppingSets.map { it.set }).orEmpty(),
+            names = names,
             dough = config?.calculate()?.total?.toIngredients().orEmpty(),
             portions = portions,
             toppingSets = toppingSets,
-            shoppingList = plan.ingredients.map { it.toShoppingItem(portions, hasToppings = config?.hasToppings ?: true) },
+            shoppingList = toBuy.map { it.toShoppingItem(portions, config) },
+            atHome = atHome.map { it.toShoppingItem(portions, config) },
             steps = steps,
             timer = when {
                 archived != null || steps.isEmpty() || plan.targetBakeAt.let { it == null || it <= now } -> PlanTimer.UNAVAILABLE
@@ -319,9 +330,8 @@ class PlanDetailViewModel(
         },
     )
 
-    /** @param hasToppings without them, the list starts with what is in the dough. */
-    private fun IngredientItem.toShoppingItem(portions: List<ToppingSet>, hasToppings: Boolean): ShoppingItemUi {
-        val isAddedByHand = if (hasToppings) role != IngredientRole.TOPPING else role == IngredientRole.OTHER
+    private fun IngredientItem.toShoppingItem(portions: List<ToppingSet>, config: DoughConfig?): ShoppingItemUi {
+        val isAddedByHand = isAddedByHand(config)
         return ShoppingItemUi(
             id = id,
             nameKey = nameKey,

@@ -3,7 +3,7 @@ package io.buszi.kitchenlab.appfunction.model
 import androidx.appfunctions.AppFunctionSerializable
 import io.buszi.kitchenlab.core.ai.model.PlanChecklist
 
-/** The shopping list of a saved plan: its toppings and items added by the user, without the dough and staples. */
+/** The shopping list of a saved plan: its toppings and items added by the user, without the dough, staples and what the user always has at home. */
 @AppFunctionSerializable(isDescribedByKDoc = true)
 data class AppFunctionChecklist(
     /** The ID of the plan. */

@@ -24,6 +24,7 @@ import io.buszi.kitchenlab.core.ui.theme.Spacing
 import io.buszi.kitchenlab.core.ui.theme.tabular
 import io.buszi.kitchenlab.feature.home.resources.Res
 import io.buszi.kitchenlab.feature.home.resources.home_to_buy
+import io.buszi.kitchenlab.feature.home.resources.shopping_done
 import io.buszi.kitchenlab.feature.home.resources.shopping_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -46,7 +47,7 @@ internal fun ShoppingCard(toBuyCount: Int, onClick: () -> Unit, modifier: Modifi
             Column {
                 Text(stringResource(Res.string.shopping_title), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = stringResource(Res.string.home_to_buy, toBuyCount),
+                    text = if (toBuyCount > 0) stringResource(Res.string.home_to_buy, toBuyCount) else stringResource(Res.string.shopping_done),
                     modifier = Modifier.testTag("home_to_buy"),
                     style = MaterialTheme.typography.bodyMedium.tabular(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -59,5 +60,10 @@ internal fun ShoppingCard(toBuyCount: Int, onClick: () -> Unit, modifier: Modifi
 @PreviewLightDark
 @Composable
 private fun ShoppingCardPreview() {
-    PreviewSurface { ShoppingCard(14, onClick = {}, Modifier.padding(16.dp)) }
+    PreviewSurface {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ShoppingCard(14, onClick = {})
+            ShoppingCard(0, onClick = {})
+        }
+    }
 }

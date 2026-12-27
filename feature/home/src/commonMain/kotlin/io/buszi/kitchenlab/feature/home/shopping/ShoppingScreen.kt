@@ -13,5 +13,5 @@ internal fun ShoppingScreen(onBack: () -> Unit, viewModel: ShoppingViewModel = k
 
     LaunchedEffect(LocalLocale.current) { viewModel.loadTexts() }
 
-    ShoppingContent(uiState, viewModel::onCheckedChange, onBack)
+    ShoppingContent(uiState, viewModel::onCheckedChange, viewModel::onAtHomeChange, onBack)
 }

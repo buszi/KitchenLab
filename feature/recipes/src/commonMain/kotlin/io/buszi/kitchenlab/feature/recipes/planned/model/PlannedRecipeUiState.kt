@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.feature.recipes.planned.model
 
+import io.buszi.kitchenlab.core.model.ingredient.Pantry
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivedUi
 import io.buszi.kitchenlab.core.ui.archive.model.LastResultUi
 import io.buszi.kitchenlab.feature.recipes.look.RecipeLook
@@ -22,6 +23,7 @@ internal sealed interface PlannedRecipeUiState {
 
     /**
      * @property tickedIds ingredients that are ready.
+     * @property pantry what the user always has at home. It is shown, but neither shared nor counted.
      * @property lastResult how the same recipe turned out the last time. Null in the archive, or if it never got a result.
      * @property cookingStep index of the step last shown while cooking.
      * @property look that of the recipe it was copied from, or the common one if that was deleted.
@@ -40,5 +42,6 @@ internal sealed interface PlannedRecipeUiState {
         val photoPath: String? = null,
         val newPlan: NewPlanUi? = null,
         val changedRecipeId: String? = null,
+        val pantry: Pantry = Pantry(),
     ) : PlannedRecipeUiState
 }

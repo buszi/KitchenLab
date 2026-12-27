@@ -11,6 +11,7 @@ import io.buszi.kitchenlab.core.recipe.model.Recipe
 import io.buszi.kitchenlab.core.recipe.model.RecipeIngredient
 import io.buszi.kitchenlab.core.recipe.model.RecipeUnit
 import io.buszi.kitchenlab.core.ui.archive.model.LastResultUi
+import io.buszi.kitchenlab.feature.recipes.FakePantryRepository
 import io.buszi.kitchenlab.feature.recipes.FakePhotoRepository
 import io.buszi.kitchenlab.feature.recipes.FakePlannedRecipeRepository
 import io.buszi.kitchenlab.feature.recipes.FakeRecipeRepository
@@ -54,7 +55,7 @@ class RecipeViewModelTest {
         timeZoneProvider = { TimeZoneContext.System.get("Europe/London") },
     )
     private val photos = FakePhotoRepository()
-    private val viewModel by lazy { RecipeViewModel(RecipeRoute("1"), SavedStateHandle(), repository, plannedRepository, photos, timeCalculator) }
+    private val viewModel by lazy { RecipeViewModel(RecipeRoute("1"), SavedStateHandle(), repository, plannedRepository, photos, FakePantryRepository(), timeCalculator) }
     private val state get() = viewModel.uiState.value as RecipeUiState.Ready
 
     @BeforeTest

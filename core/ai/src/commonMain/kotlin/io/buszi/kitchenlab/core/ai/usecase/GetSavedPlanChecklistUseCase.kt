@@ -1,14 +1,15 @@
 package io.buszi.kitchenlab.core.ai.usecase
 
 import io.buszi.kitchenlab.core.ai.model.PlanChecklist
+import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
 import org.koin.core.annotation.Factory
 
 /** Tells what to buy for a saved plan and what is already bought or prepared. */
 @Factory
-class GetSavedPlanChecklistUseCase(planRepository: PlanRepository, registry: PlannerRegistry) {
-    private val reader = PlanChecklistReader(planRepository, registry)
+class GetSavedPlanChecklistUseCase(planRepository: PlanRepository, pantryRepository: PantryRepository, registry: PlannerRegistry) {
+    private val reader = PlanChecklistReader(planRepository, pantryRepository, registry)
 
     /**
      * @param planTitleOrId part of the title is enough. Among plans with the same title, the last changed one is used.

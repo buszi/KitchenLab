@@ -110,7 +110,7 @@ internal fun RecipeContent(
                     item(key = "last_result") { LastResultCard(last, onClick = { onOpenArchived(last.id) }, Modifier.padding(top = 12.dp)) }
                 }
                 val original = uiState.recipe.inSize(ChosenSize())
-                recipeIngredients(original, titleAction = { ShareIngredientsButton(original, Modifier.align(Alignment.Bottom)) })
+                recipeIngredients(original, titleAction = { ShareIngredientsButton(original, uiState.pantry, Modifier.align(Alignment.Bottom)) })
                 recipeSteps(uiState.recipe.stepSections)
             }
         }

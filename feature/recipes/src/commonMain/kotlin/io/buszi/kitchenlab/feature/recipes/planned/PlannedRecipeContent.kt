@@ -60,6 +60,7 @@ import io.buszi.kitchenlab.core.ui.theme.Spacing
 import io.buszi.kitchenlab.feature.recipes.component.PlannedProgress
 import io.buszi.kitchenlab.feature.recipes.component.RecipeHeader
 import io.buszi.kitchenlab.feature.recipes.component.ShareIngredientsButton
+import io.buszi.kitchenlab.feature.recipes.component.ingredientsToBuy
 import io.buszi.kitchenlab.feature.recipes.component.recipeIngredients
 import io.buszi.kitchenlab.feature.recipes.component.recipeSteps
 import io.buszi.kitchenlab.feature.recipes.component.sampleLastResult
@@ -283,7 +284,7 @@ private fun PlannedRecipeList(
                         Text(stringResource(Res.string.recipe_clear_ticks))
                     }
                 }
-                if (archived == null) ShareIngredientsButton(state.scaled, Modifier.align(Alignment.Bottom), state.tickedIds)
+                if (archived == null) ShareIngredientsButton(state.scaled, state.pantry, Modifier.align(Alignment.Bottom), state.tickedIds)
             },
         )
         recipeSteps(state.scaled.recipe.stepSections)
@@ -318,7 +319,8 @@ private fun DateAndProgress(state: PlannedRecipeUiState.Ready) {
             icon = CoreRes.drawable.ic_event,
             testTag = "planned_time",
         )
-        PlannedProgress(state.tickedIds.size, state.scaled.recipe.ingredients.size, state.look.tone)
+        val toBuy = state.scaled.recipe.ingredientsToBuy(state.pantry)
+        PlannedProgress(toBuy.count { it.id in state.tickedIds }, toBuy.size, state.look.tone)
     }
 }
 

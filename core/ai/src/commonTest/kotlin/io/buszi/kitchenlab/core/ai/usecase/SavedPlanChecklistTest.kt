@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.ai.usecase
 
+import io.buszi.kitchenlab.core.ai.FakePantryRepository
 import io.buszi.kitchenlab.core.ai.FakePlanRepository
 import io.buszi.kitchenlab.core.ai.fakeRegistry
 import io.buszi.kitchenlab.core.ai.model.ChecklistItem
@@ -17,8 +18,9 @@ import kotlinx.coroutines.test.runTest
 class SavedPlanChecklistTest {
 
     private val repository = FakePlanRepository()
-    private val getChecklist = GetSavedPlanChecklistUseCase(repository, fakeRegistry)
-    private val updateChecked = UpdateIngredientCheckedUseCase(repository, fakeRegistry)
+    private val pantry = FakePantryRepository()
+    private val getChecklist = GetSavedPlanChecklistUseCase(repository, pantry, fakeRegistry)
+    private val updateChecked = UpdateIngredientCheckedUseCase(repository, pantry, fakeRegistry)
 
     private suspend fun save(title: String, style: PizzaStyle = PizzaStyle.TEGLIA): String =
         repository.createPlan(PizzaConfig(style).toDraft(title))
@@ -60,6 +62,14 @@ class SavedPlanChecklistTest {
         assertEquals(listOf("Fior di latte", "Świeża bazylia"), updateChecked(id, "fior", checked = true).checked())
         assertEquals(listOf("Fior di latte"), updateChecked(id, "świeża", checked = false).checked())
         assertEquals(listOf("Fior di latte"), getChecklist(id).checked())
+    }
+
+    @Test
+    fun leavesOutWhatIsAlwaysAtHome() = runTest {
+        val id = bake("Friday")
+        pantry.setAtHome("typed in a recipe", "świeża bazylia", isAtHome = true)
+        assertEquals(listOf("Fior di latte"), getChecklist(id).items.map { it.name }.filter { it != "ingredient_tomatoes" })
+        assertFailsWith<NoSuchElementException> { updateChecked(id, "bazylia", checked = true) }
     }
 
     @Test

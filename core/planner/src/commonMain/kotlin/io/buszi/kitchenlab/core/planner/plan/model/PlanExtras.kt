@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.planner.plan.model
 
+import io.buszi.kitchenlab.core.model.ingredient.Pantry
 import io.buszi.kitchenlab.core.model.photo.DishPhoto
 import io.buszi.kitchenlab.core.model.photo.DishPictures
 import io.buszi.kitchenlab.core.model.plan.SavedPlan
@@ -19,4 +20,5 @@ internal data class PlanExtras(
     val source: SavedPlan?,
     val photos: List<DishPhoto>,
     val pictures: DishPictures,
+    val pantry: Pantry,
 )

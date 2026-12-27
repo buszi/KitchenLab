@@ -224,7 +224,7 @@
 2. **Tab Switcher:** The same underlined tabs as in DoughLab, for **Toppings**, **Dough** and **Timeline**. A dough without toppings has **Shopping** instead of **Toppings**, with only the shopping list and without the line about essentials.
 3. **Toppings Tab:**
    * **Pizzas** (or **Pans**): one `ListSegment` for each ball or pan with its number, the name of its toppings and what is in them. Tapping opens the toppings sheet.
-   * **Shopping list:** `IngredientRow`s with total grams and `for 4 pizzas`, ticked with instant Room persistence while baking and without checkboxes in a saved plan, and an `Add item` button. While baking, a `ProgressWave` above the rows shows how much is ready (`1 of 3 ready`). A share button is next to the heading, disabled when there is nothing left to buy. Only items added by hand have a remove button. A line above says that essentials aren't listed.
+   * **Shopping list:** `IngredientRow`s with total grams and `for 4 pizzas`, ticked with instant Room persistence while baking and without checkboxes in a saved plan, and an `Add item` button. While baking, a `ProgressWave` above the rows shows how much is ready (`1 of 3 ready`). A share button is next to the heading, disabled when there is nothing left to buy. Items added by hand have a remove button, and all others an `AtHomeButton` (a house), which takes them off every list for good. They move to `Always at home` below, folded under an `AtHomeHeader` with their number, where the same button in `primary` puts them back. A line above says that essentials aren't listed.
    * **Toppings sheet:** the classic and own sets, each with the icons of its ingredients above their names and an edit button, the current one ticked, and `Create your own`. Choosing one closes the sheet.
    * **Toppings editor:** covers the screen, so that a swipe can't lose what was typed. A name, then for each ingredient a card with its icon and name, grams for this ball or pan, an `Always at home` chip and a remove button. Own sets can be deleted and changed classics restored.
    * **Dough Tab:** Flour, Water, Salt, Yeast and Oil as `ListSegment`s without a checkbox, leaving out what isn't in the dough, with a line above saying what goes into the biga, or how much dough each of several pans gets. Eggs are in pieces, with their grams under the name.
@@ -299,13 +299,13 @@
 1. **Update Card (Conditional):** First on the list when a newer version is out. `primaryContainer` card with a download `ShapeIcon`, the version, a status line and an `Update` button, disabled while downloading. With large text the button goes below them. Progress and installing are left to Android's own notification and dialogs.
    A card on `errorContainer` in the same layout warns when syncing has failed for 3 days, and its `Check` button opens the sync screen.
 2. **Now:** the `MetricStripCard` of each running timer, then a card for everything else that has started: the current step in `titleMedium` and `Next: Shape the balls, 14:30`, with the weekday if that isn't today.
-3. **Shopping card:** white, with the basket on `secondaryContainer`, and `5 left to buy`. Left out when everything is ticked.
+3. **Shopping card:** white, with the basket on `secondaryContainer`, and `5 left to buy`. Left out when everything is ticked, unless something is always at home: then it says `You have everything`.
 4. **Coming up:** under `Today`, `Tomorrow` or the date in `titleMedium`. A bake shows its first and last step (`Knead the dough: 10:00`, `Bake: Sat 19:00`), a recipe its time.
 5. **How did it turn out?** The same cards on white, with the date and without the shopping progress, since they are no longer active.
 6. **Cards** have the colours, icon and shape of their own section, and a `ProgressWave` for the shopping.
 7. **Nothing planned:** an `EmptyState` and two tonal buttons, `DoughLab` and `Recipes`.
 
-**Shopping list:** a back button, `Shopping list` and a share button at the top. Below, for each bake or recipe its icon, title and time, and its ingredients as `IngredientRow`s with checkboxes in `LazyListSegment`s, olive and round once ticked. An `EmptyState` says when there is nothing left to buy.
+**Shopping list:** a back button, `Shopping list` and a share button at the top. Below, for each bake or recipe its icon, title and time, and its ingredients as `IngredientRow`s with checkboxes in `LazyListSegment`s, olive and round once ticked. Each row has an `AtHomeButton`, except items added by hand, and `Always at home` is folded at the end as on a plan's screen, with the bake or recipe under each name. An `EmptyState` says when there is nothing left to buy.
 
 ### Screen 8: Settings (`:feature:settings`)
 

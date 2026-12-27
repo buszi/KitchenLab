@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.ai.usecase
 
+import io.buszi.kitchenlab.core.ai.FakePantryRepository
 import io.buszi.kitchenlab.core.ai.FakePlanRepository
 import io.buszi.kitchenlab.core.ai.fakeRegistry
 import io.buszi.kitchenlab.core.pizza.config.PizzaConfig
@@ -14,7 +15,8 @@ import kotlinx.coroutines.test.runTest
 
 class GetSavedPlanUseCaseTest {
     private val repository = FakePlanRepository()
-    private val getPlan = GetSavedPlanUseCase(repository, fakeRegistry)
+    private val pantry = FakePantryRepository()
+    private val getPlan = GetSavedPlanUseCase(repository, pantry, fakeRegistry)
     private val bakeAt = Instant.parse("2026-12-25T18:00:00Z")
 
     @Test

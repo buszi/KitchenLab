@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.database.sync
 
+import io.buszi.kitchenlab.core.database.entity.PantryItemEntity
 import io.buszi.kitchenlab.core.database.entity.PhotoEntity
 import io.buszi.kitchenlab.core.database.entity.PlanIngredientEntity
 import io.buszi.kitchenlab.core.database.entity.PlanWithIngredients
@@ -10,6 +11,7 @@ import io.buszi.kitchenlab.core.database.entity.RecipeEntity
 import io.buszi.kitchenlab.core.database.entity.SavedPlanEntity
 import io.buszi.kitchenlab.core.database.entity.TagEntity
 import io.buszi.kitchenlab.core.database.entity.ToppingSetEntity
+import io.buszi.kitchenlab.core.database.sync.document.PantryItemDocument
 import io.buszi.kitchenlab.core.database.sync.document.PhotoDocument
 import io.buszi.kitchenlab.core.database.sync.document.PlanDocument
 import io.buszi.kitchenlab.core.database.sync.document.PlanIngredientDocument
@@ -25,6 +27,7 @@ internal fun ReceivedItem.toEntity(): Any? {
         when (kind) {
             SyncKind.TAG -> read<TagDocument>(text).toEntity(id)
             SyncKind.TOPPING_SET -> read<ToppingSetDocument>(text).toEntity(id)
+            SyncKind.PANTRY_ITEM -> read<PantryItemDocument>(text).toEntity(id)
             SyncKind.PLAN -> read<PlanDocument>(text).toEntity(id)
             SyncKind.RECIPE -> read<RecipeDocument>(text).toEntity(id)
             SyncKind.PLANNED_RECIPE -> read<PlannedRecipeDocument>(text).toEntity(id)
@@ -40,6 +43,8 @@ private inline fun <reified T> read(text: String): T = documentJson.decodeFromSt
 private fun TagDocument.toEntity(id: String) = TagEntity(id, builtInKey = null, name, tagGroup = null, createdAtEpochMillis)
 
 private fun ToppingSetDocument.toEntity(id: String) = ToppingSetEntity(id, category, name, toppingsJson)
+
+private fun PantryItemDocument.toEntity(id: String) = PantryItemEntity(id, nameKey, name, isAtHome)
 
 private fun PlanDocument.toEntity(id: String) = PlanWithIngredients(
     plan = SavedPlanEntity(

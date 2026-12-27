@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.feature.recipes.recipe.model
 
 import io.buszi.kitchenlab.core.database.repository.RecipeTag
+import io.buszi.kitchenlab.core.model.ingredient.Pantry
 import io.buszi.kitchenlab.core.recipe.model.Recipe
 import io.buszi.kitchenlab.core.ui.archive.model.LastResultUi
 import io.buszi.kitchenlab.feature.recipes.planning.model.NewPlanUi
@@ -17,6 +18,7 @@ internal sealed interface RecipeUiState {
      * @property tags in the order they are shown.
      * @property lastResult how it turned out the last time, or null if it never got a result.
      * @property photoPath its picture, or null.
+     * @property pantry what the user always has at home. It is shown, but not shared.
      */
     data class Ready(
         val recipe: Recipe,
@@ -24,5 +26,6 @@ internal sealed interface RecipeUiState {
         val tags: List<RecipeTag> = emptyList(),
         val lastResult: LastResultUi? = null,
         val photoPath: String? = null,
+        val pantry: Pantry = Pantry(),
     ) : RecipeUiState
 }

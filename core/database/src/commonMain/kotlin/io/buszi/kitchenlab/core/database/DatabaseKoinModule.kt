@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.database
 
+import io.buszi.kitchenlab.core.database.dao.PantryDao
 import io.buszi.kitchenlab.core.database.dao.PhotoDao
 import io.buszi.kitchenlab.core.database.dao.PlanDao
 import io.buszi.kitchenlab.core.database.dao.PlannedRecipeDao
@@ -48,4 +49,7 @@ class DatabaseKoinModule {
 
     @Single
     fun trashDao(database: AppDatabase): TrashDao = database.trashDao()
+
+    @Single
+    fun pantryDao(database: AppDatabase): PantryDao = database.pantryDao()
 }

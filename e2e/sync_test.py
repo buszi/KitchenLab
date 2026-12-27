@@ -137,21 +137,23 @@ class SyncTest(AppTest):
         app.wait_for("btn_finish_bake")
         app.tap("tab_toppings")
         app.tap("ingredient_spelt")
+        app.tap("ingredient_pumpkin_seeds_at_home")
+        app.expect_text("at_home_count", "1")
         self.connect()
-        self.wait_for_kinds({"plan": 3})
+        self.wait_for_kinds({"plan": 3, "pantry_item": 1})
         titles = ("White bread", "Seeded bread")
-        before = self.dough_screens(titles)
+        before = self.dough_screens(titles, progress="1/2")
         documents = self.server.documents()
 
         app.start_fresh(locale)
         self.connect()
         app.wait_until(lambda: app.is_shown("btn_sync_now") and app.attribute("btn_sync_now", "enabled") == "true", "the first sync to end", 30)
-        self.assertEqual(before, self.dough_screens(titles))
+        self.assertEqual(before, self.dough_screens(titles, progress="1/2"))
         self.sync_now()
         self.assertEqual(documents, self.server.documents())
 
-    def dough_screens(self, titles: tuple[str, ...]) -> list[list[str]]:
-        """Every plan with its tabs, and the bake with one of three things ticked."""
+    def dough_screens(self, titles: tuple[str, ...], progress: str = "1/3") -> list[list[str]]:
+        """Every plan with its tabs, and the bake with one thing ticked."""
         app = self.app
         found = []
         self.leave_to_section("section_dough")
@@ -167,7 +169,7 @@ class SyncTest(AppTest):
             app.tap("btn_back")
             app.tap("home_search_bar_clear")
         app.tap("home_tab_baking")
-        self.assertIn("1/3", app.text("saved_plan_progress"))
+        self.assertIn(progress, app.text("saved_plan_progress"))
         found.append(self.texts())
         return found
 

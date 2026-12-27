@@ -106,6 +106,17 @@ class ShoppingViewModelTest {
     }
 
     @Test
+    fun whatIsAlwaysAtHomeCanBePutBack() = test {
+        viewModel.onAtHomeChange("soup", "beans", isAtHome = true)
+        assertEquals(listOf("bake", "soup again"), list.map { it.first })
+        assertEquals(listOf("soup" to "beans"), viewModel.uiState.value.atHome.map { it.itemId to it.ingredient.id })
+
+        viewModel.onAtHomeChange("soup", "beans", isAtHome = false)
+        assertEquals("soup" to mapOf("beans" to false), list.first())
+        assertEquals(emptyList(), viewModel.uiState.value.atHome)
+    }
+
+    @Test
     fun leavesOutWhatIsOver() = test {
         recipes.value = listOf(shopping("eaten", at = now - 1.hours, ingredient("beans")))
         assertEquals(listOf("bake"), list.map { it.first })

@@ -10,6 +10,7 @@ import kotlin.time.Instant
  * @property comingUp what starts later, by day.
  * @property past what should be ready by now but wasn't finished in the app, the latest first.
  * @property toBuyCount how many ingredients of everything that isn't [past] are still to be ticked.
+ * @property hasIngredientsAtHome whether something is left out of [toBuyCount] because the user always has it. The list then stays open to them, to put it back.
  * @property appUpdate a newer version of the app, if there is one.
  * @property syncFailedSince when the user's server last got everything, if that was long ago because syncing fails.
  */
@@ -20,6 +21,7 @@ data class HomeUiState(
     val comingUp: List<HomeDayUi> = emptyList(),
     val past: List<HomeItemUi> = emptyList(),
     val toBuyCount: Int = 0,
+    val hasIngredientsAtHome: Boolean = false,
     val appUpdate: AppUpdate? = null,
     val syncFailedSince: Instant? = null,
 ) {

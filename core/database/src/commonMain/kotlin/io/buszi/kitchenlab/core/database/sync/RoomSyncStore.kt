@@ -76,6 +76,7 @@ internal class RoomSyncStore(
         /** All that [DatabaseSnapshot] reads. */
         val SYNCED_TABLES = arrayOf(
             "saved_plan", "plan_ingredient", "topping_set", "recipe", "recipe_tag", "planned_recipe", "planned_recipe_check", "tag", "photo",
+            "pantry_item",
         )
     }
 }

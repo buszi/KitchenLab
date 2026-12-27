@@ -4,6 +4,7 @@ import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
+import io.buszi.kitchenlab.core.database.dao.PantryDao
 import io.buszi.kitchenlab.core.database.dao.PhotoDao
 import io.buszi.kitchenlab.core.database.dao.PlanDao
 import io.buszi.kitchenlab.core.database.dao.PlannedRecipeDao
@@ -12,6 +13,7 @@ import io.buszi.kitchenlab.core.database.dao.SyncDao
 import io.buszi.kitchenlab.core.database.dao.TagDao
 import io.buszi.kitchenlab.core.database.dao.ToppingSetDao
 import io.buszi.kitchenlab.core.database.dao.TrashDao
+import io.buszi.kitchenlab.core.database.entity.PantryItemEntity
 import io.buszi.kitchenlab.core.database.entity.PhotoEntity
 import io.buszi.kitchenlab.core.database.entity.PlanIngredientEntity
 import io.buszi.kitchenlab.core.database.entity.PlannedRecipeCheckEntity
@@ -41,8 +43,9 @@ import io.buszi.kitchenlab.core.database.entity.TrashEntity
         SyncServerEntity::class,
         SyncPhotoEntity::class,
         TrashEntity::class,
+        PantryItemEntity::class,
     ],
-    version = 9,
+    version = 10,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = RecipeChecksRemoval::class),
         AutoMigration(from = 2, to = 3),
@@ -52,6 +55,7 @@ import io.buszi.kitchenlab.core.database.entity.TrashEntity
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9),
+        AutoMigration(from = 9, to = 10),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -64,4 +68,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun photoDao(): PhotoDao
     abstract fun syncDao(): SyncDao
     abstract fun trashDao(): TrashDao
+    abstract fun pantryDao(): PantryDao
 }

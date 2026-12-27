@@ -11,6 +11,7 @@ import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.plan.SavedPlan
 import io.buszi.kitchenlab.core.model.result.CookingResult
 import io.buszi.kitchenlab.core.model.time.TimeCalculator
+import io.buszi.kitchenlab.core.planner.FakePantryRepository
 import io.buszi.kitchenlab.core.planner.FakePhotoRepository
 import io.buszi.kitchenlab.core.planner.FakePlanRepository
 import io.buszi.kitchenlab.core.planner.FakeSessionTracker
@@ -66,13 +67,14 @@ class PlanDetailViewModelTest {
     private val repository = FakePlanRepository()
     private val toppingSets = FakeToppingSetRepository()
     private val photos = FakePhotoRepository()
+    private val pantry = FakePantryRepository()
     private val sessionTracker = FakeSessionTracker()
     private val timeCalculator = TimeCalculator(
         clock = object : Clock { override fun now() = now },
         timeZoneProvider = { TimeZone.UTC },
     )
     private var openedId = "1"
-    private val viewModel by lazy { PlanDetailViewModel(openedId, SavedStateHandle(), repository, toppingSets, photos, fakeRegistry, timeCalculator, sessionTracker, FakeAssistant()) }
+    private val viewModel by lazy { PlanDetailViewModel(openedId, SavedStateHandle(), repository, toppingSets, photos, pantry, fakeRegistry, timeCalculator, sessionTracker, FakeAssistant()) }
 
     private val ready get() = assertIs<PlanDetailUiState.Ready>(viewModel.uiState.value)
 
@@ -521,6 +523,23 @@ class PlanDetailViewModelTest {
 
         viewModel.onEvent(PlanDetailEvent.StopTimer)
         assertEquals(PlanTimer.READY, ready.timer)
+    }
+
+    @Test
+    fun whatIsAlwaysAtHomeLeavesTheListOfEveryPlanUntilItIsPutBack() = test {
+        val before = ready.shoppingList
+        val first = before.first()
+        viewModel.onEvent(PlanDetailEvent.SetAtHome(first.nameKey, isAtHome = true))
+        assertEquals(before - first, ready.shoppingList)
+        assertEquals(listOf(first), ready.atHome)
+
+        // The user wants to buy it this time.
+        viewModel.onEvent(PlanDetailEvent.AddItem(first.nameKey, 5.0))
+        assertEquals(1, ready.shoppingList.count { it.nameKey == first.nameKey && it.isAddedByHand })
+
+        viewModel.onEvent(PlanDetailEvent.SetAtHome(first.nameKey, isAtHome = false))
+        assertEquals(emptyList(), ready.atHome)
+        assertEquals(before, ready.shoppingList.filterNot { it.isAddedByHand })
     }
 
     @Test

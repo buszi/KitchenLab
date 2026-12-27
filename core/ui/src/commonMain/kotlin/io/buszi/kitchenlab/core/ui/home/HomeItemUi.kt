@@ -12,6 +12,7 @@ import kotlin.time.Instant
  * @property steps chronological. Empty if there is no schedule, or if it can't be read.
  * @property route null if nothing in this version of the app can show it.
  * @property photoPath the picture of its recipe or plan, shown in place of the icon, or null.
+ * @property ingredientCount without what the user always has at home, which [hasIngredientsAtHome] tells.
  * @property isTimerRunning whether it is followed live.
  */
 @Immutable
@@ -27,6 +28,7 @@ data class HomeItemUi(
     val look: HomeItemLook,
     val isTimerRunning: Boolean = false,
     val photoPath: String? = null,
+    val hasIngredientsAtHome: Boolean = false,
 ) {
     /** When there is something to do for the first time. */
     val startsAt: Instant get() = steps.firstOrNull()?.startAt ?: at

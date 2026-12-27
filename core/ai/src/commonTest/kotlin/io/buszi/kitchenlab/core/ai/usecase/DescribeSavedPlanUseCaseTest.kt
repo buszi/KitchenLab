@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.ai.usecase
 
+import io.buszi.kitchenlab.core.ai.FakePantryRepository
 import io.buszi.kitchenlab.core.ai.FakePlanRepository
 import io.buszi.kitchenlab.core.ai.FakePlanner
 import io.buszi.kitchenlab.core.ai.UnleavenedConfig
@@ -37,11 +38,12 @@ import kotlinx.datetime.TimeZone
 
 class DescribeSavedPlanUseCaseTest {
     private val repository = FakePlanRepository()
+    private val pantry = FakePantryRepository()
     private val bakeAt = Instant.parse("2026-12-25T18:00:00Z")
     private val registry = PlannerRegistry(fakeRegistry.planners + FakePlanner(UnleavenedConfig.plannerId, "Plain", "plain") + FakePlanner(PastaConfig.PLANNER_ID, "Pasta", "egg") + FakePlanner(BreadConfig.PLANNER_ID, "Bread", "loaf"))
     private val describe = DescribeSavedPlanUseCase(
-        getPlan = GetSavedPlanUseCase(repository, registry),
-        getChecklist = GetSavedPlanChecklistUseCase(repository, registry),
+        getPlan = GetSavedPlanUseCase(repository, pantry, registry),
+        getChecklist = GetSavedPlanChecklistUseCase(repository, pantry, registry),
         planRepository = repository,
         timeCalculator = TimeCalculator(clock = Clock.System, timeZoneProvider = { TimeZone.UTC }),
     )
@@ -50,7 +52,7 @@ class DescribeSavedPlanUseCaseTest {
     fun describesTheRightPlanWithItsCurrentTicks() = runTest {
         val friday = repository.startBake(repository.createPlan(PizzaConfig(PizzaStyle.NAPOLETANA).toDraft("Friday")), bakeAt)!!
         val teglia = repository.createPlan(PizzaConfig(PizzaStyle.TEGLIA).toDraft("Teglia"))
-        UpdateIngredientCheckedUseCase(repository, fakeRegistry)(friday, "bazylia", checked = true)
+        UpdateIngredientCheckedUseCase(repository, pantry, fakeRegistry)(friday, "bazylia", checked = true)
 
         val lines = describe(friday).lines()
         assertEquals("Title: Friday", lines.first())
@@ -144,7 +146,7 @@ class DescribeSavedPlanUseCaseTest {
     @Test
     fun ticksEggsByPartOfTheirName() = runTest {
         val planId = repository.createPlan(PastaConfig(PastaInput(eggSize = EggSize.L)).toDraft("Tagliatelle"))
-        val update = UpdateIngredientCheckedUseCase(repository, registry)
+        val update = UpdateIngredientCheckedUseCase(repository, pantry, registry)
         assertContains(assertFailsWith<IllegalArgumentException> { update(planId, "jajka", checked = true) }.message!!, "\"Start cooking\"")
         val cooking = repository.startBake(planId, bakeAt)!!
         update(cooking, "jajka", checked = true)
@@ -183,7 +185,7 @@ class DescribeSavedPlanUseCaseTest {
         val config = BreadConfig(BreadInput(loaves = 2, seeds = BreadSeeds.BOTH, seedsPercent = 10.0, yeastPercentOverride = 0.4))
         val planId = repository.createPlan(config.toDraft("Sunday bread"))
         val bake = repository.startBake(planId, Instant.parse("2026-12-27T17:30:00Z"))!!
-        UpdateIngredientCheckedUseCase(repository, registry)(bake, "orkiszowa", checked = true)
+        UpdateIngredientCheckedUseCase(repository, pantry, registry)(bake, "orkiszowa", checked = true)
 
         val lines = describe(bake).lines()
         assertContains(lines, "Whole dough: 1713.6 g, hydration 75%")

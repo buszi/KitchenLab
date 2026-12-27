@@ -1,10 +1,11 @@
 package io.buszi.kitchenlab.feature.dough.overview
 
+import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
 import io.buszi.kitchenlab.core.math.dough.DoughPlanner
 import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
-import io.buszi.kitchenlab.core.model.plan.SavedPlan
+import io.buszi.kitchenlab.core.math.topping.isAddedByHand
 import io.buszi.kitchenlab.core.model.plan.SavedPlanSummary
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
 import io.buszi.kitchenlab.core.model.planner.PlannerDescriptor
@@ -18,12 +19,10 @@ import io.buszi.kitchenlab.core.ui.home.HomeStepUi
 import io.buszi.kitchenlab.core.ui.resources.Res
 import io.buszi.kitchenlab.core.ui.resources.ic_basket
 import kotlin.time.Instant
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Single
@@ -33,7 +32,9 @@ import org.koin.core.annotation.Single
 internal class BakeHomeItemSource(
     private val planRepository: PlanRepository,
     private val photoRepository: PhotoRepository,
+    private val pantryRepository: PantryRepository,
     private val plannerRegistry: PlannerRegistry,
+    private val bakesToShopFor: BakesToShopFor,
     @Provided private val sessionTracker: FermentationSessionTracker,
 ) : HomeItemSource {
 
@@ -41,46 +42,52 @@ internal class BakeHomeItemSource(
         planRepository.observePlans(),
         sessionTracker.activeSessions.map { sessions -> sessions.map { it.planId } }.distinctUntilChanged(),
         photoRepository.observeBakePictures(),
-    ) { plans, timedIds, pictures ->
-        plans.mapNotNull { plan -> plan.targetBakeAt?.let { plan.toItem(bakeAt = it, isTimerRunning = plan.id in timedIds, pictures.ofSources[plan.sourcePlanId]) } }
+        bakesToShopFor.observe(),
+    ) { plans, timedIds, pictures, toShopFor ->
+        plans.mapNotNull { plan ->
+            val shopping = toShopFor.find { it.bake.id == plan.id }
+            plan.targetBakeAt?.let { plan.toItem(bakeAt = it, isTimerRunning = plan.id in timedIds, pictures.ofSources[plan.sourcePlanId], shopping) }
+        }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeShopping(): Flow<List<HomeShoppingUi>> = planRepository.observePlans()
-        .map { plans -> plans.filter { it.targetBakeAt != null }.map { it.id } }
-        .distinctUntilChanged()
-        .flatMapLatest { ids ->
-            if (ids.isEmpty()) return@flatMapLatest flowOf(emptyList())
-            combine(combine(ids.map { planRepository.observePlan(it) }) { it.filterNotNull() }, photoRepository.observeBakePictures()) { bakes, pictures ->
-                bakes.mapNotNull { it.toShopping(pictures.ofSources[it.sourcePlanId]) }
-            }
+    override fun observeShopping(): Flow<List<HomeShoppingUi>> =
+        combine(bakesToShopFor.observe(), photoRepository.observeBakePictures()) { bakes, pictures ->
+            bakes.mapNotNull { it.toUi(pictures.ofSources[it.bake.sourcePlanId]) }
         }
 
     /** The ids of a bake's ingredients are its own, so they are enough to find one. */
     override suspend fun setIngredientChecked(itemId: String, ingredientId: String, isChecked: Boolean) =
         planRepository.setIngredientChecked(ingredientId, isChecked)
 
-    private suspend fun SavedPlan.toShopping(photoPath: String?): HomeShoppingUi? {
-        val planner = plannerRegistry.planners.find { it.id == plannerId }
+    override suspend fun setAtHome(itemId: String, ingredientId: String, isAtHome: Boolean) {
+        val bake = planRepository.observePlan(itemId).first() ?: return
+        val nameKey = bake.ingredients.find { it.id == ingredientId }?.nameKey ?: return
+        pantryRepository.setAtHome(nameKey, plannerRegistry.planners.find { it.id == bake.plannerId }?.ingredientName(nameKey) ?: nameKey, isAtHome)
+    }
+
+    private suspend fun BakeShopping.toUi(photoPath: String?): HomeShoppingUi? {
+        val planner = plannerRegistry.planners.find { it.id == bake.plannerId }
         return HomeShoppingUi(
-            itemId = id,
-            title = title,
-            at = targetBakeAt ?: return null,
+            itemId = bake.id,
+            title = bake.title,
+            at = bake.targetBakeAt ?: return null,
             look = BakeLook(planner?.category ?: PlannerCategory.OTHER, planner?.iconRes),
-            ingredients = ingredients.map {
+            ingredients = (toBuy + atHome).map {
                 HomeIngredientUi(
                     id = it.id,
                     name = planner?.ingredientName(it.nameKey) ?: it.nameKey,
                     isChecked = it.isChecked,
                     texts = ToppingTexts(it.amountGrams, gramsPerPiece(it.nameKey)),
                     icon = planner?.ingredientIcon(it.nameKey) ?: Res.drawable.ic_basket,
+                    isAtHome = it in atHome,
+                    canBeAtHome = !it.isAddedByHand(config),
                 )
             },
             photoPath = photoPath,
         )
     }
 
-    private suspend fun SavedPlanSummary.toItem(bakeAt: Instant, isTimerRunning: Boolean, photoPath: String?): HomeItemUi {
+    private suspend fun SavedPlanSummary.toItem(bakeAt: Instant, isTimerRunning: Boolean, photoPath: String?, shopping: BakeShopping?): HomeItemUi {
         val planner = plannerRegistry.planners.find { it.id == plannerId }
         return HomeItemUi(
             id = id,
@@ -88,12 +95,13 @@ internal class BakeHomeItemSource(
             summary = planner?.describePlan(configJson).orEmpty(),
             at = bakeAt,
             steps = planner?.steps(configJson, bakeAt).orEmpty(),
-            checkedCount = checkedCount,
-            ingredientCount = ingredientCount,
+            checkedCount = shopping?.toBuy?.count { it.isChecked } ?: checkedCount,
+            ingredientCount = shopping?.toBuy?.size ?: ingredientCount,
             route = planner?.planRoute(id, showTimeline = true),
             look = BakeLook(planner?.category ?: PlannerCategory.OTHER, planner?.iconRes),
             isTimerRunning = isTimerRunning,
             photoPath = photoPath,
+            hasIngredientsAtHome = shopping?.atHome.orEmpty().isNotEmpty(),
         )
     }
 

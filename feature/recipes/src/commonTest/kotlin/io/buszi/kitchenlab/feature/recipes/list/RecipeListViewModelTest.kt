@@ -11,6 +11,7 @@ import io.buszi.kitchenlab.core.recipe.model.RecipeIngredient
 import io.buszi.kitchenlab.core.recipe.model.RecipeUnit
 import io.buszi.kitchenlab.core.recipe.scaling.DisplayAmount
 import io.buszi.kitchenlab.core.recipe.scaling.DisplayUnit
+import io.buszi.kitchenlab.feature.recipes.FakePantryRepository
 import io.buszi.kitchenlab.feature.recipes.FakePhotoRepository
 import io.buszi.kitchenlab.feature.recipes.FakePlannedRecipeRepository
 import io.buszi.kitchenlab.feature.recipes.FakeRecipeRepository
@@ -46,7 +47,8 @@ class RecipeListViewModelTest {
     )
     private val plannedRepository = FakePlannedRecipeRepository(repository)
     private val photos = FakePhotoRepository()
-    private val viewModel by lazy { RecipeListViewModel(SavedStateHandle(), repository, plannedRepository, photos) }
+    private val pantry = FakePantryRepository()
+    private val viewModel by lazy { RecipeListViewModel(SavedStateHandle(), repository, plannedRepository, photos, pantry) }
 
     private fun saved(id: String, title: String, recipe: Recipe?) =
         SavedRecipe(id, title, recipe, Instant.DISTANT_PAST, Instant.DISTANT_PAST)

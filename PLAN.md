@@ -1209,6 +1209,22 @@ Found while cooking with version 2.8.0.
 * **Acceptance Criteria:**
   * A second tap shows everything and selects `All`, in EN and PL.
 
+### Task 25.3: Always at Home (`:core:model`, `:core:database`, `:core:planner`, `:core:ai`, `:feature:dough`)
+
+* \[x\] **Task 25.3 Complete**
+* **Scope:** one list for the whole app of ingredients the user always has. A button on each row of a dough's shopping list takes the ingredient off every list, and it waits in a folded part below, from where it can be put back. It is synced.
+* **Acceptance Criteria:**
+  * In EN and PL, spelt flour marked in a bake is gone from the lists of the bake and its plan, from what is shared and from the progress, also after a restart, and comes back when it is put back.
+  * What is marked comes back on a new phone, and a database of 2.8.0 keeps everything.
+  * The assistant's list leaves it out. An item added by hand is always on the list.
+
+### Task 25.4: Always at Home for Recipes and on Home (`:core:ui`, `:feature:home`, `:feature:recipes`)
+
+* \[x\] **Task 25.4 Complete**
+* **Scope:** the same button and folded part on Home's shopping list, for bakes and planned recipes. An ingredient with the same name is the same everywhere. The recipe itself still shows everything.
+* **Acceptance Criteria:**
+  * In EN and PL, an ingredient marked for a recipe is gone for a bake that has it too, and the other way round, and from what is left to buy. It can be put back there.
+
 ---
 
 ## Later, Not Planned Yet

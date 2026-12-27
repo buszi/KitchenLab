@@ -264,6 +264,77 @@ class MvpSmokeTest(AppTest):
         app.tap("btn_back")
         app.wait_until_gone("home_shopping_card")
 
+    def test_always_at_home_is_the_same_for_bakes_and_recipes_in_english(self):
+        self.check_always_at_home_everywhere("en-US", basil="Fresh basil", to_buy="{} left to buy", done="You have everything")
+
+    def test_always_at_home_is_the_same_for_bakes_and_recipes_in_polish(self):
+        self.check_always_at_home_everywhere("pl-PL", basil="Świeża bazylia", to_buy="Do kupienia: {}", done="Masz już wszystko")
+
+    def check_always_at_home_everywhere(self, locale: str, basil: str, to_buy: str, done: str):
+        """Basil marked for a recipe is gone for a pizza too. The recipe still shows it, but doesn't share it."""
+        app = self.app
+        app.start_fresh(locale)
+        app.tap(NAPOLETANA)
+        self.save_plan("Pizza")
+        app.tap("btn_start_baking")
+        app.tap("btn_confirm_baking")
+        app.wait_for("btn_finish_bake")
+        app.tap("btn_back")
+        app.share(f"# Beans\nservings: 4\n## Ingredients\n- Beans | 500 g | main\n- {basil.lower()} | 10 g\n## Steps\n1. Boil | Boil them.")
+        app.tap("btn_continue_in_editor")
+        app.tap("btn_save_recipe")
+        app.tap("recipe_card")
+        app.tap("btn_plan_recipe")
+        app.tap("btn_confirm_plan")
+        app.wait_for("btn_finish_planned")
+        app.tap("btn_back")
+        app.tap("section_home")
+        app.wait_for("home_to_buy")
+        before = int(re.search(r"\d+", app.text("home_to_buy")).group())
+        app.tap("home_shopping_card")
+        app.wait_for(f"shopping_item_{before - 1}")
+        lines = app.shared_lines()
+        self.assertEqual(before, len(lines))
+        self.assertEqual(2, len([line for line in lines if line.lower().startswith(basil.lower())]))
+
+        app.tap(f"shopping_item_{next(index for index, line in enumerate(lines) if line.startswith(basil.lower()))}_at_home")
+        app.expect_text("at_home_count", "2")
+        self.assertEqual([line for line in lines if basil.lower() not in line.lower()], app.shared_lines())
+        app.tap("at_home_header")
+        app.wait_for("at_home_item_1")
+        if options.screenshots:
+            app.save_screenshot(options.screenshots / f"home-always-at-home-{locale}.png")
+        app.tap("btn_back")
+        app.expect_text("home_to_buy", to_buy.format(before - 2))
+        app.tap_text("home_item_title", "Beans")
+        self.assertEqual(1, len(app.shared_lines()))
+        app.scroll_in("recipe_content", "recipe_ingredient_1")
+        app.tap("btn_back")
+
+        # With nothing left to buy, it can still be put back.
+        app.tap("home_shopping_card")
+        for index in range(before - 2):
+            app.tap(f"shopping_item_{index}")
+            app.wait_until(lambda: app.attribute(f"shopping_item_{index}", "checked") == "true", f"item {index} to be ticked")
+        app.tap("btn_back")
+        app.expect_text("home_to_buy", done)
+        app.restart()
+        app.tap("section_home")
+        app.tap("home_shopping_card")
+        app.wait_for("shopping_done")
+        app.tap("at_home_header")
+        app.tap("at_home_item_0_put_back")
+        app.wait_for("shopping_item_1")
+        app.wait_until_gone("at_home_header")
+        # The other way round, from the pizza.
+        app.tap("shopping_item_1_at_home")
+        app.expect_text("at_home_count", "2")
+        app.wait_until_gone("shopping_item_0")
+        app.tap("at_home_item_1_put_back")
+        app.wait_for("shopping_item_1")
+        app.tap("btn_back")
+        app.expect_text("home_to_buy", to_buy.format(2))
+
     def test_tabs_are_swiped(self):
         app = self.app
         app.start_fresh()
@@ -1458,6 +1529,33 @@ tags: dinner, vegetarian
         app.expect_text("result_seeds_grams", "99 g")
         self.check_bread(locale, "Sunday bread", loaves, list(shopping))
 
+    def check_always_at_home(self, locale: str, title: str, shopping: list[str]):
+        """In the open bake with spelt flour and seeds: the flour leaves the lists of the bake and its plan until it is put back."""
+        app = self.app
+        self.assertFalse(app.is_shown("at_home_header"))
+        app.tap("ingredient_spelt_at_home")
+        app.wait_until_gone("ingredient_spelt")
+        app.expect_text("at_home_count", "1")
+        app.wait_for("ingredient_pumpkin_seeds_at_home")
+        self.assertEqual(shopping[1:], app.shared_lines())
+        self.assertRegex(app.text("shopping_progress"), r"\b0\D+2\b")
+        app.tap("at_home_header")
+        app.wait_for("ingredient_spelt_put_back")
+        self.save_bread_screenshot("always-at-home", locale)
+
+        app.restart()
+        self.assertIn("0/2", app.text("saved_plan_progress"))
+        app.tap("home_tab_plans")
+        app.wait_for("saved_plan_card")
+        app.tap("saved_plan_card")
+        app.expect_text("plan_title", title)
+        self.assertEqual(shopping[1:], app.shared_lines())
+        app.tap("at_home_header")
+        app.tap("ingredient_spelt_put_back")
+        app.wait_for("ingredient_spelt")
+        app.wait_until_gone("at_home_header")
+        self.assertEqual(shopping, app.shared_lines())
+
     def check_plain_bread(self, locale: str, loaves: str):
         app = self.app
         app.start_fresh(locale)
@@ -1516,6 +1614,7 @@ tags: dinner, vegetarian
             app.tap("tab_toppings")
             app.tap("ingredient_spelt")
             app.wait_until(lambda: app.attribute("ingredient_spelt", "checked") == "true", "it to be ticked")
+            self.check_always_at_home(locale, title, shopping)
         app.restart()
         self.assertRegex(app.text("active_plan_bake_time"), rf"^{bake} .+, 17:30$")
         self.save_bread_screenshot(f"home-{title}", locale)

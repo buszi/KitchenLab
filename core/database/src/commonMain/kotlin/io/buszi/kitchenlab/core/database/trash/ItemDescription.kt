@@ -24,6 +24,8 @@ fun DeletedItem.describe(): ItemDescription? = try {
         SyncKind.TOPPING_SET -> read<ToppingSetDocument>().let { set ->
             ItemDescription(ItemType.TOPPING_SET, set.name, PlannerCategory.entries.find { it.name == set.category })
         }
+        // Never deleted.
+        SyncKind.PANTRY_ITEM -> null
         SyncKind.PLAN -> read<PlanDocument>().let { ItemDescription(if (it.targetBakeEpochMillis == null) ItemType.PLAN else ItemType.BAKE, it.title, plannerId = it.plannerId) }
         SyncKind.RECIPE -> ItemDescription(ItemType.RECIPE, read<RecipeDocument>().title)
         SyncKind.PLANNED_RECIPE -> ItemDescription(ItemType.PLANNED_RECIPE, read<PlannedRecipeDocument>().title)

@@ -3,6 +3,7 @@ package io.buszi.kitchenlab.core.sync
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import io.buszi.kitchenlab.core.database.AppDatabase
+import io.buszi.kitchenlab.core.database.entity.PantryItemEntity
 import io.buszi.kitchenlab.core.database.entity.PlanIngredientEntity
 import io.buszi.kitchenlab.core.database.entity.PlannedRecipeCheckEntity
 import io.buszi.kitchenlab.core.database.entity.PlannedRecipeEntity
@@ -124,7 +125,7 @@ class SyncEngineTest {
         sync()
         // The server never knew of the topping set, so it doesn't learn of its deletion either.
         assertFalse(server.documents.keys.any { it.second == "set" })
-        assertEquals(5, server.documents.size)
+        assertEquals(6, server.documents.size)
     }
 
     @Test
@@ -148,13 +149,13 @@ class SyncEngineTest {
         database.toppingSetDao().deleteToppingSet("set")
         server.loseEverything("server-2")
         sync()
-        assertEquals(5, server.documents.size)
+        assertEquals(6, server.documents.size)
         assertTrue(server.requests.flatMap { it.changes }.all { it.content != null && it.baseRevision == 0L })
 
         // The same server, restored from an old copy.
         server.loseEverything("server-2")
         sync()
-        assertEquals(5, server.documents.size)
+        assertEquals(6, server.documents.size)
     }
 
     @Test
@@ -257,13 +258,13 @@ class SyncEngineTest {
         val documents = server.documents.toMap()
         useNewPhone()
         repeat(2) { assertEquals(SyncResult.Done(refusedCount = 3), engine.sync(address)) }
-        assertEquals(setOf("recipe", "planned", "own", "set"), store.items().map { it.id }.toSet())
+        assertEquals(setOf("recipe", "planned", "own", "set", "oil"), store.items().map { it.id }.toSet())
         assertEquals(documents, server.documents)
 
         // As if the app was updated.
         server.documents.replaceAll { key, document -> if (key.second == "bake") document.copy(formatVersion = 1) else document }
         assertEquals(SyncResult.Done(refusedCount = 1), engine.sync(address))
-        assertEquals(setOf("recipe", "planned", "own", "set", "bake", "photo"), store.items().map { it.id }.toSet())
+        assertEquals(setOf("recipe", "planned", "own", "set", "oil", "bake", "photo"), store.items().map { it.id }.toSet())
     }
 
     /** With an empty app. */
@@ -287,6 +288,7 @@ class SyncEngineTest {
         database.planDao().savePlan(SavedPlanEntity("bake", "pizza_napoletana", "Friday", 5, "{}", 1, 2, "[]"), listOf(basil))
         database.photoDao().addToBake("bake", listOf("photo"))
         database.toppingSetDao().upsertToppingSet(ToppingSetEntity("set", "PIZZA", "Mine", "[]"))
+        database.pantryDao().upsert(listOf(PantryItemEntity("oil", "Olive oil", "Olive oil", isAtHome = true)))
         database.tagDao().insertTag(TagEntity("own", null, "Sunday", null, 3))
         database.recipeDao().createRecipe(RecipeEntity("recipe", "Barley", "{}", 1, 2), setOf("own", "soup"))
         database.plannedRecipeDao().insert(PlannedRecipeEntity("planned", "recipe", "Barley", "{}", "{}", 5, 1))

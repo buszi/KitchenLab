@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.core.database.sync
 
 import io.buszi.kitchenlab.core.database.AppDatabase
+import io.buszi.kitchenlab.core.database.entity.PantryItemEntity
 import io.buszi.kitchenlab.core.database.entity.PhotoEntity
 import io.buszi.kitchenlab.core.database.entity.PlanWithIngredients
 import io.buszi.kitchenlab.core.database.entity.PlannedRecipeWithChecks
@@ -15,10 +16,11 @@ internal class ItemTables(private val database: AppDatabase) {
     /** The item, and after it its photos. Empty if there is none. */
     suspend fun read(kind: SyncKind, id: String): List<SyncItem> {
         val dao = database.syncDao()
-        val empty = DatabaseSnapshot(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+        val empty = DatabaseSnapshot(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
         return when (kind) {
             SyncKind.TAG -> empty.copy(ownTags = listOfNotNull(dao.ownTag(id)))
             SyncKind.TOPPING_SET -> empty.copy(toppingSets = listOfNotNull(dao.toppingSet(id)))
+            SyncKind.PANTRY_ITEM -> empty.copy(pantryItems = listOfNotNull(dao.pantryItem(id)))
             SyncKind.PLAN -> empty.copy(plans = listOfNotNull(dao.plan(id)), photos = dao.photosOf(id))
             SyncKind.RECIPE -> empty.copy(recipes = listOfNotNull(dao.recipe(id)))
             SyncKind.PLANNED_RECIPE -> empty.copy(plannedRecipes = listOfNotNull(dao.plannedRecipe(id)), photos = dao.photosOf(id))
@@ -32,6 +34,7 @@ internal class ItemTables(private val database: AppDatabase) {
     suspend fun delete(kind: SyncKind, id: String) = when (kind) {
         SyncKind.TAG -> database.tagDao().deleteOwnTag(id)
         SyncKind.TOPPING_SET -> database.toppingSetDao().deleteToppingSet(id)
+        SyncKind.PANTRY_ITEM -> database.pantryDao().delete(id)
         SyncKind.PLAN -> database.planDao().deletePlan(id)
         SyncKind.RECIPE -> database.recipeDao().deleteRecipe(id)
         SyncKind.PLANNED_RECIPE -> database.plannedRecipeDao().delete(id)
@@ -47,6 +50,7 @@ internal class ItemTables(private val database: AppDatabase) {
         when (val entity = item.toEntity() ?: return false) {
             is TagEntity -> database.tagDao().upsertTag(entity)
             is ToppingSetEntity -> database.toppingSetDao().upsertToppingSet(entity)
+            is PantryItemEntity -> database.pantryDao().upsert(listOf(entity))
             is PlanWithIngredients -> database.planDao().savePlan(entity.plan, entity.ingredients)
             is ReceivedRecipe -> database.recipeDao().saveRecipe(entity.recipe, entity.tagIds)
             is PlannedRecipeWithChecks -> database.plannedRecipeDao().save(entity.planned, entity.checks)

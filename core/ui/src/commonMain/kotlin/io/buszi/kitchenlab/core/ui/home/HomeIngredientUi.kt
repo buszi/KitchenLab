@@ -8,6 +8,8 @@ import org.jetbrains.compose.resources.DrawableResource
  *
  * @property id only unique within its [HomeShoppingUi].
  * @property icon what kind of ingredient it is, or null if its section doesn't show that.
+ * @property isAtHome whether the user always has it, so it isn't to buy.
+ * @property canBeAtHome false for something the user wants to buy this time.
  */
 @Immutable
 data class HomeIngredientUi(
@@ -16,4 +18,6 @@ data class HomeIngredientUi(
     val isChecked: Boolean,
     val texts: HomeIngredientTexts,
     val icon: DrawableResource? = null,
+    val isAtHome: Boolean = false,
+    val canBeAtHome: Boolean = true,
 )

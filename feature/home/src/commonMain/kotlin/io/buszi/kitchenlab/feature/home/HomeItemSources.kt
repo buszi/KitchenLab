@@ -20,7 +20,12 @@ class HomeItemSources(@Provided private val sources: List<HomeItemSource>) {
         if (sources.isEmpty()) flowOf(emptyList()) else combine(sources.map { it.observeShopping() }) { it.toList().flatten() }
 
     suspend fun setIngredientChecked(itemId: String, ingredientId: String, isChecked: Boolean) {
-        val source = sources.find { source -> source.observeItems().first().any { it.id == itemId } }
-        source?.setIngredientChecked(itemId, ingredientId, isChecked)
+        sourceOf(itemId)?.setIngredientChecked(itemId, ingredientId, isChecked)
     }
+
+    suspend fun setAtHome(itemId: String, ingredientId: String, isAtHome: Boolean) {
+        sourceOf(itemId)?.setAtHome(itemId, ingredientId, isAtHome)
+    }
+
+    private suspend fun sourceOf(itemId: String) = sources.find { source -> source.observeItems().first().any { it.id == itemId } }
 }

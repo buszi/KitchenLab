@@ -10,6 +10,7 @@ import io.buszi.kitchenlab.core.recipe.model.Quantity
 import io.buszi.kitchenlab.core.recipe.model.Recipe
 import io.buszi.kitchenlab.core.recipe.model.RecipeIngredient
 import io.buszi.kitchenlab.core.recipe.model.RecipeUnit
+import io.buszi.kitchenlab.feature.recipes.FakePantryRepository
 import io.buszi.kitchenlab.feature.recipes.FakePhotoRepository
 import io.buszi.kitchenlab.feature.recipes.FakePlannedRecipeRepository
 import io.buszi.kitchenlab.feature.recipes.FakeRecipeRepository
@@ -18,6 +19,7 @@ import io.buszi.kitchenlab.feature.recipes.look.RecipeLook
 import io.buszi.kitchenlab.feature.recipes.look.look
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -32,11 +34,13 @@ class PlannedRecipeHomeItemSourceTest {
 
     private val photos = FakePhotoRepository().apply { sourcePictures.value = mapOf("recipe" to "a.jpg") }
 
+    private val pantry = FakePantryRepository()
+
     @Test
     fun listsPlannedRecipesWithTheLookOfTheirRecipe() = runTest {
         val recipes = FakeRecipeRepository(listOf(soup))
         val unreadable = planned.copy(id = "2", recipeId = "deleted", recipe = null, checkedIngredientIds = emptySet())
-        val items = PlannedRecipeHomeItemSource(FakePlannedRecipeRepository(recipes, listOf(planned, unreadable)), recipes, photos).observeItems().first()
+        val items = PlannedRecipeHomeItemSource(FakePlannedRecipeRepository(recipes, listOf(planned, unreadable)), recipes, photos, pantry).observeItems().first()
 
         items.first().run {
             assertEquals(dinner, at)
@@ -58,7 +62,7 @@ class PlannedRecipeHomeItemSourceTest {
     fun givesTheShoppingListInThePlannedSizeAndTicksIt() = runTest {
         val recipes = FakeRecipeRepository(listOf(soup))
         val repository = FakePlannedRecipeRepository(recipes, listOf(planned.copy(size = ChosenSize(16.0)), planned.copy(id = "2", recipe = null)))
-        val source = PlannedRecipeHomeItemSource(repository, recipes, photos)
+        val source = PlannedRecipeHomeItemSource(repository, recipes, photos, pantry)
         val shopping = source.observeShopping().first().single()
 
         assertEquals(listOf("barley" to false, "squash" to true), shopping.ingredients.map { it.id to it.isChecked })
@@ -68,5 +72,21 @@ class PlannedRecipeHomeItemSourceTest {
 
         source.setIngredientChecked("1", "barley", isChecked = true)
         assertEquals(setOf("barley", "squash"), repository.planned.value.first().checkedIngredientIds)
+    }
+
+    @Test
+    fun whatIsAlwaysAtHomeIsNotCounted() = runTest {
+        val oil = barley.copy(id = "oil", name = "Olive oil")
+        val withOil = Recipe("Barley", 8.0, listOf(IngredientSection(ingredients = listOf(barley, oil))))
+        val recipes = FakeRecipeRepository(listOf(soup))
+        val source = PlannedRecipeHomeItemSource(FakePlannedRecipeRepository(recipes, listOf(planned.copy(recipe = withOil, checkedIngredientIds = setOf("oil")))), recipes, photos, pantry)
+
+        source.setAtHome("1", "oil", isAtHome = true)
+        assertTrue(pantry.observePantry().first().has("ingredient_oil", "olive oil"))
+        source.observeItems().first().single().run { assertEquals(Triple(0, 1, true), Triple(checkedCount, ingredientCount, hasIngredientsAtHome)) }
+        assertEquals(listOf("barley" to false, "oil" to true), source.observeShopping().first().single().ingredients.map { it.id to it.isAtHome })
+
+        source.setAtHome("1", "oil", isAtHome = false)
+        source.observeItems().first().single().run { assertEquals(Triple(1, 2, false), Triple(checkedCount, ingredientCount, hasIngredientsAtHome)) }
     }
 }

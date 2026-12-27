@@ -18,6 +18,7 @@ import io.buszi.kitchenlab.core.recipe.model.RecipeUnit
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivedUi
 import io.buszi.kitchenlab.core.ui.archive.model.LastResultUi
 import io.buszi.kitchenlab.feature.recipes.FakeKitchenTimerTracker
+import io.buszi.kitchenlab.feature.recipes.FakePantryRepository
 import io.buszi.kitchenlab.feature.recipes.FakePhotoRepository
 import io.buszi.kitchenlab.feature.recipes.FakePlannedRecipeRepository
 import io.buszi.kitchenlab.feature.recipes.FakeRecipeRepository
@@ -66,7 +67,7 @@ class PlannedRecipeViewModelTest {
         clock = object : Clock { override fun now() = dinner + 1.days },
         timeZoneProvider = { TimeZone.UTC },
     )
-    private val viewModel by lazy { PlannedRecipeViewModel(PlannedRecipeRoute("1"), SavedStateHandle(), repository, recipes, photos, timeCalculator, tracker) }
+    private val viewModel by lazy { PlannedRecipeViewModel(PlannedRecipeRoute("1"), SavedStateHandle(), repository, recipes, photos, FakePantryRepository(), timeCalculator, tracker) }
     private val state get() = viewModel.uiState.value as PlannedRecipeUiState.Ready
     private val saved get() = repository.planned.value.first()
 

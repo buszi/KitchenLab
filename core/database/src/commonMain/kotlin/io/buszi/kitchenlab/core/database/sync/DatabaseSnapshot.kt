@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.database.sync
 
+import io.buszi.kitchenlab.core.database.entity.PantryItemEntity
 import io.buszi.kitchenlab.core.database.entity.PhotoEntity
 import io.buszi.kitchenlab.core.database.entity.PlanWithIngredients
 import io.buszi.kitchenlab.core.database.entity.PlannedRecipeWithChecks
@@ -14,4 +15,5 @@ data class DatabaseSnapshot(
     val plannedRecipes: List<PlannedRecipeWithChecks>,
     val ownTags: List<TagEntity>,
     val photos: List<PhotoEntity>,
+    val pantryItems: List<PantryItemEntity>,
 )

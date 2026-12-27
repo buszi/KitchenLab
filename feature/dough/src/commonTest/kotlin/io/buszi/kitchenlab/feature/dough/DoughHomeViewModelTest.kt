@@ -9,6 +9,7 @@ import io.buszi.kitchenlab.core.model.session.SessionStep
 import io.buszi.kitchenlab.core.model.text.TextResolver
 import io.buszi.kitchenlab.core.model.time.TimeCalculator
 import io.buszi.kitchenlab.feature.dough.model.ActiveTimerUi
+import io.buszi.kitchenlab.feature.dough.overview.BakesToShopFor
 import io.buszi.kitchenlab.feature.dough.model.DoughHomeTab
 import io.buszi.kitchenlab.feature.dough.model.DoughHomeUiState
 import kotlin.test.AfterTest
@@ -62,6 +63,7 @@ class DoughHomeViewModelTest {
             },
             planRepository = FakePlanRepository(plans),
             photoRepository = photos,
+            bakesToShopFor = BakesToShopFor(FakePlanRepository(plans), FakePantryRepository(), PlannerRegistry(emptyList())),
             timeCalculator = TimeCalculator(
                 clock = object : Clock { override fun now() = now },
                 timeZoneProvider = { TimeZone.UTC },

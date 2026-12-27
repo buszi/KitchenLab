@@ -62,6 +62,7 @@ class HomeViewModel(
             comingUp = later.sortedBy { it.startsAt }.groupBy { timeCalculator.toLocal(it.startsAt).date }.values.map { it.toDay(now) },
             past = past.sortedByDescending { it.at },
             toBuyCount = open.sumOf { it.ingredientCount - it.checkedCount },
+            hasIngredientsAtHome = open.any { it.hasIngredientsAtHome },
             appUpdate = update,
             syncFailedSince = if (sync.isOverdue(now)) sync.lastSyncedAt ?: sync.connectedAt else null,
         )

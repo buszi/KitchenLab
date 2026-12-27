@@ -144,6 +144,7 @@ internal fun PlanDetailContent(
                                 onOpenPortion = { openPortion = it },
                                 onCheckedChange = { id, checked -> onEvent(PlanDetailEvent.CheckIngredient(id, checked)) },
                                 onAddItem = { isAddingItem = true },
+                                onAtHomeChange = { nameKey, isAtHome -> onEvent(PlanDetailEvent.SetAtHome(nameKey, isAtHome)) },
                                 onRemoveItem = { id -> onEvent(PlanDetailEvent.RemoveItem(id)) },
                                 modifier = pageModifier,
                             )

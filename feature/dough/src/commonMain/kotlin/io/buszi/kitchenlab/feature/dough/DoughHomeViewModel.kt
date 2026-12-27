@@ -21,6 +21,8 @@ import io.buszi.kitchenlab.feature.dough.model.DoughHomeTab
 import io.buszi.kitchenlab.feature.dough.model.DoughHomeUiState
 import io.buszi.kitchenlab.feature.dough.model.PlannerCardUi
 import io.buszi.kitchenlab.feature.dough.model.SavedPlanCardUi
+import io.buszi.kitchenlab.feature.dough.overview.BakeShopping
+import io.buszi.kitchenlab.feature.dough.overview.BakesToShopFor
 import io.buszi.respawn.respawnMutableStateFlow
 import kotlin.math.ceil
 import kotlin.time.Duration.Companion.minutes
@@ -43,6 +45,7 @@ class DoughHomeViewModel(
     private val textResolver: TextResolver,
     private val planRepository: PlanRepository,
     photoRepository: PhotoRepository,
+    bakesToShopFor: BakesToShopFor,
     timeCalculator: TimeCalculator,
     @Provided sessionTracker: FermentationSessionTracker,
 ) : ViewModel() {
@@ -57,7 +60,7 @@ class DoughHomeViewModel(
         query,
         selectedCategory,
         planners.filterNotNull(),
-        combine(planRepository.observePlans(), photoRepository.observeBakePictures(), ::Pair),
+        combine(planRepository.observePlans(), photoRepository.observeBakePictures(), bakesToShopFor.observe(), ::Triple),
         combine(sessionTracker.activeSessions, timeCalculator.everyMinute(), ::activeTimers),
         ::createState,
     ).combine(mutableSelection) { state, selection ->
@@ -125,10 +128,10 @@ class DoughHomeViewModel(
         query: String,
         category: PlannerCategory?,
         planners: List<LocalizedPlanner>,
-        plansWithPictures: Pair<List<SavedPlanSummary>, DishPictures>,
+        plansWithDetails: Triple<List<SavedPlanSummary>, DishPictures, List<BakeShopping>>,
         activeTimers: List<ActiveTimerUi>,
     ): DoughHomeUiState {
-        val (plans, pictures) = plansWithPictures
+        val (plans, pictures, toShopFor) = plansWithDetails
         val search = SearchQuery(query)
         val plannersById = planners.associateBy { it.descriptor.id }
         val (activePlans, savedPlans) = plans
@@ -136,12 +139,13 @@ class DoughHomeViewModel(
             .filter { search.matches(it.title, plannersById[it.plannerId]?.title.orEmpty()) }
             .map {
                 val planner = plannersById[it.plannerId]
+                val shopping = toShopFor.find { shopping -> shopping.bake.id == it.id }?.toBuy
                 SavedPlanCardUi(
                     id = it.id,
                     title = it.title,
                     summary = planner?.descriptor?.describePlan(it.configJson) ?: planner?.title.orEmpty(),
-                    checkedCount = it.checkedCount,
-                    ingredientCount = it.ingredientCount,
+                    checkedCount = shopping?.count { item -> item.isChecked } ?: it.checkedCount,
+                    ingredientCount = shopping?.size ?: it.ingredientCount,
                     route = planner?.descriptor?.planRoute(it.id, showTimeline = it.targetBakeAt != null),
                     bakeAt = it.targetBakeAt,
                     category = planner?.descriptor?.category ?: PlannerCategory.OTHER,

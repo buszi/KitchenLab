@@ -9,6 +9,7 @@ import io.buszi.kitchenlab.core.model.result.CookingResult
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 
 internal class FakePlanRepository(
     private val plans: Flow<List<SavedPlanSummary>> = emptyFlow(),
@@ -18,7 +19,7 @@ internal class FakePlanRepository(
     override fun observePlans() = plans
     override fun observeFinishedBakes() = finishedBakes
     override fun observeLastBakeWithResult(planId: String): Flow<SavedPlanSummary?> = error("Not used")
-    override fun observePlan(planId: String): Flow<SavedPlan?> = savedPlans.getValue(planId)
+    override fun observePlan(planId: String): Flow<SavedPlan?> = savedPlans[planId] ?: flowOf(null)
     override suspend fun createPlan(draft: PlanDraft): String = error("Not used")
     override suspend fun updatePlan(plan: SavedPlan) = error("Not used")
     override suspend fun startBake(planId: String, bakeAt: Instant) = error("Not used")

@@ -205,6 +205,7 @@ Registers two planners sharing `:core:pizza`:
 * Classics come from `:core:<category>`. The user can change them, restore them, and add sets of their own, for use in any plan of the category. Plans keep copies, so changing a set only affects the plan it was opened from.
 * Pizza classics, with grams for one ball: Margherita (75 g San Marzano tomatoes, 80 g Fior di Latte), Marinara, Diavola, Capricciosa and Quattro formaggi. Sources are in `PizzaToppings`. A pan needs as much as one ball for every 600 cm².
 * **Shopping list:** the toppings of all balls or pans added up, plus items added by hand. The dough's ingredients and toppings marked as always at home (`isStaple`, such as oil or oregano) aren't on it. Only a bake's list can be ticked, by the user or the assistant. When toppings change, a tick stays unless more is needed than before.
+* **Always at home (`PantryRepository`):** the user can take an ingredient off the shopping lists of all plans and bakes for good, such as spelt flour, and put it back when it runs out. The list is only filtered when it is shown, so no plan changes, and the same goes for the progress on cards, Home's shopping list, what is shared and what the assistant sees. An ingredient is the same if it has the same key or name (`PantryItem.isSameAs`, ignoring case and spaces). An item added by hand is always listed, because the user wants to buy it this time, and the archive shows everything.
 * **Sharing the list:** a button next to it opens Android's share menu with plain text for notes apps such as Google Keep: one item per line (`Fior di latte – 320 g`), the plan's title as the subject, and no list marks. Keep has no import format, but its *Show checkboxes* turns every line into an item. What is ticked is left out.
 
 ### 5.3 Focaccia Module (`:feature:focaccia`)
@@ -318,7 +319,7 @@ The first tab of the bottom bar, where the app opens. It shows only what is acti
 * **Coming up:** what starts later, grouped by the day it **starts**, since that is when there is something to do: a dough baked on Saturday can start on Friday. A recipe starts at its planned time.
 * **How did it turn out?** What should have been ready at least an hour ago but wasn't finished in the app. Until then it stays under *Now*.
 * **What can't be read** is listed by its time, without steps, and can't be opened if its planner is no longer in the app.
-* **Shopping list:** one for everything that isn't over yet, opened from a card that says how many things are left to buy. It is grouped by bake and recipe, in the planned size, and shows what wasn't ticked when it was opened. Ticking ticks it in the bake or recipe itself. Ticked ones stay on the list until it is closed, so that a mistake can be undone. The same ingredient of two dishes stays two rows, because names are free text and units differ. All that is still to buy can be shared at once, as in 5.2 C.
+* **Shopping list:** one for everything that isn't over yet, opened from a card that says how many things are left to buy. It is grouped by bake and recipe, in the planned size, and shows what wasn't ticked when it was opened. Ticking ticks it in the bake or recipe itself. Ticked ones stay on the list until it is closed, so that a mistake can be undone. The same ingredient of two dishes stays two rows, because names are free text and units differ. All that is still to buy can be shared at once, as in 5.2 C. What the user always has at home (5.2 C) is in a folded part below, and can be marked and put back there for bakes and recipes alike. The list stays open to them for that even when nothing is left to buy. A recipe still shows such ingredients, but doesn't count or share them.
 * **Opening:** an item opens on top of Home, so back returns there. The same bake or recipe can then be open in its own section too. Each copy has a state of its own, and finishing or deleting it in one place closes it in the other.
 * **Updates of the app** are offered here.
 
@@ -343,7 +344,7 @@ The first tab of the bottom bar, where the app opens. It shows only what is acti
 
 * **Whose data:** the phone stays the source of truth and works fully offline. Features keep using the same repositories.
 * **Server:** Ktor with JetBrains Exposed on one SQLite file, and a photo folder. The queries avoid anything only SQLite has, so that Postgres stays possible.
-* **Documents:** each plan, bake, recipe, planned recipe, topping set, own tag and photo is a JSON document that the server stores without understanding it, so new app fields need no server update. A plan's document has its shopping list, a planned recipe's its ticks, and a recipe's the ids of its tags, both built-in and own. The built-in tags themselves aren't synced, because every installation adds them with the same ids. Neither are running timers.
+* **Documents:** each plan, bake, recipe, planned recipe, topping set, own tag, photo and ingredient marked as always at home is a JSON document that the server stores without understanding it, so new app fields need no server update. A plan's document has its shopping list, a planned recipe's its ticks, and a recipe's the ids of its tags, both built-in and own. The built-in tags themselves aren't synced, because every installation adds them with the same ids. Neither are running timers.
 * **API:** send changes, get changes since a revision, upload and download a photo, check status, and for the trash list, bring back and delete for good. The status also says when the last daily copy was made. The models are in `:core:syncmodel`. Every call needs a key (`Authorization: Bearer`), except `/health`, and each key has data of its own, so the test app never touches the real app's. A photo has a fixed address and never changes.
 * **Revisions:** the server gives every change a revision, and those decide the order, never the clocks of devices. A change says which device made it and which revision it was based on, so the server notices when two devices changed the same item. For now the sender's version wins, and the other stays in the history.
 * **Formats:** a document has a format version. An app too old for it leaves it alone and doesn't overwrite it.
@@ -452,6 +453,10 @@ Use **AndroidX Room 3 KMP** (`androidx.room3`) with platform-native SQLite via `
    * `content: String` (its document, as in section 5.10)
    * `deletedAtEpochMillis: Long`
    * `isWithParent: Boolean` (a photo deleted together with its bake or planned recipe, so not an item of its own)
+13. `PantryItemEntity` (an ingredient marked as always at home, added in version 10)
+   * `id: String` (UUID)
+   * `nameKey: String` (localization key, or the name typed by the user) and `name: String` (as it was shown when it was marked)
+   * `isAtHome: Boolean` (false once it is put back. The row stays, so that putting back isn't a deletion, which would need the trash)
 
 Built-in tags that are missing are added whenever the database is opened. Planned recipes have no tags.
 

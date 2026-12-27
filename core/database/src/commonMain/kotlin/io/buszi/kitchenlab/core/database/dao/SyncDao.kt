@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Upsert
+import io.buszi.kitchenlab.core.database.entity.PantryItemEntity
 import io.buszi.kitchenlab.core.database.entity.PhotoEntity
 import io.buszi.kitchenlab.core.database.entity.PlanWithIngredients
 import io.buszi.kitchenlab.core.database.entity.PlannedRecipeWithChecks
@@ -19,7 +20,7 @@ import io.buszi.kitchenlab.core.database.sync.DatabaseSnapshot
 interface SyncDao {
     /** Everything that is synced, as it was at one moment. */
     @Transaction
-    suspend fun snapshot() = DatabaseSnapshot(plans(), toppingSets(), recipes(), plannedRecipes(), ownTags(), photos())
+    suspend fun snapshot() = DatabaseSnapshot(plans(), toppingSets(), recipes(), plannedRecipes(), ownTags(), photos(), pantryItems())
 
     @Transaction
     @Query("SELECT * FROM saved_plan")
@@ -38,6 +39,9 @@ interface SyncDao {
 
     @Query("SELECT * FROM tag WHERE builtInKey IS NULL")
     suspend fun ownTags(): List<TagEntity>
+
+    @Query("SELECT * FROM pantry_item")
+    suspend fun pantryItems(): List<PantryItemEntity>
 
     @Query("SELECT * FROM photo")
     suspend fun photos(): List<PhotoEntity>
@@ -59,6 +63,9 @@ interface SyncDao {
 
     @Query("SELECT * FROM tag WHERE id = :id AND builtInKey IS NULL")
     suspend fun ownTag(id: String): TagEntity?
+
+    @Query("SELECT * FROM pantry_item WHERE id = :id")
+    suspend fun pantryItem(id: String): PantryItemEntity?
 
     @Query("SELECT * FROM photo WHERE id = :id")
     suspend fun photo(id: String): PhotoEntity?

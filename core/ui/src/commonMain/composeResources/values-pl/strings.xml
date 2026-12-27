@@ -72,4 +72,7 @@
     <string name="photo_delete_confirm">Usuń</string>
     <string name="last_result">Ostatnio: %1$s</string>
     <string name="open_changed">Otwórz dzisiejszą wersję</string>
+    <string name="at_home_title">Zawsze w domu</string>
+    <string name="at_home_add">%1$s: zawsze w domu</string>
+    <string name="at_home_remove">%1$s: przywróć na listę</string>
 </resources>

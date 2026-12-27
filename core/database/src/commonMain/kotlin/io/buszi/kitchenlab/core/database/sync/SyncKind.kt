@@ -12,6 +12,9 @@ enum class SyncKind(val key: String, val formatVersion: Int) {
     TAG("tag", 1),
     TOPPING_SET("topping_set", 1),
 
+    /** Never deleted, only turned off. */
+    PANTRY_ITEM("pantry_item", 1),
+
     /** Saved plans and bakes. */
     PLAN("plan", 1),
     RECIPE("recipe", 1),

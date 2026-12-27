@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.core.database.sync
 
 import io.buszi.kitchenlab.core.database.entity.PlanIngredientEntity
+import io.buszi.kitchenlab.core.database.sync.document.PantryItemDocument
 import io.buszi.kitchenlab.core.database.sync.document.PhotoDocument
 import io.buszi.kitchenlab.core.database.sync.document.PlanDocument
 import io.buszi.kitchenlab.core.database.sync.document.PlanIngredientDocument
@@ -33,6 +34,8 @@ internal fun DatabaseSnapshot.toSyncItems(): List<SyncItem> =
         item(SyncKind.PLAN, plan.id, document)
     } + toppingSets.map {
         item(SyncKind.TOPPING_SET, it.id, ToppingSetDocument(it.category, it.name, it.toppingsJson))
+    } + pantryItems.map {
+        item(SyncKind.PANTRY_ITEM, it.id, PantryItemDocument(it.nameKey, it.name, it.isAtHome))
     } + ownTags.map {
         item(SyncKind.TAG, it.id, TagDocument(it.name.orEmpty(), it.createdAtEpochMillis))
     } + recipes.map { (recipe, tags) ->

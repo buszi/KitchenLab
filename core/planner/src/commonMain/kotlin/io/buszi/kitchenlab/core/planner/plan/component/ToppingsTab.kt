@@ -16,7 +16,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +46,8 @@ import io.buszi.kitchenlab.core.planner.resources.shopping_hint
 import io.buszi.kitchenlab.core.planner.resources.shopping_progress
 import io.buszi.kitchenlab.core.planner.resources.topping_add
 import io.buszi.kitchenlab.core.planner.resources.topping_remove
+import io.buszi.kitchenlab.core.ui.component.AtHomeButton
+import io.buszi.kitchenlab.core.ui.component.AtHomeHeader
 import io.buszi.kitchenlab.core.ui.component.ButtonIcon
 import io.buszi.kitchenlab.core.ui.component.IngredientRow
 import io.buszi.kitchenlab.core.ui.component.ListSegment
@@ -75,6 +81,7 @@ internal fun ToppingsTab(
     onOpenPortion: (index: Int) -> Unit,
     onCheckedChange: (id: String, checked: Boolean) -> Unit,
     onAddItem: () -> Unit,
+    onAtHomeChange: (nameKey: String, isAtHome: Boolean) -> Unit,
     onRemoveItem: (id: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -126,6 +133,7 @@ internal fun ToppingsTab(
                                 isKnown = item.nameKey in plan.names,
                                 batch = batch,
                                 onCheckedChange = { checked: Boolean -> onCheckedChange(item.id, checked) }.takeIf { plan.isBaking },
+                                onAlwaysAtHome = { onAtHomeChange(item.nameKey, true) }.takeUnless { isReadOnly },
                                 onRemove = { onRemoveItem(item.id) }.takeUnless { isReadOnly },
                             )
                         }
@@ -141,6 +149,39 @@ internal fun ToppingsTab(
             ) {
                 ButtonIcon(CoreRes.drawable.ic_add)
                 Text(stringResource(Res.string.topping_add))
+            }
+        }
+        Unfold(plan.atHome.isNotEmpty()) { AtHomeItems(plan, onPutBack = { onAtHomeChange(it, false) }) }
+    }
+}
+
+/** What the user always has, with how much of it is needed. */
+@Composable
+private fun AtHomeItems(plan: PlanDetailUiState.Ready, onPutBack: (nameKey: String) -> Unit) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.padding(top = 12.dp)) {
+        AtHomeHeader(plan.atHome.size, isOpen, { isOpen = it }, Modifier.testTag("at_home_header"))
+        Unfold(isOpen) {
+            SegmentedList(Modifier.padding(top = 4.dp)) {
+                plan.atHome.forEachIndexed { index, item ->
+                    key(item.id) {
+                        ListSegment(index, plan.atHome.size) {
+                            val tag = if (item.nameKey in plan.names) item.nameKey else "ingredient_custom"
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IngredientRow(
+                                    name = plan.nameOf(item.nameKey),
+                                    amount = amountText(item),
+                                    checked = false,
+                                    onCheckedChange = null,
+                                    modifier = Modifier.weight(1f),
+                                    icon = plan.look.iconOf(item.nameKey),
+                                    contentPadding = PaddingValues(start = Spacing.cardPadding, top = 8.dp, bottom = 8.dp),
+                                )
+                                AtHomeButton(isAtHome = true, plan.nameOf(item.nameKey), { onPutBack(item.nameKey) }, Modifier.testTag("${tag}_put_back"))
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -209,6 +250,7 @@ private fun SegmentedListScope.PortionCard(
  * Only items added by hand can be removed here. The others follow from the pizzas.
  *
  * @param onCheckedChange null in a saved plan, which is only a template, and in a finished bake.
+ * @param onAlwaysAtHome null in a finished bake.
  * @param onRemove null in a finished bake.
  */
 @Composable
@@ -219,6 +261,7 @@ private fun ShoppingRow(
     isKnown: Boolean,
     batch: DoughBatch?,
     onCheckedChange: ((Boolean) -> Unit)?,
+    onAlwaysAtHome: (() -> Unit)?,
     onRemove: (() -> Unit)?,
 ) {
     val tag = if (isKnown) item.nameKey else "ingredient_custom"
@@ -231,8 +274,11 @@ private fun ShoppingRow(
             modifier = Modifier.weight(1f).testTag(tag),
             supportingText = if (item.portionCount > 0) forPortionsText(batch, item.portionCount) else null,
             icon = icon,
-            contentPadding = PaddingValues(horizontal = Spacing.cardPadding, vertical = 8.dp),
+            contentPadding = PaddingValues(start = Spacing.cardPadding, top = 8.dp, end = if (onRemove == null) Spacing.cardPadding else 0.dp, bottom = 8.dp),
         )
+        if (!item.isAddedByHand && onAlwaysAtHome != null) {
+            AtHomeButton(isAtHome = false, name, { onAlwaysAtHome() }, Modifier.testTag("${tag}_at_home"))
+        }
         if (item.isAddedByHand && onRemove != null) {
             IconButton(onClick = onRemove, shapes = IconButtonDefaults.shapes(), modifier = Modifier.testTag("${tag}_remove")) {
                 Icon(
@@ -248,25 +294,25 @@ private fun ShoppingRow(
 @PreviewLightDark
 @Composable
 private fun ToppingsTabPreview() {
-    PreviewSurface { ToppingsTab(previewPlan(PreviewDoughConfig()), {}, { _, _ -> }, {}, {}, Modifier.padding(16.dp)) }
+    PreviewSurface { ToppingsTab(previewPlan(PreviewDoughConfig()), {}, { _, _ -> }, {}, { _, _ -> }, {}, Modifier.padding(16.dp)) }
 }
 
 @PreviewLightDark
 @Composable
 private fun SavedPlanToppingsPreview() {
     val plan = previewPlan(PreviewDoughConfig(), isBaking = false)
-    PreviewSurface { ToppingsTab(plan, {}, { _, _ -> }, {}, {}, Modifier.padding(16.dp)) }
+    PreviewSurface { ToppingsTab(plan, {}, { _, _ -> }, {}, { _, _ -> }, {}, Modifier.padding(16.dp)) }
 }
 
 @PreviewLightDark
 @Composable
 private fun ArchivedToppingsPreview() {
-    PreviewSurface { ToppingsTab(previewArchivedBake, {}, { _, _ -> }, {}, {}, Modifier.padding(16.dp)) }
+    PreviewSurface { ToppingsTab(previewArchivedBake, {}, { _, _ -> }, {}, { _, _ -> }, {}, Modifier.padding(16.dp)) }
 }
 
 @PreviewLightDark
 @Composable
 private fun NothingToBuyPreview() {
     val plan = previewPlan(PreviewDoughConfig.twoPans).copy(shoppingList = emptyList())
-    PreviewSurface { ToppingsTab(plan, {}, { _, _ -> }, {}, {}, Modifier.padding(16.dp)) }
+    PreviewSurface { ToppingsTab(plan, {}, { _, _ -> }, {}, { _, _ -> }, {}, Modifier.padding(16.dp)) }
 }

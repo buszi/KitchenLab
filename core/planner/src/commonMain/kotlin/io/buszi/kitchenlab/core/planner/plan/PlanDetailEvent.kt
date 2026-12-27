@@ -14,6 +14,9 @@ sealed interface PlanDetailEvent {
      */
     data class AddItem(val name: String, val grams: Double) : PlanDetailEvent
 
+    /** Takes an ingredient off all shopping lists, because the user always has it, or puts it back. */
+    data class SetAtHome(val nameKey: String, val isAtHome: Boolean) : PlanDetailEvent
+
     data class RemoveItem(val id: String) : PlanDetailEvent
 
     /** @property portion index of the pizza or pan. */

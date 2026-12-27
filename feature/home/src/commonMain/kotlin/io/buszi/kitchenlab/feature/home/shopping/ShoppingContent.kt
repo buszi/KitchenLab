@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -25,6 +26,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -34,6 +39,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
+import io.buszi.kitchenlab.core.ui.component.AtHomeButton
+import io.buszi.kitchenlab.core.ui.component.AtHomeHeader
 import io.buszi.kitchenlab.core.ui.component.EmptyState
 import io.buszi.kitchenlab.core.ui.component.IngredientRow
 import io.buszi.kitchenlab.core.ui.component.LazyListSegment
@@ -59,6 +66,7 @@ import io.buszi.kitchenlab.feature.home.resources.shopping_done
 import io.buszi.kitchenlab.feature.home.resources.shopping_done_hint
 import io.buszi.kitchenlab.feature.home.resources.shopping_for
 import io.buszi.kitchenlab.feature.home.resources.shopping_title
+import io.buszi.kitchenlab.feature.home.shopping.model.AtHomeUi
 import io.buszi.kitchenlab.feature.home.shopping.model.ShoppingUiState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -70,6 +78,7 @@ import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 internal fun ShoppingContent(
     uiState: ShoppingUiState,
     onCheckedChange: (itemId: String, ingredientId: String, isChecked: Boolean) -> Unit,
+    onAtHomeChange: (itemId: String, ingredientId: String, isAtHome: Boolean) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -91,19 +100,25 @@ internal fun ShoppingContent(
     ) { insets ->
         when {
             uiState.isLoading -> Unit
-            uiState.groups.isEmpty() -> EmptyState(
+            uiState.groups.isEmpty() && uiState.atHome.isEmpty() -> EmptyState(
                 icon = painterResource(CoreRes.drawable.ic_check),
                 title = stringResource(Res.string.shopping_done),
                 modifier = Modifier.padding(insets).testTag("shopping_done"),
                 hint = stringResource(Res.string.shopping_done_hint),
             )
-            else -> Groups(uiState.groups, onCheckedChange, insets)
+            else -> Groups(uiState, onCheckedChange, onAtHomeChange, insets)
         }
     }
 }
 
 @Composable
-private fun Groups(groups: List<HomeShoppingUi>, onCheckedChange: (String, String, Boolean) -> Unit, insets: PaddingValues) {
+private fun Groups(
+    uiState: ShoppingUiState,
+    onCheckedChange: (String, String, Boolean) -> Unit,
+    onAtHomeChange: (String, String, Boolean) -> Unit,
+    insets: PaddingValues,
+) {
+    var isAtHomeOpen by rememberSaveable { mutableStateOf(false) }
     val direction = LocalLayoutDirection.current
     Box(Modifier.fillMaxSize().padding(top = insets.calculateTopPadding()), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -115,28 +130,63 @@ private fun Groups(groups: List<HomeShoppingUi>, onCheckedChange: (String, Strin
             ),
         ) {
             var count = 0
-            for (group in groups) {
+            if (uiState.groups.isEmpty()) {
+                item(key = "shopping_done") {
+                    Text(stringResource(Res.string.shopping_done), itemMotion().padding(vertical = 20.dp).testTag("shopping_done"), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+            for (group in uiState.groups) {
                 val first = count
                 count += group.ingredients.size
                 item(key = group.itemId) { GroupTitle(group, itemMotion()) }
                 itemsIndexed(group.ingredients, key = { _, item -> "${group.itemId}/${item.id}" }) { index, item ->
                     LazyListSegment(index, group.ingredients.size, isDone = item.isChecked) {
-                        IngredientRow(
-                            name = item.name,
-                            amount = item.texts.amount,
-                            checked = item.isChecked,
-                            onCheckedChange = { onCheckedChange(group.itemId, item.id, it) },
-                            modifier = Modifier.testTag("shopping_item_${first + index}"),
-                            supportingText = item.texts.note.ifEmpty { null },
-                            icon = item.icon,
-                            contentPadding = PaddingValues(horizontal = Spacing.cardPadding, vertical = 8.dp),
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IngredientRow(
+                                name = item.name,
+                                amount = item.texts.amount,
+                                checked = item.isChecked,
+                                onCheckedChange = { onCheckedChange(group.itemId, item.id, it) },
+                                modifier = Modifier.weight(1f).testTag("shopping_item_${first + index}"),
+                                supportingText = item.texts.note.ifEmpty { null },
+                                icon = item.icon,
+                                contentPadding = PaddingValues(start = Spacing.cardPadding, top = 8.dp, end = if (item.canBeAtHome) 0.dp else Spacing.cardPadding, bottom = 8.dp),
+                            )
+                            if (item.canBeAtHome) {
+                                AtHomeButton(isAtHome = false, item.name, { onAtHomeChange(group.itemId, item.id, true) }, Modifier.testTag("shopping_item_${first + index}_at_home"))
+                            }
+                        }
                     }
                 }
             }
+            if (uiState.atHome.isNotEmpty()) {
+                item(key = "at_home") {
+                    AtHomeHeader(uiState.atHome.size, isAtHomeOpen, { isAtHomeOpen = it }, itemMotion().padding(top = 12.dp, bottom = 4.dp).testTag("at_home_header"))
+                }
+            }
+            if (isAtHomeOpen) atHomeItems(uiState.atHome, onPutBack = { onAtHomeChange(it.itemId, it.ingredient.id, false) })
         }
     }
 }
+
+private fun LazyListScope.atHomeItems(items: List<AtHomeUi>, onPutBack: (AtHomeUi) -> Unit) =
+    itemsIndexed(items, key = { _, item -> "at_home/${item.itemId}/${item.ingredient.id}" }) { index, item ->
+        LazyListSegment(index, items.size) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IngredientRow(
+                    name = item.ingredient.name,
+                    amount = item.ingredient.texts.amount,
+                    checked = false,
+                    onCheckedChange = null,
+                    modifier = Modifier.weight(1f).testTag("at_home_item_$index"),
+                    supportingText = item.itemTitle,
+                    icon = item.ingredient.icon,
+                    contentPadding = PaddingValues(start = Spacing.cardPadding, top = 8.dp, bottom = 8.dp),
+                )
+                AtHomeButton(isAtHome = true, item.ingredient.name, { onPutBack(item) }, Modifier.testTag("at_home_item_${index}_put_back"))
+            }
+        }
+    }
 
 @Composable
 private fun GroupTitle(group: HomeShoppingUi, modifier: Modifier = Modifier) {
@@ -180,11 +230,11 @@ private fun ShoppingPreview() {
         HomeShoppingUi("1", "Friday Napoletana", previewNow, PreviewLook(PlannerCategory.PIZZA), listOf(cheese, cheese.copy(id = "2", name = "Ham", isChecked = true))),
         HomeShoppingUi("2", "Barley with squash", previewNow, PreviewLook(PlannerCategory.PASTA), listOf(garlic)),
     )
-    PreviewSurface { ShoppingContent(ShoppingUiState(isLoading = false, groups), { _, _, _ -> }, {}) }
+    PreviewSurface { ShoppingContent(ShoppingUiState(isLoading = false, groups, listOf(AtHomeUi("2", "Barley with squash", garlic.copy(id = "3", name = "Olive oil")))), { _, _, _ -> }, { _, _, _ -> }, {}) }
 }
 
 @PreviewLightDark
 @Composable
 private fun NothingToBuyPreview() {
-    PreviewSurface { ShoppingContent(ShoppingUiState(isLoading = false), { _, _, _ -> }, {}) }
+    PreviewSurface { ShoppingContent(ShoppingUiState(isLoading = false), { _, _, _ -> }, { _, _, _ -> }, {}) }
 }

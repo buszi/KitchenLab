@@ -15,4 +15,7 @@ interface HomeItemSource {
 
     /** Ticks an ingredient of an item of this source, on its own screen too. */
     suspend fun setIngredientChecked(itemId: String, ingredientId: String, isChecked: Boolean)
+
+    /** Takes an ingredient of an item off all shopping lists, because the user always has it, or puts it back. */
+    suspend fun setAtHome(itemId: String, ingredientId: String, isAtHome: Boolean)
 }

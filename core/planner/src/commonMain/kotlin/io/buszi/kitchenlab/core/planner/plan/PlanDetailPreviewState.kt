@@ -42,6 +42,7 @@ internal fun previewPlan(config: DoughConfig, isBaking: Boolean = true): PlanDet
         shoppingList = shoppingList(toppings, config.toppingScales).plus(config.shopping).mapIndexed { index, item ->
             ShoppingItemUi(item.nameKey, item.nameKey, item.amountGrams, isChecked = index == 0, toppings.countWith(item.nameKey), isAddedByHand = false, gramsPerPiece(item.nameKey))
         } + ShoppingItemUi("drinks", "Lemonade", 0.0, isChecked = false, portionCount = 0, isAddedByHand = true),
+        atHome = listOf(ShoppingItemUi("oil", "Olive oil", 28.0, isChecked = false, portionCount = 4, isAddedByHand = false)),
         timer = if (isBaking) PlanTimer.READY else PlanTimer.UNAVAILABLE,
         isBaking = isBaking,
         look = PlanLook(if (config is PreviewEggDoughConfig) PlannerCategory.PASTA else PlannerCategory.PIZZA, CoreRes.drawable.ic_flour, doughStepIcons + doughIngredientIcons),
@@ -71,6 +72,7 @@ internal val previewArchivedBake: PlanDetailUiState.Ready
             steps = bake.steps.map { it.copy(status = PrepTimelineStatus.COMPLETED, progress = null) },
             timer = PlanTimer.UNAVAILABLE,
             isBaking = false,
+            atHome = emptyList(),
             archived = ArchivedUi(Instant.parse("2026-12-26T18:00:00Z"), CookingResult(4, "Less yeast next time")),
         )
     }

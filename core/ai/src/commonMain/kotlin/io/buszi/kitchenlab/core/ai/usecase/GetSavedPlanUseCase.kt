@@ -5,6 +5,7 @@ import io.buszi.kitchenlab.core.ai.model.PlanStep
 import io.buszi.kitchenlab.core.ai.model.PlanToppings
 import io.buszi.kitchenlab.core.ai.model.rounded
 import io.buszi.kitchenlab.core.ai.model.toCalculation
+import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
 import io.buszi.kitchenlab.core.math.dough.DoughPlanner
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
@@ -12,8 +13,8 @@ import org.koin.core.annotation.Factory
 
 /** Tells how a saved plan's dough is made, how long each step takes and, while it is being baked, when it starts. */
 @Factory
-class GetSavedPlanUseCase(planRepository: PlanRepository, private val registry: PlannerRegistry) {
-    private val reader = PlanChecklistReader(planRepository, registry)
+class GetSavedPlanUseCase(planRepository: PlanRepository, pantryRepository: PantryRepository, private val registry: PlannerRegistry) {
+    private val reader = PlanChecklistReader(planRepository, pantryRepository, registry)
 
     /**
      * @param planTitleOrId part of the title is enough. Among plans with the same title, the last changed one is used.

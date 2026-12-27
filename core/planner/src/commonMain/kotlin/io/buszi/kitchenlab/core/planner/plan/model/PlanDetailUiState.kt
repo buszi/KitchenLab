@@ -19,6 +19,8 @@ sealed interface PlanDetailUiState {
      * @property dough what to weigh out.
      * @property portions what goes on each pizza or pan, scaled to its size. Empty for a dough without toppings.
      * @property toppingSets everything the user can choose for a pizza or pan, not scaled.
+     * @property shoppingList what to buy. In the archive, everything that was needed.
+     * @property atHome what isn't on [shoppingList] because the user always has it.
      * @property names the names of toppings, topping sets and steps by their keys. Those typed by the user aren't in it.
      * @property steps chronological; empty without a [config].
      * @property isBaking whether this is a bake that isn't finished, so there is something to tick.
@@ -36,6 +38,7 @@ sealed interface PlanDetailUiState {
         val portions: List<ToppingSet>,
         val toppingSets: List<ToppingSetUi>,
         val shoppingList: List<ShoppingItemUi>,
+        val atHome: List<ShoppingItemUi> = emptyList(),
         val names: Map<String, String>,
         val steps: List<TimelineStepUi>,
         val timer: PlanTimer,

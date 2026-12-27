@@ -1,14 +1,15 @@
 package io.buszi.kitchenlab.core.ai.usecase
 
 import io.buszi.kitchenlab.core.ai.model.PlanChecklist
+import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
 import org.koin.core.annotation.Factory
 
 /** Checks an ingredient of a bake off, or back on, and returns the updated list. Saved plans are templates without ticks. */
 @Factory
-class UpdateIngredientCheckedUseCase(private val planRepository: PlanRepository, registry: PlannerRegistry) {
-    private val reader = PlanChecklistReader(planRepository, registry)
+class UpdateIngredientCheckedUseCase(private val planRepository: PlanRepository, pantryRepository: PantryRepository, registry: PlannerRegistry) {
+    private val reader = PlanChecklistReader(planRepository, pantryRepository, registry)
 
     /**
      * @param ingredientName part of the name is enough. If it is listed twice, both change.

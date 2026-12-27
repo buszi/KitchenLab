@@ -153,7 +153,7 @@ private fun Items(uiState: HomeUiState, onOpen: (NavKey) -> Unit, onOpenSync: ()
             fullWidthItem("now") { PartTitle(stringResource(Res.string.home_now), itemMotion(), CoreRes.drawable.ic_schedule, spaceAbove = 8.dp) }
             items(uiState.current, key = { it.item.id }) { CurrentCard(it, uiState.now, dates, onOpen, itemMotion()) }
         }
-        if (uiState.toBuyCount > 0) {
+        if (uiState.toBuyCount > 0 || uiState.hasIngredientsAtHome) {
             fullWidthItem("shopping") { ShoppingCard(uiState.toBuyCount, { onOpen(ShoppingRoute) }, itemMotion().growsInto(ShoppingRoute)) }
         }
         if (uiState.comingUp.isNotEmpty()) {

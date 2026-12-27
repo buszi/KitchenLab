@@ -1173,7 +1173,7 @@ New doughs for the dough section, without new features. The phase stays open: ea
 
 ### Task 24.7: Bread Planner (`:feature:bread`)
 
-* \[ \] **Task 24.7 Complete**
+* \[x\] **Task 24.7 Complete**
 * **Scope:** the calculator, saved plan, shopping list, timer and archive.
 * **Acceptance Criteria:**
   * In EN and PL, a plan with spelt and seeds and one without them survive a restart, can be baked and archived, come back from the trash, and sync.

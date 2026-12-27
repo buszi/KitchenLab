@@ -110,7 +110,7 @@ fun CalculatorScaffold(
         }
     }
     if (yeastDough != null) {
-        FermentationSheet(isFermentationOpen, yeastDough.fermentation, onEvent, totalHoursPresets, onDismiss = { isFermentationOpen = false })
+        FermentationSheet(isFermentationOpen, yeastDough, onEvent, totalHoursPresets, onDismiss = { isFermentationOpen = false })
     }
     if (isSaveOpen) {
         SavePlanDialog(

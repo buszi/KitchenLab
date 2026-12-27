@@ -164,4 +164,10 @@
     <string name="cook_delete_title">Delete this cooking?</string>
     <string name="cook_delete_message">You can bring it back from the trash in Settings for 90 days, but not its timer. Your saved plans stay as they are.</string>
     <string name="cook_archived_delete_message">You can bring it back from the trash in Settings for 90 days, with its rating, note and photos. Your saved plans stay as they are.</string>
+    <string name="spelt">Spelt</string>
+    <string name="spelt_flour">Spelt flour (1850)</string>
+    <string name="seeds">Seeds</string>
+    <string name="sunflower_seeds">Sunflower seeds</string>
+    <string name="pumpkin_seeds">Pumpkin seeds</string>
+    <string name="only_first_rise_hint">Kneading and folding count too. The dough goes from the fridge straight into the oven.</string>
 </resources>

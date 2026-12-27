@@ -164,4 +164,10 @@
     <string name="cook_delete_title">Usunąć to gotowanie?</string>
     <string name="cook_delete_message">Gotowanie można przez 90 dni przywrócić z kosza w Ustawieniach, ale bez minutnika. Zapisane plany się nie zmienią.</string>
     <string name="cook_archived_delete_message">Gotowanie, jego ocenę, notatkę i zdjęcia można przez 90 dni przywrócić z kosza w Ustawieniach. Zapisane plany się nie zmienią.</string>
+    <string name="spelt">Orkisz</string>
+    <string name="spelt_flour">Mąka orkiszowa (1850)</string>
+    <string name="seeds">Ziarna</string>
+    <string name="sunflower_seeds">Ziarna słonecznika</string>
+    <string name="pumpkin_seeds">Pestki dyni</string>
+    <string name="only_first_rise_hint">Wyrabianie i składanie też się liczą. Z lodówki ciasto trafia prosto do piekarnika.</string>
 </resources>

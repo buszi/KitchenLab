@@ -1,0 +1,30 @@
+<resources>
+    <string name="planner_bread_title">Chleb</string>
+    <string name="planner_bread_subtitle">Pszenny z orkiszem · z garnka</string>
+    <string name="planner_bread_tags">chleb, bochenek, pszenny, orkisz, orkiszowy, pełnoziarnisty, ziarna, pestki, słonecznik, dynia, drożdże, garnek, żeliwny, ciasto</string>
+    <string name="calculator_title">Kalkulator chleba</string>
+    <string name="flour_total">Cała mąka</string>
+    <string name="loaves">Bochenki</string>
+    <string name="spelt_share">Orkisz w mące</string>
+    <string name="wheat_flour">Mąka pszenna (750)</string>
+    <string name="seeds_none">Bez</string>
+    <string name="seeds_sunflower">Słonecznik</string>
+    <string name="seeds_pumpkin">Dynia</string>
+    <string name="seeds_both">Oba</string>
+    <string name="seeds_amount">Ilość ziaren</string>
+    <string name="step_rest">Odstaw ciasto</string>
+    <string name="step_first_fold">Pierwsze składanie</string>
+    <string name="step_first_fold_with_oil">Pierwsze składanie, dodaj oliwę</string>
+    <string name="step_first_fold_with_seeds">Pierwsze składanie, dodaj ziarna</string>
+    <string name="step_first_fold_with_oil_and_seeds">Pierwsze składanie, dodaj oliwę i ziarna</string>
+    <string name="step_second_fold">Drugie składanie</string>
+    <string name="step_third_fold">Trzecie składanie</string>
+    <string name="step_shape">Uformuj chleb</string>
+    <string name="step_heat_oven">Rozgrzej piekarnik z garnkiem</string>
+    <string name="step_rest_short">Pauza</string>
+    <string name="step_first_fold_short">Złóż 1</string>
+    <string name="step_second_fold_short">Złóż 2</string>
+    <string name="step_third_fold_short">Złóż 3</string>
+    <string name="step_shape_short">Formuj</string>
+    <string name="step_heat_oven_short">Piec</string>
+</resources>

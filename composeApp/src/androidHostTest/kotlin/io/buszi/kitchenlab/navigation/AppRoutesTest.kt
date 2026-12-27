@@ -3,6 +3,7 @@ package io.buszi.kitchenlab.navigation
 import androidx.navigation3.runtime.NavKey
 import io.buszi.kitchenlab.core.model.ModelKoinModule
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
+import io.buszi.kitchenlab.feature.bread.BreadKoinModule
 import io.buszi.kitchenlab.feature.focaccia.FocacciaKoinModule
 import io.buszi.kitchenlab.feature.home.ShoppingRoute
 import io.buszi.kitchenlab.feature.pasta.PastaKoinModule
@@ -27,7 +28,7 @@ class AppRoutesTest {
     fun everyRouteCanBeSavedAndRestored() {
         val json = Json { serializersModule = appRoutes }
         val serializer = PolymorphicSerializer(NavKey::class)
-        val planners = koinApplication { modules(ModelKoinModule().module, PizzaKoinModule().module, FocacciaKoinModule().module, PastaKoinModule().module) }
+        val planners = koinApplication { modules(ModelKoinModule().module, PizzaKoinModule().module, FocacciaKoinModule().module, PastaKoinModule().module, BreadKoinModule().module) }
             .koin.get<PlannerRegistry>().planners
         assertTrue(planners.isNotEmpty())
 

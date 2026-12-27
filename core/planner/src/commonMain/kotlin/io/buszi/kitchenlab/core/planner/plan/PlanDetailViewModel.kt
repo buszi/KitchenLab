@@ -370,10 +370,13 @@ class PlanDetailViewModel(
         val DOUGH_KEYS = listOf(
             DoughIngredientKeys.FLOUR,
             DoughIngredientKeys.SEMOLINA,
+            DoughIngredientKeys.SPELT,
             DoughIngredientKeys.WATER,
             DoughIngredientKeys.SALT,
             DoughIngredientKeys.YEAST,
             DoughIngredientKeys.DOUGH_OIL,
+            DoughIngredientKeys.SUNFLOWER_SEEDS,
+            DoughIngredientKeys.PUMPKIN_SEEDS,
         ) + EggSize.entries.flatMap { listOf(it.wholeKey, it.yolkKey) }
     }
 }

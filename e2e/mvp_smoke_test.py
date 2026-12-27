@@ -20,6 +20,7 @@ NAPOLETANA = "planner_card_pizza_napoletana"
 TEGLIA = "planner_card_pizza_teglia"
 FOCACCIA = "planner_card_focaccia"
 PASTA = "planner_card_pasta"
+BREAD = "planner_card_bread"
 
 options = argparse.Namespace()
 
@@ -1289,6 +1290,9 @@ tags: dinner, vegetarian
     def check_egg_pasta(self, locale: str, summary: str, shopping: list[str]):
         app = self.app
         app.start_fresh(locale)
+        app.wait_for("category_chip_focaccia")
+        if not app.is_shown("category_chip_pasta"):
+            app.swipe_chips("category_chip_focaccia")
         app.tap("category_chip_pasta")
         app.wait_until_gone(NAPOLETANA)
         app.tap(PASTA)
@@ -1398,6 +1402,147 @@ tags: dinner, vegetarian
         app.tap("archive_card")
         app.expect_text("plan_title", title)
         app.expect_text("plan_batch", summary)
+        app.tap("btn_bake_again")
+        app.tap("btn_confirm_baking")
+        app.wait_for("btn_finish_bake")
+        app.expect_text("plan_title", title)
+
+    def test_bread_with_seeds_is_baked_in_english(self):
+        self.check_bread_with_seeds("en-US", "2 loaves", "Spelt flour (1850) – 198 g", "Sunflower seeds – 49.5 g", "Pumpkin seeds – 49.5 g")
+
+    def test_bread_with_seeds_is_baked_in_polish(self):
+        self.check_bread_with_seeds("pl-PL", "2 bochenki", "Mąka orkiszowa (1850) – 198 g", "Ziarna słonecznika – 49,5 g", "Pestki dyni – 49,5 g")
+
+    def test_plain_bread_is_baked_in_english(self):
+        self.check_plain_bread("en-US", "1 loaf")
+
+    def test_plain_bread_is_baked_in_polish(self):
+        self.check_plain_bread("pl-PL", "1 bochenek")
+
+    def check_bread_with_seeds(self, locale: str, loaves: str, *shopping: str):
+        app = self.app
+        app.start_fresh(locale)
+        app.tap("category_chip_bread")
+        app.wait_until_gone(NAPOLETANA)
+        app.tap(BREAD)
+        self.save_bread_screenshot("calculator", locale)
+        for tag, grams in {"flour": "702 g", "spelt": "198 g", "water": "675 g", "oil": "27 g", "salt": "18 g"}.items():
+            app.expect_text(f"result_{tag}_grams", grams)
+        app.expect_text("result_yeast_grams", "3.5 g" if locale == "en-US" else "3,5 g")
+        self.assertFalse(app.is_shown("result_seeds_grams"))
+        app.tap("stepper_loaves_plus")
+        app.expect_text("stepper_loaves_value", "2")
+        app.tap("seeds_both")
+        app.expect_text("result_seeds_grams", "99 g")
+        app.scroll_to("seeds_value")
+        self.save_bread_screenshot("calculator-seeds", locale)
+
+        # There is no final rise, and time for the folds is kept.
+        app.scroll_in("calculator_inputs", "fermentation_card")
+        app.tap("fermentation_card")
+        app.wait_for("stepper_first_rise_value")
+        self.assertFalse(app.is_shown("stepper_final_rise_value"))
+        self.save_bread_screenshot("fermentation", locale)
+        app.tap("stepper_first_rise_minus")
+        app.wait_until(lambda: app.attribute("stepper_first_rise_minus", "enabled") == "false", "the shortest first rise")
+        app.tap("stepper_first_rise_plus")
+        app.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        app.wait_until_gone("stepper_first_rise_value")
+        app.return_after_process_death()
+        app.expect_text("result_seeds_grams", "99 g")
+        self.check_bread(locale, "Sunday bread", loaves, list(shopping))
+
+    def check_plain_bread(self, locale: str, loaves: str):
+        app = self.app
+        app.start_fresh(locale)
+        app.tap(BREAD)
+        app.tap("spelt_preset_0")
+        app.expect_text("result_flour_grams", "900 g")
+        self.assertFalse(app.is_shown("result_spelt_grams"))
+        self.check_bread(locale, "White bread", loaves, [])
+
+    def save_bread_screenshot(self, name: str, locale: str):
+        if options.screenshots:
+            self.app.save_screenshot(options.screenshots / f"bread-{name}-{locale}.png")
+
+    def check_bread(self, locale: str, title: str, loaves: str, shopping: list[str]):
+        """The plan open in the calculator is saved, baked and archived, and comes back from the trash."""
+        app = self.app
+        is_english = locale == "en-US"
+        summary = f"{loaves} · 75%"
+        bake = "Bake" if is_english else "Pieczenie"
+        batch = app.text("result_batch")
+        self.assertRegex(batch, rf"^{loaves} × [\d,\s]+ g$")
+        self.save_plan(title)
+        app.expect_text("plan_batch", batch)
+        self.assertFalse(app.is_shown("portion_0"))
+        if shopping:
+            self.assertEqual(shopping, app.shared_lines())
+        else:
+            app.wait_for("shopping_hint")
+        self.save_bread_screenshot(f"plan-{title}", locale)
+        app.restart()
+        app.tap("home_tab_plans")
+        app.expect_text("saved_plan_summary", summary)
+        app.tap("saved_plan_card")
+        app.expect_text("plan_title", title)
+        app.tap("tab_dough")
+        app.wait_for("ingredient_flour")
+        self.assertEqual(bool(shopping), app.is_shown("ingredient_spelt"))
+        self.save_bread_screenshot(f"dough-{title}", locale)
+
+        app.tap("btn_start_baking")
+        app.expect_text("stepper_bake_hour_value", "17:30")
+        app.tap("btn_confirm_baking")
+        app.wait_for("btn_finish_bake")
+        self.assertRegex(app.text("plan_schedule"), rf"^Start \S+ 08:00 · {bake} \S+ 17:30$")
+        app.wait_for("step_mix_dough")
+        self.save_bread_screenshot(f"baking-{title}", locale)
+        app.scroll_to("step_heat_oven_bread")
+        self.save_bread_screenshot(f"baking-end-{title}", locale)
+        app.scroll_to("btn_start_live_timer")
+        app.tap("btn_start_live_timer")
+        app.tap(ALLOW_BUTTON)
+        app.wait_until(lambda: "PROMOTED_ONGOING" in app.notifications(), "the Live Update")
+        app.tap("btn_stop_live_timer")
+        app.wait_for("btn_start_live_timer")
+        if shopping:
+            app.tap("tab_toppings")
+            app.tap("ingredient_spelt")
+            app.wait_until(lambda: app.attribute("ingredient_spelt", "checked") == "true", "it to be ticked")
+        app.restart()
+        self.assertRegex(app.text("active_plan_bake_time"), rf"^{bake} .+, 17:30$")
+        self.save_bread_screenshot(f"home-{title}", locale)
+        app.tap("active_plan_card")
+        self.finish("btn_finish_bake", rating=5, note="Crisp crust")
+
+        # The archived one and its plan are deleted and brought back.
+        app.tap("btn_open_archive")
+        app.expect_text("archive_summary", summary)
+        app.tap("archive_card")
+        app.expect_text("result_note", "Crisp crust")
+        app.tap("btn_delete_plan")
+        app.tap("btn_confirm_delete")
+        app.wait_for("archive_empty")
+        app.tap("btn_back")
+        app.tap("saved_plan_card")
+        app.tap("btn_delete_plan")
+        app.tap("btn_confirm_delete")
+        app.wait_until_gone("saved_plan_card")
+        self.open_trash()
+        self.assertEqual([title, title], self.trash_names())
+        for left in (1, 0):
+            app.tap("trash_item_name")
+            app.tap("btn_bring_back")
+            app.wait_until(lambda: len(self.trash_names()) == left, f"{left} items to be left")
+        app.tap("btn_back")
+        app.tap("btn_back")
+        app.tap("section_dough")
+        app.tap("home_tab_plans")
+        app.expect_text("saved_plan_summary", summary)
+        app.tap("btn_open_archive")
+        app.tap("archive_card")
+        app.expect_text("plan_batch", batch)
         app.tap("btn_bake_again")
         app.tap("btn_confirm_baking")
         app.wait_for("btn_finish_bake")

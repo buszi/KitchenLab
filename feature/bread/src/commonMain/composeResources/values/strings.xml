@@ -1,0 +1,30 @@
+<resources>
+    <string name="planner_bread_title">Bread</string>
+    <string name="planner_bread_subtitle">Wheat and spelt · baked in a pot</string>
+    <string name="planner_bread_tags">bread, loaf, loaves, wheat, spelt, whole grain, seeds, sunflower, pumpkin, yeast, pot, dutch oven, dough</string>
+    <string name="calculator_title">Bread calculator</string>
+    <string name="flour_total">All flour</string>
+    <string name="loaves">Loaves</string>
+    <string name="spelt_share">Spelt in the flour</string>
+    <string name="wheat_flour">Wheat flour (750)</string>
+    <string name="seeds_none">None</string>
+    <string name="seeds_sunflower">Sunflower</string>
+    <string name="seeds_pumpkin">Pumpkin</string>
+    <string name="seeds_both">Both</string>
+    <string name="seeds_amount">Amount of seeds</string>
+    <string name="step_rest">Let the dough rest</string>
+    <string name="step_first_fold">First fold</string>
+    <string name="step_first_fold_with_oil">First fold, add the oil</string>
+    <string name="step_first_fold_with_seeds">First fold, add the seeds</string>
+    <string name="step_first_fold_with_oil_and_seeds">First fold, add the oil and seeds</string>
+    <string name="step_second_fold">Second fold</string>
+    <string name="step_third_fold">Third fold</string>
+    <string name="step_shape">Shape the bread</string>
+    <string name="step_heat_oven">Heat the oven with the pot</string>
+    <string name="step_rest_short">Rest</string>
+    <string name="step_first_fold_short">Fold 1</string>
+    <string name="step_second_fold_short">Fold 2</string>
+    <string name="step_third_fold_short">Fold 3</string>
+    <string name="step_shape_short">Shape</string>
+    <string name="step_heat_oven_short">Oven</string>
+</resources>

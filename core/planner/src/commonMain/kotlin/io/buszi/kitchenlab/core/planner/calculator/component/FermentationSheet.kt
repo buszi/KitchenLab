@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.buszi.kitchenlab.core.math.dough.YeastDoughConfig
 import io.buszi.kitchenlab.core.math.yeast.FermentationProfile
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorEvent
 import io.buszi.kitchenlab.core.planner.calculator.CalculatorEvent.UpdateFermentation
@@ -26,6 +27,7 @@ import io.buszi.kitchenlab.core.planner.resources.first_rise
 import io.buszi.kitchenlab.core.planner.resources.ic_cold
 import io.buszi.kitchenlab.core.planner.resources.ic_proof
 import io.buszi.kitchenlab.core.planner.resources.ic_rise
+import io.buszi.kitchenlab.core.planner.resources.only_first_rise_hint
 import io.buszi.kitchenlab.core.planner.resources.rises_hint
 import io.buszi.kitchenlab.core.planner.resources.temperature
 import io.buszi.kitchenlab.core.planner.resources.temperature_fridge
@@ -54,23 +56,24 @@ import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 @Composable
 internal fun FermentationSheet(
     isOpen: Boolean,
-    profile: FermentationProfile,
+    config: YeastDoughConfig<*>,
     onEvent: (CalculatorEvent) -> Unit,
     totalHoursPresets: List<Double>,
     onDismiss: () -> Unit,
 ) {
     KitchenLabSheet(isOpen, onDismiss) {
-        FermentationSheetContent(profile, onEvent, totalHoursPresets)
+        FermentationSheetContent(config, onEvent, totalHoursPresets)
     }
 }
 
 @Composable
 private fun FermentationSheetContent(
-    profile: FermentationProfile,
+    config: YeastDoughConfig<*>,
     onEvent: (CalculatorEvent) -> Unit,
     totalHoursPresets: List<Double>,
     modifier: Modifier = Modifier,
 ) {
+    val profile = config.fermentation
     SheetContent(
         icon = painterResource(CoreRes.drawable.ic_schedule),
         title = stringResource(Res.string.total_time),
@@ -91,7 +94,7 @@ private fun FermentationSheetContent(
                 onStep = { sign -> onEvent(UpdateFermentation { it.withTotalHours(it.totalHours + sign) }) },
                 testTag = "stepper_total_hours",
                 icon = CoreRes.drawable.ic_schedule,
-                canDecrease = profile.coldHours > 0,
+                canDecrease = profile.coldHours > config.minColdHours,
                 canIncrease = profile.totalHours < FermentationProfile.TOTAL_HOURS.endInclusive,
             )
         }
@@ -103,20 +106,22 @@ private fun FermentationSheetContent(
                 onStep = { sign -> onEvent(UpdateFermentation { it.stepFirstRise(by = sign * 0.5) }) },
                 testTag = "stepper_first_rise",
                 icon = Res.drawable.ic_rise,
-                canDecrease = profile.firstRiseHours > FermentationProfile.MIN_RISE_HOURS,
-                canIncrease = profile.coldHours > 0,
+                canDecrease = profile.firstRiseHours > config.minFirstRiseHours,
+                canIncrease = profile.coldHours > config.minColdHours,
             )
-            Stepper(
-                label = Res.string.final_rise,
-                value = hoursText(profile.finalRiseHours),
-                onStep = { sign -> onEvent(UpdateFermentation { it.stepFinalRise(by = sign * 0.5) }) },
-                testTag = "stepper_final_rise",
-                icon = Res.drawable.ic_proof,
-                canDecrease = profile.finalRiseHours > FermentationProfile.MIN_RISE_HOURS,
-                canIncrease = profile.coldHours > 0,
-            )
+            if (profile.hasFinalRise) {
+                Stepper(
+                    label = Res.string.final_rise,
+                    value = hoursText(profile.finalRiseHours),
+                    onStep = { sign -> onEvent(UpdateFermentation { it.stepFinalRise(by = sign * 0.5) }) },
+                    testTag = "stepper_final_rise",
+                    icon = Res.drawable.ic_proof,
+                    canDecrease = profile.finalRiseHours > FermentationProfile.MIN_RISE_HOURS,
+                    canIncrease = profile.coldHours > config.minColdHours,
+                )
+            }
         }
-        Hint(stringResource(Res.string.rises_hint))
+        Hint(stringResource(if (profile.hasFinalRise) Res.string.rises_hint else Res.string.only_first_rise_hint))
         RollingText(
             text = stringResource(Res.string.time_left_for_fridge, hoursText(profile.coldHours)),
             modifier = Modifier.testTag("fridge_hours"),
@@ -187,5 +192,12 @@ private fun RowScope.Stepper(
 @PreviewLightDark
 @Composable
 private fun FermentationSheetPreview() {
-    PreviewSurface { FermentationSheetContent(PreviewDoughConfig().fermentation, {}, listOf(8.0, 24.0, 48.0, 72.0)) }
+    PreviewSurface { FermentationSheetContent(PreviewDoughConfig(), {}, listOf(8.0, 24.0, 48.0, 72.0)) }
+}
+
+@PreviewLightDark
+@Composable
+private fun FermentationSheetWithoutFinalRisePreview() {
+    val fermentation = FermentationProfile(totalHours = 9.5, firstRiseHours = 2.5, finalRiseHours = 0.0)
+    PreviewSurface { FermentationSheetContent(PreviewDoughConfig(fermentation = fermentation), {}, listOf(6.0, 9.5, 12.0, 24.0)) }
 }

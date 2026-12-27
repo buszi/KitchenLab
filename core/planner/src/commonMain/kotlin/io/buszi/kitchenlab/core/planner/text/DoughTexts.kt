@@ -8,8 +8,10 @@ import io.buszi.kitchenlab.core.planner.resources.eggs_l
 import io.buszi.kitchenlab.core.planner.resources.eggs_m
 import io.buszi.kitchenlab.core.planner.resources.flour
 import io.buszi.kitchenlab.core.planner.resources.olive_oil
+import io.buszi.kitchenlab.core.planner.resources.pumpkin_seeds
 import io.buszi.kitchenlab.core.planner.resources.salt
 import io.buszi.kitchenlab.core.planner.resources.semolina
+import io.buszi.kitchenlab.core.planner.resources.spelt_flour
 import io.buszi.kitchenlab.core.planner.resources.step_bake
 import io.buszi.kitchenlab.core.planner.resources.step_bake_short
 import io.buszi.kitchenlab.core.planner.resources.step_bulk_rise
@@ -30,6 +32,7 @@ import io.buszi.kitchenlab.core.planner.resources.step_ripen_biga
 import io.buszi.kitchenlab.core.planner.resources.step_ripen_biga_short
 import io.buszi.kitchenlab.core.planner.resources.step_shape_balls
 import io.buszi.kitchenlab.core.planner.resources.step_shape_balls_short
+import io.buszi.kitchenlab.core.planner.resources.sunflower_seeds
 import io.buszi.kitchenlab.core.planner.resources.water
 import io.buszi.kitchenlab.core.planner.resources.yeast_manual
 import io.buszi.kitchenlab.core.planner.resources.yolks_l
@@ -40,6 +43,7 @@ import org.jetbrains.compose.resources.getString
 private val texts = mapOf(
     DoughIngredientKeys.FLOUR to Res.string.flour,
     DoughIngredientKeys.SEMOLINA to Res.string.semolina,
+    DoughIngredientKeys.SPELT to Res.string.spelt_flour,
     EggSize.M.wholeKey to Res.string.eggs_m,
     EggSize.M.yolkKey to Res.string.yolks_m,
     EggSize.L.wholeKey to Res.string.eggs_l,
@@ -48,6 +52,8 @@ private val texts = mapOf(
     DoughIngredientKeys.SALT to Res.string.salt,
     DoughIngredientKeys.YEAST to Res.string.yeast_manual,
     DoughIngredientKeys.DOUGH_OIL to Res.string.olive_oil,
+    DoughIngredientKeys.SUNFLOWER_SEEDS to Res.string.sunflower_seeds,
+    DoughIngredientKeys.PUMPKIN_SEEDS to Res.string.pumpkin_seeds,
     DoughIngredientKeys.TOPPING_OIL to Res.string.olive_oil,
     DoughStepKeys.MIX_BIGA to Res.string.step_mix_biga,
     DoughStepKeys.RIPEN_BIGA to Res.string.step_ripen_biga,
@@ -78,9 +84,9 @@ private val shortStepTitles = mapOf(
  * The name behind an ingredient or step key stored with a plan. Anything else was typed by the user and is
  * returned as is.
  *
- * @param ownTexts the planner's own keys, such as its toppings.
+ * @param ownTexts the planner's own keys, such as its toppings, and common ones it calls something else.
  */
 suspend fun loadDoughText(key: String, ownTexts: Map<String, StringResource> = emptyMap()): String =
-    (texts[key] ?: ownTexts[key])?.let { getString(it) } ?: key
+    (ownTexts[key] ?: texts[key])?.let { getString(it) } ?: key
 
 suspend fun loadShortStepTitle(key: String): String = shortStepTitles[key]?.let { getString(it) } ?: key

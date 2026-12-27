@@ -154,7 +154,7 @@ class AppDriver:
         """Taps one after another without waiting for the app in between."""
         taps = []
         for tag in tags:
-            left, top, right, bottom = map(int, re.findall(r"\d+", self.attribute(tag, "bounds")))
+            _, top, _, bottom = map(int, re.findall(r"\d+", self.attribute(tag, "bounds")))
             taps.append(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
         self.adb("shell", "; ".join(taps))
 
@@ -204,6 +204,13 @@ class AppDriver:
         left, right = str(width // 6), str(width * 5 // 6)
         start, end = (right, left) if to == "next" else (left, right)
         self.adb("shell", "input", "swipe", start, str(height * 3 // 4), end, str(height * 3 // 4), "250")
+
+    def swipe_chips(self, chip: str):
+        """Moves a row of chips to its end."""
+        _, top, _, bottom = map(int, re.findall(r"\d+", self.attribute(chip, "bounds")))
+        width = int(self.adb("shell", "wm", "size").split()[-1].split("x")[0])
+        y = str((top + bottom) // 2)
+        self.adb("shell", "input", "swipe", str(width * 5 // 6), y, str(width // 6), y, "250")
 
     def back_until(self, tag: str):
         """Goes back until something shows, since the first time may only hide the keyboard."""

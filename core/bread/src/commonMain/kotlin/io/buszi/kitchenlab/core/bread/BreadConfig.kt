@@ -23,6 +23,9 @@ data class BreadConfig(val input: BreadInput = BreadInput()) : YeastDoughConfig<
     override val fermentation: FermentationProfile get() = input.fermentation
     override val yeastPercentOverride: Double? get() = input.yeastPercentOverride
 
+    override val minFirstRiseHours: Double get() = BreadInput.MIN_FIRST_RISE_HOURS
+    override val minColdHours: Double get() = BreadInput.MIN_FRIDGE_HOURS
+
     /** Kneaded in the morning and baked in the afternoon. */
     override val usualBakeTime: LocalTime get() = LocalTime(17, 30)
 

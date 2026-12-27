@@ -103,21 +103,59 @@ class SyncTest(AppTest):
         app.tap("ingredient_eggs_l")
         self.connect()
         self.wait_for_kinds({"plan": 4})
-        before = self.pasta_screens()
+        before = self.dough_screens(("Orecchiette", "Lasagne", "Tagliatelle"))
         documents = self.server.documents()
 
         app.start_fresh(locale)
         self.connect()
         app.wait_until(lambda: app.is_shown("btn_sync_now") and app.attribute("btn_sync_now", "enabled") == "true", "the first sync to end", 30)
-        self.assertEqual(before, self.pasta_screens())
+        self.assertEqual(before, self.dough_screens(("Orecchiette", "Lasagne", "Tagliatelle")))
         self.sync_now()
         self.assertEqual(documents, self.server.documents())
 
-    def pasta_screens(self) -> list[list[str]]:
+    def test_bread_comes_back_in_english(self):
+        self.check_bread("en-US")
+
+    def test_bread_comes_back_in_polish(self):
+        self.check_bread("pl-PL")
+
+    def check_bread(self, locale: str):
+        """A plain one, and one with seeds that is being baked."""
+        app = self.app
+        app.start_fresh(locale)
+        app.tap("planner_card_bread")
+        app.tap("spelt_preset_0")
+        self.save_plan("White bread")
+        app.tap("btn_back")
+        app.tap("home_tab_create")
+        app.tap("planner_card_bread")
+        app.tap("stepper_loaves_plus")
+        app.tap("seeds_both")
+        self.save_plan("Seeded bread")
+        app.tap("btn_start_baking")
+        app.tap("btn_confirm_baking")
+        app.wait_for("btn_finish_bake")
+        app.tap("tab_toppings")
+        app.tap("ingredient_spelt")
+        self.connect()
+        self.wait_for_kinds({"plan": 3})
+        titles = ("White bread", "Seeded bread")
+        before = self.dough_screens(titles)
+        documents = self.server.documents()
+
+        app.start_fresh(locale)
+        self.connect()
+        app.wait_until(lambda: app.is_shown("btn_sync_now") and app.attribute("btn_sync_now", "enabled") == "true", "the first sync to end", 30)
+        self.assertEqual(before, self.dough_screens(titles))
+        self.sync_now()
+        self.assertEqual(documents, self.server.documents())
+
+    def dough_screens(self, titles: tuple[str, ...]) -> list[list[str]]:
+        """Every plan with its tabs, and the bake with one of three things ticked."""
         app = self.app
         found = []
         self.leave_to_section("section_dough")
-        for title in ("Orecchiette", "Lasagne", "Tagliatelle"):
+        for title in titles:
             app.tap("home_tab_plans")
             app.type("home_search_bar", title)
             app.expect_text("home_tab_plans_count", "1")

@@ -58,6 +58,7 @@ The app uses a **plugin-style modular architecture**. Adding a future culinary c
 :feature:pizza               // MVP plugin: Napoletana & Teglia alla Romana calculators + topping/ingredient planner
 :feature:focaccia            // Focaccia calculator
 :feature:pasta               // Pasta calculator
+:feature:bread               // Bread calculator
 :feature:recipes             // Written recipes: list, editor and recipe screen
 :core:syncmodel              // Models of the sync API, shared by the app and the server
 :server                      // Ktor server for backup and sync, a JVM application
@@ -152,7 +153,7 @@ interface PlannerDescriptor {
   * DoughLab's catalog & category filters.
   * Global search across titles, subtitles, categories, and localized tags (EN & PL).
   * AI tool discovery (`listAvailablePlanners`).
-* `:composeApp` aggregates all modules in one root `@Module(includes = [ModelKoinModule::class, DatabaseKoinModule::class, AiKoinModule::class, PlannerKoinModule::class, HomeKoinModule::class, DoughKoinModule::class, PizzaKoinModule::class, FocacciaKoinModule::class, PastaKoinModule::class, RecipesKoinModule::class])`. Adding another feature only requires adding its Koin module to `includes` and registering its routes and entries in `AppNavigation.kt`.
+* `:composeApp` aggregates all modules in one root `@Module(includes = [ModelKoinModule::class, DatabaseKoinModule::class, AiKoinModule::class, PlannerKoinModule::class, HomeKoinModule::class, DoughKoinModule::class, PizzaKoinModule::class, FocacciaKoinModule::class, PastaKoinModule::class, BreadKoinModule::class, RecipesKoinModule::class])`. Adding another feature only requires adding its Koin module to `includes` and registering its routes and entries in `AppNavigation.kt`.
 * Enable Koin compile-time safety (`arg("KOIN_CONFIG_CHECK", "true")` in KSP) to catch missing bindings at build time. The check runs per Gradle module, so a feature's `@Module` must list in `includes` the Koin modules of the `:core:*` modules it injects from.
 
 ---
@@ -243,6 +244,14 @@ One planner (`focaccia`) for a soft, very wet focaccia, using `:core:focaccia`:
 * **Fermentation:** 9.5 h in total by default, of which the first `2.5 h` (at least 2) at room temperature and at least 1 h in the fridge. The shaped loaf is baked straight from the fridge, so `finalRiseHours` is 0. Only bread allows that.
 * **Timeline (`BreadTimeline`):** knead 20 min, rest 25 min, three folds 30 min apart, shape 10 min, fridge, and heat the oven with the pot to 240 °C for the last 45 min in the fridge. The first fold adds the oil and seeds, and its key says which of them there are. It suggests baking at 17:30, so the day starts at 8:00.
 * **Shopping list:** spelt flour and seeds. There are no toppings.
+
+#### Bread planner (`:feature:bread`)
+
+One planner (`bread`) with the shared yeast calculator:
+
+* **Inputs:** all flour and loaves, the share of spelt, hydration, oil, salt and yeast, and the seeds, whose amount shows only if there are any.
+* **Fermentation:** no final rise, and limits from `YeastDoughConfig.minFirstRiseHours` and `minColdHours`, so that the folds and the oven always fit. Total times offered: 6, 9.5, 12 and 24 h.
+* **Names:** the common flour is called wheat flour (750) in a saved bread plan, since there are two. A planner's own names win over the common ones.
 
 #### Pasta planner (`:feature:pasta`)
 

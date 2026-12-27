@@ -52,7 +52,9 @@ import io.buszi.kitchenlab.core.planner.resources.result_hide_biga
 import io.buszi.kitchenlab.core.planner.resources.result_show_biga
 import io.buszi.kitchenlab.core.planner.resources.result_total
 import io.buszi.kitchenlab.core.planner.resources.salt
+import io.buszi.kitchenlab.core.planner.resources.seeds
 import io.buszi.kitchenlab.core.planner.resources.semolina
+import io.buszi.kitchenlab.core.planner.resources.spelt
 import io.buszi.kitchenlab.core.planner.resources.water
 import io.buszi.kitchenlab.core.planner.resources.yeast
 import io.buszi.kitchenlab.core.planner.resources.yolks
@@ -66,6 +68,7 @@ import io.buszi.kitchenlab.core.ui.resources.ic_egg
 import io.buszi.kitchenlab.core.ui.resources.ic_flour
 import io.buszi.kitchenlab.core.ui.resources.ic_oil
 import io.buszi.kitchenlab.core.ui.resources.ic_salt
+import io.buszi.kitchenlab.core.ui.resources.ic_seeds
 import io.buszi.kitchenlab.core.ui.resources.ic_water
 import io.buszi.kitchenlab.core.ui.resources.ic_yeast
 import io.buszi.kitchenlab.core.ui.theme.Spacing
@@ -151,12 +154,14 @@ private fun amounts(portion: DoughPortion): List<Amount> = with(MaterialTheme.co
     listOf(
         Amount(Res.string.flour, "flour", portion.flourGrams, primary, CoreRes.drawable.ic_flour),
         Amount(Res.string.semolina, "semolina", portion.semolinaGrams, tertiary, CoreRes.drawable.ic_flour),
+        Amount(Res.string.spelt, "spelt", portion.speltGrams, tertiary, CoreRes.drawable.ic_flour),
         Amount(Res.string.eggs, "eggs", portion.eggs?.wholeGrams ?: 0.0, secondary, CoreRes.drawable.ic_egg, portion.eggs?.whole),
         Amount(Res.string.yolks, "yolks", portion.eggs?.yolkGrams ?: 0.0, onSurfaceVariant, CoreRes.drawable.ic_egg, portion.eggs?.yolks),
         Amount(Res.string.water, "water", portion.waterGrams, secondary, CoreRes.drawable.ic_water),
         Amount(Res.string.olive_oil_short, "oil", portion.oilGrams, tertiary, CoreRes.drawable.ic_oil),
         Amount(Res.string.salt, "salt", portion.saltGrams, onSurfaceVariant, CoreRes.drawable.ic_salt),
         Amount(Res.string.yeast, "yeast", portion.yeastGrams, onSurface, CoreRes.drawable.ic_yeast),
+        Amount(Res.string.seeds, "seeds", portion.seedGrams, primary, CoreRes.drawable.ic_seeds),
     )
 }
 

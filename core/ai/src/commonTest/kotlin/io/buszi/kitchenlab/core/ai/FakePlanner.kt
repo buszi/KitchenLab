@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.core.ai
 
 import androidx.navigation3.runtime.NavKey
+import io.buszi.kitchenlab.core.bread.BreadConfig
 import io.buszi.kitchenlab.core.focaccia.FocacciaConfig
 import io.buszi.kitchenlab.core.math.dough.DoughConfig
 import io.buszi.kitchenlab.core.math.dough.DoughIngredientKeys
@@ -23,6 +24,7 @@ class FakePlanner(override val id: String, title: String, tags: String) : DoughP
     override val category = when (id) {
         FocacciaConfig.PLANNER_ID -> PlannerCategory.FOCACCIA
         PastaConfig.PLANNER_ID -> PlannerCategory.PASTA
+        BreadConfig.PLANNER_ID -> PlannerCategory.BREAD
         else -> PlannerCategory.PIZZA
     }
     override val titleRes = StringResource(title, title, emptySet())
@@ -38,6 +40,7 @@ class FakePlanner(override val id: String, title: String, tags: String) : DoughP
         UnleavenedConfig.plannerId -> UnleavenedConfig
         FocacciaConfig.PLANNER_ID -> FocacciaConfig.fromJson(configJson)
         PastaConfig.PLANNER_ID -> PastaConfig.fromJson(configJson)
+        BreadConfig.PLANNER_ID -> BreadConfig.fromJson(configJson)
         else -> PizzaConfig.fromJson(configJson)
     }
 
@@ -45,6 +48,7 @@ class FakePlanner(override val id: String, title: String, tags: String) : DoughP
 
     override suspend fun ingredientName(nameKey: String) = when (nameKey) {
         DoughIngredientKeys.FLOUR -> "Mąka"
+        DoughIngredientKeys.SPELT -> "Mąka orkiszowa (1850)"
         EggSize.L.wholeKey -> "Jajka (L)"
         PizzaToppingKeys.MARGHERITA -> "Margherita"
         PizzaIngredientKeys.BASIL -> "Świeża bazylia"

@@ -1180,7 +1180,7 @@ New doughs for the dough section, without new features. The phase stays open: ea
 
 ### Task 24.8: Bread in the Assistant (`:core:ai`)
 
-* \[ \] **Task 24.8 Complete**
+* \[x\] **Task 24.8 Complete**
 * **Scope:** the assistant reads a bread plan. It still creates only pizza and focaccia plans.
 * **Acceptance Criteria:**
   * Tests show that the description of a bread plan has both flours, the seeds, the yeast and the steps with the folds.

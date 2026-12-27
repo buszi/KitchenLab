@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
  * @property finalDough what to add to the biga, or the same as [total] when there is none.
  * @property hydrationPercent null for pasta, whose eggs can't be compared with water.
  * @property doughPerPanGrams how much dough each pan or dish gets, in the order they were given. Empty for others.
+ * @property doughPerLoafGrams the same for each loaf of bread.
  */
 @Serializable
 data class DoughCalculation(
@@ -20,6 +21,7 @@ data class DoughCalculation(
     val biga: DoughAmounts?,
     val finalDough: DoughAmounts,
     val doughPerPanGrams: List<Double>,
+    val doughPerLoafGrams: List<Double> = emptyList(),
 )
 
 internal fun DoughConfig.toCalculation(): DoughCalculation {
@@ -36,5 +38,6 @@ internal fun DoughConfig.toCalculation(): DoughCalculation {
             is DoughBatch.Dishes -> batch.gramsPerDish
             is DoughBatch.Balls, is DoughBatch.Loaves, is DoughBatch.Servings -> emptyList()
         }.map { it.rounded() },
+        doughPerLoafGrams = (batch as? DoughBatch.Loaves)?.run { List(count) { gramsPerLoaf.rounded() } }.orEmpty(),
     )
 }

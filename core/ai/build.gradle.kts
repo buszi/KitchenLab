@@ -16,6 +16,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(project(":core:pasta"))
+            implementation(project(":core:bread"))
             implementation(libs.kotlinx.coroutines.test)
         }
     }

@@ -43,8 +43,12 @@ class DescribeSavedPlanUseCase(
             if (dough.doughPerPanGrams.isNotEmpty()) {
                 appendLine("Dough for each ${if (plan.isCooked) "dish" else "pan"}: ${dough.doughPerPanGrams.joinToString { "${format(it)} g" }}")
             }
+            if (dough.doughPerLoafGrams.isNotEmpty()) {
+                appendLine("Dough for each loaf: ${dough.doughPerLoafGrams.joinToString { "${format(it)} g" }}")
+            }
             appendLine("To weigh for the whole dough: ${format(dough.total)}")
             if ((dough.total.eggs?.yolks ?: 0) > 0) appendLine("Each yolk comes from an egg of its own, which the shopping list counts too.")
+            if (dough.total.speltGrams > 0) appendLine("Both flours together: ${format(dough.total.flourGrams + dough.total.speltGrams)} g")
             dough.biga?.let {
                 appendLine("Biga, mixed first: ${format(it)}")
                 appendLine("Added to the ripe biga: ${format(dough.finalDough)}")
@@ -60,7 +64,9 @@ class DescribeSavedPlanUseCase(
                 if (plan.toppings.isEmpty()) "Shopping list, $ticks:"
                 else "Shopping list for all of them, $ticks. Dough ingredients and staples aren't on it:",
             )
-            getChecklist(planId).items.forEach { item ->
+            val items = getChecklist(planId).items
+            if (items.isEmpty()) appendLine("- nothing to buy")
+            items.forEach { item ->
                 val pieces = item.pieces
                 val amount = when {
                     pieces != null -> ": $pieces pieces"
@@ -103,12 +109,15 @@ class DescribeSavedPlanUseCase(
     }
 
     private fun format(amounts: DoughAmounts) = listOf(
-        "flour" to amounts.flourGrams,
+        (if (amounts.speltGrams > 0) "wheat flour" else "flour") to amounts.flourGrams,
+        "whole grain spelt flour" to amounts.speltGrams,
         "semolina" to amounts.semolinaGrams,
         "water" to amounts.waterGrams,
         "salt" to amounts.saltGrams,
         "fresh yeast" to amounts.freshYeastGrams,
         "olive oil" to amounts.oliveOilGrams,
+        "sunflower seeds" to amounts.sunflowerSeedGrams,
+        "pumpkin seeds" to amounts.pumpkinSeedGrams,
     ).filter { (_, grams) -> grams > 0 }.map { (name, grams) -> "$name ${format(grams)} g" }
         .plus(amounts.eggs?.let(::format).orEmpty())
         .joinToString()

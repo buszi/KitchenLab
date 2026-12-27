@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 /**
  * Ingredients to weigh out, rounded to 0.01 g. The yeast is fresh.
  *
- * @property flourGrams without the semolina.
+ * @property flourGrams without the semolina and spelt.
  * @property eggs null for a dough without them.
  */
 @Serializable
@@ -18,6 +18,9 @@ data class DoughAmounts(
     val oliveOilGrams: Double,
     val semolinaGrams: Double = 0.0,
     val eggs: EggAmounts? = null,
+    val speltGrams: Double = 0.0,
+    val sunflowerSeedGrams: Double = 0.0,
+    val pumpkinSeedGrams: Double = 0.0,
 )
 
 internal fun DoughPortion.toAmounts() = DoughAmounts(
@@ -28,4 +31,7 @@ internal fun DoughPortion.toAmounts() = DoughAmounts(
     oliveOilGrams = oilGrams.rounded(),
     semolinaGrams = semolinaGrams.rounded(),
     eggs = eggs?.toAmounts(),
+    speltGrams = speltGrams.rounded(),
+    sunflowerSeedGrams = sunflowerSeedGrams.rounded(),
+    pumpkinSeedGrams = pumpkinSeedGrams.rounded(),
 )

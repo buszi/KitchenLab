@@ -4,6 +4,9 @@ import io.buszi.kitchenlab.core.ai.FakePlanRepository
 import io.buszi.kitchenlab.core.ai.FakePlanner
 import io.buszi.kitchenlab.core.ai.UnleavenedConfig
 import io.buszi.kitchenlab.core.ai.fakeRegistry
+import io.buszi.kitchenlab.core.bread.BreadConfig
+import io.buszi.kitchenlab.core.bread.BreadInput
+import io.buszi.kitchenlab.core.bread.BreadSeeds
 import io.buszi.kitchenlab.core.focaccia.FocacciaConfig
 import io.buszi.kitchenlab.core.math.dough.Biga
 import io.buszi.kitchenlab.core.math.dough.EggSize
@@ -35,7 +38,7 @@ import kotlinx.datetime.TimeZone
 class DescribeSavedPlanUseCaseTest {
     private val repository = FakePlanRepository()
     private val bakeAt = Instant.parse("2026-12-25T18:00:00Z")
-    private val registry = PlannerRegistry(fakeRegistry.planners + FakePlanner(UnleavenedConfig.plannerId, "Plain", "plain") + FakePlanner(PastaConfig.PLANNER_ID, "Pasta", "egg"))
+    private val registry = PlannerRegistry(fakeRegistry.planners + FakePlanner(UnleavenedConfig.plannerId, "Plain", "plain") + FakePlanner(PastaConfig.PLANNER_ID, "Pasta", "egg") + FakePlanner(BreadConfig.PLANNER_ID, "Bread", "loaf"))
     private val describe = DescribeSavedPlanUseCase(
         getPlan = GetSavedPlanUseCase(repository, registry),
         getChecklist = GetSavedPlanChecklistUseCase(repository, registry),
@@ -173,5 +176,38 @@ class DescribeSavedPlanUseCaseTest {
         val text = describe(repository.createPlan(config.toDraft("Lasagne")))
         assertContains(text, "Whole dough: 562.5 g\nDough for each dish: 375 g, 187.5 g\n")
         for (word in pastaWords) assertFalse(word in text, word)
+    }
+
+    @Test
+    fun describesBreadWithBothFloursSeedsAndFolds() = runTest {
+        val config = BreadConfig(BreadInput(loaves = 2, seeds = BreadSeeds.BOTH, seedsPercent = 10.0, yeastPercentOverride = 0.4))
+        val planId = repository.createPlan(config.toDraft("Sunday bread"))
+        val bake = repository.startBake(planId, Instant.parse("2026-12-27T17:30:00Z"))!!
+        UpdateIngredientCheckedUseCase(repository, registry)(bake, "orkiszowa", checked = true)
+
+        val lines = describe(bake).lines()
+        assertContains(lines, "Whole dough: 1713.6 g, hydration 75%")
+        assertContains(lines, "Dough for each loaf: 856.8 g, 856.8 g")
+        assertContains(
+            lines,
+            "To weigh for the whole dough: wheat flour 702 g, whole grain spelt flour 198 g, water 675 g, salt 18 g, fresh yeast 3.6 g, " +
+                "olive oil 27 g, sunflower seeds 45 g, pumpkin seeds 45 g",
+        )
+        assertContains(lines, "Both flours together: 900 g")
+        assertContains(lines, "- Mąka orkiszowa (1850): 198 g, ticked")
+        assertContains(lines, "- ingredient_pumpkin_seeds: 45 g, not ticked")
+        assertContains(lines, "- Step step_first_fold_with_oil_and_seeds_bread: Sunday 2026-12-27 08:45 to Sunday 2026-12-27 09:15, 24 °C")
+        assertContains(lines, "- Step step_second_fold_bread: Sunday 2026-12-27 09:15 to Sunday 2026-12-27 09:45, 24 °C")
+        assertContains(lines, "- Step step_third_fold_bread: Sunday 2026-12-27 09:45 to Sunday 2026-12-27 10:20, 24 °C")
+        assertContains(lines, "- Step step_heat_oven_bread: Sunday 2026-12-27 16:45 to Sunday 2026-12-27 17:30, 240 °C")
+        assertFalse(lines.any { it.startsWith("Pizzas") || it.startsWith("Pans") || it.startsWith("Biga") })
+    }
+
+    @Test
+    fun describesPlainBreadWithoutSpeltOrSeeds() = runTest {
+        val text = describe(repository.createPlan(BreadConfig(BreadInput(speltPercent = 0.0)).toDraft("White bread")))
+        assertContains(text, "To weigh for the whole dough: flour 900 g, water 675 g")
+        assertContains(text, "Shopping list, which can be ticked only after \"Start baking\":\n- nothing to buy\nSteps:")
+        for (word in listOf("spelt", "seeds", "Both flours")) assertFalse(word in text, word)
     }
 }

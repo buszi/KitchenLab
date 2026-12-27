@@ -150,12 +150,14 @@ private fun TabContent(tab: DoughHomeTab, uiState: DoughHomeUiState, onOpen: (ro
     ) {
         when (tab) {
             DoughHomeTab.BAKING -> {
-                val timerRoute = uiState.activeTimer?.route
-                uiState.activeTimer?.let { timer ->
-                    fullWidthItem("active_timer") { ActiveTimerCard(timer, onOpen, itemMotion().growsInto(timerRoute, MaterialTheme.shapes.extraLarge)) }
+                for (timer in uiState.activeTimers) {
+                    fullWidthItem("active_timer_${timer.planId}") {
+                        ActiveTimerCard(timer, onOpen, itemMotion().growsInto(timer.route, MaterialTheme.shapes.extraLarge))
+                    }
                 }
-                // The timer's card opens the same bake, and only one of them can grow into it.
-                planCards(uiState.activePlans, onOpen, testTag = "active_plan_card", growsInto = { it.takeIf { it != timerRoute } })
+                val timerRoutes = uiState.activeTimers.map { it.route }
+                // A timer's card opens the same bake, and only one of them can grow into it.
+                planCards(uiState.activePlans, onOpen, testTag = "active_plan_card", growsInto = { it.takeIf { it !in timerRoutes } })
             }
             DoughHomeTab.PLANS -> planCards(uiState.savedPlans, onOpen, testTag = "saved_plan_card")
             DoughHomeTab.CREATE -> items(uiState.planners, key = { it.id }) { planner ->
@@ -169,7 +171,7 @@ private fun TabContent(tab: DoughHomeTab, uiState: DoughHomeUiState, onOpen: (ro
     }
 }
 
-/** What the tab shows above its list, with the rest of the screen left to [EmptyTab]. */
+/** Only the timer that changes next is shown, because more would leave no room for [EmptyTab]. */
 @Composable
 private fun EmptyTabContent(tab: DoughHomeTab, uiState: DoughHomeUiState, onOpen: (route: NavKey) -> Unit) {
     Column(
@@ -179,7 +181,7 @@ private fun EmptyTabContent(tab: DoughHomeTab, uiState: DoughHomeUiState, onOpen
             .padding(horizontal = Spacing.screenHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (tab == DoughHomeTab.BAKING) uiState.activeTimer?.let { ActiveTimerCard(it, onOpen) }
+        if (tab == DoughHomeTab.BAKING) uiState.activeTimers.firstOrNull()?.let { ActiveTimerCard(it, onOpen) }
         EmptyTab(tab, uiState, Modifier.weight(1f))
     }
 }
@@ -192,6 +194,7 @@ private fun ActiveTimerCard(timer: ActiveTimerUi, onOpen: (route: NavKey) -> Uni
         targetTemperature = timer.temperatureCelsius?.let { celsiusText(it) } ?: "–",
         onClick = { timer.route?.let(onOpen) },
         modifier = modifier.testTag("home_active_fermentation_card"),
+        title = timer.title,
     )
 }
 
@@ -219,7 +222,10 @@ private val previewState = DoughHomeUiState(
         PlannerCardUi("napoletana", "Pizza Napoletana", "55–75% hydr.", CoreRes.drawable.ic_flour, DoughHomeRoute, PlannerCategory.PIZZA),
         PlannerCardUi("teglia", "Teglia alla Romana", "Any pan · 80% hydr.", CoreRes.drawable.ic_flour, DoughHomeRoute, PlannerCategory.PIZZA),
     ),
-    activeTimer = ActiveTimerUi("In the fridge", remainingMinutes = 860, temperatureCelsius = 4.0, DoughHomeRoute),
+    activeTimers = listOf(
+        ActiveTimerUi("3", "Sunday bread", "First rise", remainingMinutes = 25, temperatureCelsius = 24.0, DoughHomeRoute),
+        ActiveTimerUi("2", "Sunday Teglia", "In the fridge", remainingMinutes = 860, temperatureCelsius = 4.0, DoughHomeRoute),
+    ),
     activePlans = listOf(
         SavedPlanCardUi("2", "Sunday Teglia", "2 pans · 80%", 9, 9, DoughHomeRoute, bakeAt = Instant.parse("2026-12-27T18:00:00Z"), PlannerCategory.FOCACCIA, CoreRes.drawable.ic_flour),
     ),
@@ -254,6 +260,6 @@ private fun DoughHomeResultsInOtherTabsPreview() {
 @PreviewLightDark
 @Composable
 private fun DoughHomeNothingBakingPreview() {
-    val uiState = previewState.copy(selectedTab = DoughHomeTab.BAKING, activeTimer = null, activePlans = emptyList())
+    val uiState = previewState.copy(selectedTab = DoughHomeTab.BAKING, activeTimers = emptyList(), activePlans = emptyList())
     PreviewSurface { DoughHomeContent(uiState, rememberTextFieldState(), {}, {}, {}) }
 }

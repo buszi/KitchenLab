@@ -9,7 +9,7 @@ import org.jetbrains.compose.resources.DrawableResource
  * @property categoryIcons the icon of the first planner of each category.
  * @property selectedCategory null shows everything.
  * @property activePlans plans being baked, the next to bake first. They aren't in [savedPlans].
- * @property activeTimer the plan being followed live, if any.
+ * @property activeTimers bakes being followed live, the next to change first.
  * @property isFiltered whether a search or category is hiding some of the content.
  */
 data class DoughHomeUiState(
@@ -21,7 +21,7 @@ data class DoughHomeUiState(
     val planners: List<PlannerCardUi> = emptyList(),
     val activePlans: List<SavedPlanCardUi> = emptyList(),
     val savedPlans: List<SavedPlanCardUi> = emptyList(),
-    val activeTimer: ActiveTimerUi? = null,
+    val activeTimers: List<ActiveTimerUi> = emptyList(),
     val isFiltered: Boolean = false,
 ) {
     /** How many items the tab has after filtering. */

@@ -2,12 +2,14 @@ package io.buszi.kitchenlab.core.model.session
 
 import kotlinx.coroutines.flow.StateFlow
 
-/** Follows one plan at a time and shows it outside of the app. Survives restarts. Call from the main thread. */
+/** Follows any number of bakes and shows them outside of the app. Survives restarts. Call from the main thread. */
 interface FermentationSessionTracker {
-    val activeSession: StateFlow<FermentationSession?>
+    /** At most one for each plan, in the order in which they were started. */
+    val activeSessions: StateFlow<List<FermentationSession>>
 
-    /** Replaces any running session. */
+    /** Replaces only a running session of the same plan. */
     fun start(session: FermentationSession)
 
-    fun stop()
+    /** Does nothing if the plan has no session. */
+    fun stop(planId: String)
 }

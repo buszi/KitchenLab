@@ -111,9 +111,24 @@ class AppDriver:
 
     def notifications(self) -> str:
         """The app's part of the notification dump."""
+        return "\n".join(self._notification_records())
+
+    def live_updates(self) -> int:
+        """How many of the app's notifications are Live Updates."""
+        return sum("PROMOTED_ONGOING" in record for record in self._notification_records())
+
+    def _notification_records(self) -> list[str]:
         dump = self.adb("shell", "dumpsys", "notification", "--noredact")
         records = dump.split("NotificationRecord(")[1:]
-        return "\n".join(record for record in records if f"pkg={self.package} " in record[:200])
+        return [record for record in records if f"pkg={self.package} " in record[:200]]
+
+    def tap_notification(self, text: str):
+        """Opens the notification whose title has a text the test has typed itself."""
+        self.adb("shell", "cmd", "statusbar", "expand-notifications")
+        query = {"using": "-android uiautomator", "value": f'new UiSelector().textContains("{text}")'}
+        found = []
+        self.wait_until(lambda: found.extend(self._call("POST", f"{self.session}/elements", query)) or found, f"the notification with {text}")
+        self._call("POST", f"{self.session}/element/{next(iter(found[-1].values()))}/click", {})
 
     # Elements
 

@@ -1189,6 +1189,21 @@ Every task updates SPEC.md, DESIGN.md and CLAUDE.md where they are affected.
 
 ---
 
+## Phase 25: Improvements From Daily Use
+
+Found while cooking with version 2.8.0.
+
+### Task 25.1: A Timer for Every Bake (`:core:model`, `:androidApp`, `:core:planner`, `:feature:dough`)
+
+* \[x\] **Task 25.1 Complete**
+* **Scope:** each active bake can have its own live timer at the same time, with its own notification and alarm.
+* **Acceptance Criteria:**
+  * Two bakes show two Live Updates and two timer cards on Home and in DoughLab. Each notification opens its own bake, and stopping one leaves the other running.
+  * Both timers survive a restart of the app.
+  * A timer started in 2.8.0 goes on after the update, without a second notification.
+
+---
+
 ## Later, Not Planned Yet
 
 * Search across both sections, and *Make it again* on Home with the best-rated bakes and recipes.

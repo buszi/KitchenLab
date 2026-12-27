@@ -10,10 +10,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.hours
 
-/** Keeps the Live Update in step with the session. Only runs when a stage changes; the system does the rest. */
+/** Keeps the Live Updates in step with the sessions. Only runs when a stage changes; the system does the rest. */
 class AndroidFermentationSessionTracker(
     private val store: SessionStore,
     private val notifier: SessionNotifier,
@@ -22,47 +23,59 @@ class AndroidFermentationSessionTracker(
 ) : FermentationSessionTracker {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private var refreshJob: Job? = null
 
-    private val mutableActiveSession = MutableStateFlow(store.load())
-    override val activeSession: StateFlow<FermentationSession?> = mutableActiveSession.asStateFlow()
+    /** By the id of the plan. */
+    private val refreshJobs = mutableMapOf<String, Job>()
+
+    private val mutableActiveSessions = MutableStateFlow(store.load())
+    override val activeSessions: StateFlow<List<FermentationSession>> = mutableActiveSessions.asStateFlow()
 
     override fun start(session: FermentationSession) {
-        store.save(session)
-        mutableActiveSession.value = session
-        refresh()
+        update(activeSessions.value.filter { it.planId != session.planId } + session)
+        store.setPinned(session.planId, true)
+        refresh(session.planId)
     }
 
-    override fun stop() {
-        refreshJob?.cancel()
-        store.clear()
-        mutableActiveSession.value = null
-        alarm.cancel()
-        notifier.cancelStage()
+    override fun stop(planId: String) {
+        refreshJobs.remove(planId)?.cancel()
+        update(activeSessions.value.filter { it.planId != planId })
+        alarm.cancel(planId)
+        notifier.cancelStage(planId)
     }
 
     /** The timer keeps running, but its Live Update isn't forced back on the user. */
-    fun onDismissed() {
-        store.isPinned = false
+    fun onDismissed(planId: String) = store.setPinned(planId, false)
+
+    /** Shows the current stage of every session and schedules the next ones. */
+    fun refresh(): Job {
+        notifier.cancelOldStage()
+        alarm.cancelOld()
+        // Started right away: an alarm that has just woken the app comes next, and must replace these, not the other way round.
+        val jobs = activeSessions.value.map { refresh(it.planId) }
+        return scope.launch { jobs.joinAll() }
     }
 
-    /** Shows the current stage and schedules the next one. */
-    fun refresh(isStageChange: Boolean = false): Job {
-        refreshJob?.cancel()
+    /** Shows the current stage of one session and schedules the next one. */
+    fun refresh(planId: String, isStageChange: Boolean = false): Job {
+        refreshJobs[planId]?.cancel()
         return scope.launch {
-            val session = mutableActiveSession.value ?: return@launch
+            val session = activeSessions.value.find { it.planId == planId } ?: return@launch
             val now = timeCalculator.now()
             val stage = session.stageAt(now)
             if (stage == null) {
-                stop()
+                stop(planId)
                 // Old news if the phone was off at the time.
                 if (now - session.endsAt < 1.hours) notifier.showBake(session)
                 return@launch
             }
-            alarm.schedule(stage.endsAt)
-            if (store.isPinned || isStageChange) {
-                notifier.showStage(session, stage, isPinned = store.isPinned, isAlert = isStageChange)
-            }
-        }.also { refreshJob = it }
+            alarm.schedule(planId, stage.endsAt)
+            val isPinned = store.isPinned(planId)
+            if (isPinned || isStageChange) notifier.showStage(session, stage, isPinned, isAlert = isStageChange)
+        }.also { refreshJobs[planId] = it }
+    }
+
+    private fun update(sessions: List<FermentationSession>) {
+        store.save(sessions)
+        mutableActiveSessions.value = sessions
     }
 }

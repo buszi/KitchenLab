@@ -244,7 +244,7 @@ class PlanDetailViewModelTest {
         assertEquals(24 * 60, ready.steps.last().offsetMinutes)
 
         viewModel.onEvent(PlanDetailEvent.StartTimer)
-        assertNull(sessionTracker.activeSession.value)
+        assertEquals(emptyList(), sessionTracker.activeSessions.value)
     }
 
     @Test
@@ -302,7 +302,7 @@ class PlanDetailViewModelTest {
         viewModel.onEvent(PlanDetailEvent.DeletePlan)
 
         assertEquals(PlanDetailUiState.Closed, viewModel.uiState.value)
-        assertNull(sessionTracker.activeSession.value)
+        assertEquals(emptyList(), sessionTracker.activeSessions.value)
         assertEquals(listOf(plan), repository.plans.value)
     }
 
@@ -315,7 +315,7 @@ class PlanDetailViewModelTest {
         viewModel.onEvent(PlanDetailEvent.FinishBake(CookingResult(4, "Less yeast"), listOf("a", "b")))
 
         assertEquals(PlanDetailUiState.Closed, viewModel.uiState.value)
-        assertNull(sessionTracker.activeSession.value)
+        assertEquals(emptyList(), sessionTracker.activeSessions.value)
         val finished = repository.plans.value.last()
         assertNotNull(finished.finishedAt)
         assertEquals(listOf(plan, bake.copy(finishedAt = finished.finishedAt, result = CookingResult(4, "Less yeast"))), repository.plans.value)
@@ -325,12 +325,12 @@ class PlanDetailViewModelTest {
     @Test
     fun finishingNeedsNoResultAndLeavesAnotherTimerRunning() = test {
         viewModel.onEvent(PlanDetailEvent.StartTimer)
-        val other = sessionTracker.activeSession.value!!.copy(planId = "3")
+        val other = sessionTracker.activeSessions.value.single().copy(planId = "3")
         sessionTracker.start(other)
         viewModel.onEvent(PlanDetailEvent.FinishBake(CookingResult()))
 
         assertEquals(PlanDetailUiState.Closed, viewModel.uiState.value)
-        assertEquals(other, sessionTracker.activeSession.value)
+        assertEquals(listOf(other), sessionTracker.activeSessions.value)
         assertEquals(CookingResult(), repository.plans.value.last().result)
         assertNotNull(repository.plans.value.last().finishedAt)
     }
@@ -515,7 +515,7 @@ class PlanDetailViewModelTest {
 
         viewModel.onEvent(PlanDetailEvent.StartTimer)
         assertEquals(PlanTimer.RUNNING, ready.timer)
-        val session = sessionTracker.activeSession.value!!
+        val session = sessionTracker.activeSessions.value.single()
         assertEquals(listOf("2", "preview", "Friday"), session.run { listOf(planId, plannerId, planTitle) })
         assertEquals(ready.steps.map { it.titleKey to it.startAt }, session.steps.map { it.titleKey to it.startAt })
 
@@ -534,17 +534,17 @@ class PlanDetailViewModelTest {
     @Test
     fun deletingOnlyStopsThePlansOwnTimer() = test {
         viewModel.onEvent(PlanDetailEvent.StartTimer)
-        val other = sessionTracker.activeSession.value!!.copy(planId = "3")
+        val other = sessionTracker.activeSessions.value.single().copy(planId = "3")
         sessionTracker.start(other)
         viewModel.onEvent(PlanDetailEvent.DeletePlan)
-        assertEquals(other, sessionTracker.activeSession.value)
+        assertEquals(listOf(other), sessionTracker.activeSessions.value)
     }
 
     @Test
     fun deletingAPlanStopsItsTimer() = test {
         viewModel.onEvent(PlanDetailEvent.StartTimer)
         viewModel.onEvent(PlanDetailEvent.DeletePlan)
-        assertNull(sessionTracker.activeSession.value)
+        assertEquals(emptyList(), sessionTracker.activeSessions.value)
     }
 
     @Test

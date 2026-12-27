@@ -110,7 +110,7 @@
    * Pill-shaped (`height >= 56.dp`), `surfaceContainerLowest` fill, leading search icon, and a trailing clear button that springs in when non-empty.
 2. **`MetricStripCard`** (Active Fermentation Banner)
    * Filled with `secondary`: the **Stage** on top, and under it the **Remaining** time and **Target Temp** in `headlineLarge`, to be read from across the kitchen.
-   * The same three values as in the Android 17 Live Update (`MetricStyle`). On Home, where it stands without its bake's card, the plan's title is above them.
+   * The same three values as in the Android 17 Live Update (`MetricStyle`). The bake's title is above them, since several timers can run at once.
 3. **`TactileStepperCard`**
    * Used for Ball Count, Ball Weight, Dimensions.
    * Filled with `surfaceContainerLowest`, without an outline, like all input cards. Label with an optional icon on top, large `RollingText` value in center, `-` and `+` circular `48.dp` icon buttons on left/right.
@@ -173,7 +173,7 @@
 3. **Tabs:** `In progress`, `Plans` and `New plan`, underlined, each with the number of its items in a small `secondaryContainer` pill. `New plan` has one only while filtering. A tab without items shows an `EmptyState`, which says so if a search has matches in other tabs.
    * It starts on `In progress` if something is there, else on `Plans`, or on `New plan` if there are none. Saving a plan leads to `Plans`, starting a bake to `In progress`, and ending the last bake back to `Plans`.
 4. **In Progress Tab:**
-   * **Active Fermentation Banner (Conditional):** `MetricStripCard` shown only when a fermentation timer is running. Tapping opens the active plan's Timeline tab.
+   * **Active Fermentation Banner (Conditional):** A `MetricStripCard` for each running fermentation timer, the next to change first. Tapping opens the bake's Timeline tab. Above an empty search result there is only the first.
    * Bakes, the next one first, on cards filled with their category's colour, with their bake time and a `ProgressWave` for the shopping list (`1/3 prepped`). Tapping opens the Timeline tab.
 5. **Plans Tab:** Plans kept as templates, without dates. They stay here while they are being baked.
    * Vertical list of compact cards showing: the planner's icon, Plan Title (`Friday Napoletana`), and batch metadata (`4 balls · 65%`). No progress, since they are only templates.
@@ -298,7 +298,7 @@
 
 1. **Update Card (Conditional):** First on the list when a newer version is out. `primaryContainer` card with a download `ShapeIcon`, the version, a status line and an `Update` button, disabled while downloading. With large text the button goes below them. Progress and installing are left to Android's own notification and dialogs.
    A card on `errorContainer` in the same layout warns when syncing has failed for 3 days, and its `Check` button opens the sync screen.
-2. **Now:** the `MetricStripCard` of the running timer, then a card for everything else that has started: the current step in `titleMedium` and `Next: Shape the balls, 14:30`, with the weekday if that isn't today.
+2. **Now:** the `MetricStripCard` of each running timer, then a card for everything else that has started: the current step in `titleMedium` and `Next: Shape the balls, 14:30`, with the weekday if that isn't today.
 3. **Shopping card:** white, with the basket on `secondaryContainer`, and `5 left to buy`. Left out when everything is ticked.
 4. **Coming up:** under `Today`, `Tomorrow` or the date in `titleMedium`. A bake shows its first and last step (`Knead the dough: 10:00`, `Bake: Sat 19:00`), a recipe its time.
 5. **How did it turn out?** The same cards on white, with the date and without the shopping progress, since they are no longer active.

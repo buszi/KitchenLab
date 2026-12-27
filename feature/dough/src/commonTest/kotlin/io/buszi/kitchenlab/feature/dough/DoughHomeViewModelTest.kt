@@ -222,18 +222,29 @@ class DoughHomeViewModelTest {
 
     @Test
     fun showsTheRunningTimerAndFollowsTheClock() = test {
-        assertNull(state.activeTimer)
+        assertEquals(emptyList(), state.activeTimers)
 
         val steps = listOf(SessionStep("mix", now + 5.minutes), SessionStep("fridge", now + 10.minutes, 4.0), SessionStep("bake", now + 90.minutes))
         sessionTracker.start(FermentationSession("7", "bread", "Loaf", steps))
-        assertEquals(ActiveTimerUi(null, 5, null, FakePlanRoute("7", showTimeline = true)), state.activeTimer)
+        assertEquals(listOf(ActiveTimerUi("7", "Loaf", null, 5, null, FakePlanRoute("7", showTimeline = true))), state.activeTimers)
 
         now += 10.minutes
         testScheduler.advanceTimeBy(1.minutes + 1.seconds)
-        assertEquals(ActiveTimerUi("step-fridge", 80, 4.0, FakePlanRoute("7", showTimeline = true)), state.activeTimer)
+        assertEquals(listOf(ActiveTimerUi("7", "Loaf", "step-fridge", 80, 4.0, FakePlanRoute("7", showTimeline = true))), state.activeTimers)
 
-        sessionTracker.stop()
-        assertNull(state.activeTimer)
+        sessionTracker.stop("7")
+        assertEquals(emptyList(), state.activeTimers)
+    }
+
+    @Test
+    fun showsEveryRunningTimerTheNextToChangeFirst() = test {
+        for ((id, minutes) in listOf("later" to 90, "sooner" to 20)) {
+            sessionTracker.start(FermentationSession(id, "bread", id, listOf(SessionStep("bake", now + minutes.minutes))))
+        }
+        assertEquals(listOf("sooner" to 20, "later" to 90), state.activeTimers.map { it.title to it.remainingMinutes })
+
+        sessionTracker.stop("sooner")
+        assertEquals(listOf("later"), state.activeTimers.map { it.planId })
     }
 
     private fun plan(id: String, plannerId: String, title: String, configJson: String = "") =

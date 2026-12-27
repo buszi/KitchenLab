@@ -55,11 +55,11 @@ class BakeHomeItemSourceTest {
     }
 
     @Test
-    fun marksTheOneWithTheTimer() = runTest {
-        plans.value += plan("other", bakeAt)
-        sessionTracker.start(FermentationSession("other", "dough", "Other", listOf(SessionStep("bake", bakeAt))))
+    fun marksThoseWithATimer() = runTest {
+        plans.value += listOf(plan("other", bakeAt), plan("another", bakeAt))
+        for (id in listOf("other", "another")) sessionTracker.start(FermentationSession(id, "dough", id, listOf(SessionStep("bake", bakeAt))))
 
-        assertEquals(mapOf("bake" to false, "other" to true), source.observeItems().first().associate { it.id to it.isTimerRunning })
+        assertEquals(mapOf("bake" to false, "other" to true, "another" to true), source.observeItems().first().associate { it.id to it.isTimerRunning })
     }
 
     @Test

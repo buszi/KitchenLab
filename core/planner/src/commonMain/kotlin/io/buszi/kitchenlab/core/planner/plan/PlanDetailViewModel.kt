@@ -102,7 +102,7 @@ class PlanDetailViewModel(
 
     val uiState: StateFlow<PlanDetailUiState> = combine(
         planRepository.observePlan(planId),
-        sessionTracker.activeSession,
+        sessionTracker.activeSessions.map { sessions -> sessions.any { it.planId == planId } }.distinctUntilChanged(),
         timeCalculator.everyMinute(),
         observeExtras(),
         ::createState,
@@ -128,9 +128,9 @@ class PlanDetailViewModel(
             PlanDetailEvent.DismissSchedule -> mutableBakeDraft.value = BakeDraft()
             PlanDetailEvent.StartBaking -> startBaking()
             PlanDetailEvent.StartTimer -> startTimer()
-            PlanDetailEvent.StopTimer -> sessionTracker.stop()
+            PlanDetailEvent.StopTimer -> sessionTracker.stop(planId)
             is PlanDetailEvent.FinishBake -> {
-                stopOwnTimer()
+                sessionTracker.stop(planId)
                 // First, because the screen closes once the bake is finished.
                 planRepository.setBakeResult(planId, event.result)
                 photoRepository.add(PhotoOwner.Bake(planId), event.photoIds)
@@ -142,7 +142,7 @@ class PlanDetailViewModel(
             }
             is PlanDetailEvent.ChangePhoto -> photoRepository.change(event.change)
             PlanDetailEvent.DeletePlan -> {
-                stopOwnTimer()
+                sessionTracker.stop(planId)
                 planRepository.deletePlan(planId)
             }
         }
@@ -222,10 +222,6 @@ class PlanDetailViewModel(
         planRepository.startBake(planId, bakeAt)?.let { startedBakes.send(it) }
     }
 
-    private fun stopOwnTimer() {
-        if (sessionTracker.activeSession.value?.planId == planId) sessionTracker.stop()
-    }
-
     /** The repository gives the item its id. */
     private fun item(event: PlanDetailEvent.AddItem) =
         IngredientItem(id = "", nameKey = event.name.trim(), amountGrams = event.grams, role = IngredientRole.OTHER)
@@ -246,7 +242,7 @@ class PlanDetailViewModel(
 
     private suspend fun createState(
         plan: SavedPlan?,
-        session: FermentationSession?,
+        isTimerRunning: Boolean,
         now: Instant,
         extras: PlanExtras,
     ): PlanDetailUiState {
@@ -273,7 +269,7 @@ class PlanDetailViewModel(
             steps = steps,
             timer = when {
                 archived != null || steps.isEmpty() || plan.targetBakeAt.let { it == null || it <= now } -> PlanTimer.UNAVAILABLE
-                session?.planId == plan.id -> PlanTimer.RUNNING
+                isTimerRunning -> PlanTimer.RUNNING
                 else -> PlanTimer.READY
             },
             isBaking = plan.targetBakeAt != null && archived == null,

@@ -39,10 +39,10 @@ internal class BakeHomeItemSource(
 
     override fun observeItems(): Flow<List<HomeItemUi>> = combine(
         planRepository.observePlans(),
-        sessionTracker.activeSession.map { it?.planId }.distinctUntilChanged(),
+        sessionTracker.activeSessions.map { sessions -> sessions.map { it.planId } }.distinctUntilChanged(),
         photoRepository.observeBakePictures(),
-    ) { plans, timedId, pictures ->
-        plans.mapNotNull { plan -> plan.targetBakeAt?.let { plan.toItem(bakeAt = it, isTimerRunning = plan.id == timedId, pictures.ofSources[plan.sourcePlanId]) } }
+    ) { plans, timedIds, pictures ->
+        plans.mapNotNull { plan -> plan.targetBakeAt?.let { plan.toItem(bakeAt = it, isTimerRunning = plan.id in timedIds, pictures.ofSources[plan.sourcePlanId]) } }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

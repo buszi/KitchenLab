@@ -1582,6 +1582,54 @@ tags: dinner, vegetarian
         app.wait_for("active_plan_card")
         self.assertFalse(app.is_shown("home_active_fermentation_card"))
 
+    def test_two_bakes_have_timers_at_the_same_time(self):
+        app = self.app
+
+        def bake(planner: str, title: str):
+            app.tap("home_tab_create")
+            # Looking for the card by scrolling would stop the pages on their way.
+            app.wait_for(planner)
+            app.tap(planner)
+            self.save_plan(title)
+            app.tap("btn_start_baking")
+            app.tap("btn_confirm_baking")
+            app.tap("btn_start_live_timer")
+
+        app.start_fresh()
+        bake(NAPOLETANA, "First timer")
+        app.tap(ALLOW_BUTTON)
+        app.wait_for("btn_stop_live_timer")
+        app.tap("btn_back")
+        bake(FOCACCIA, "Second timer")
+        app.wait_for("btn_stop_live_timer")
+        app.wait_until(lambda: app.live_updates() == 2, "two Live Updates")
+
+        for title in ("First timer", "Second timer"):
+            app.tap_notification(title)
+            app.expect_text("plan_title", title)
+            app.scroll_to("btn_stop_live_timer")
+
+        app.restart()
+        app.wait_until(lambda: app.live_updates() == 2, "both Live Updates to come back")
+        app.wait_for("home_active_fermentation_card")
+        if options.screenshots:
+            app.save_screenshot(options.screenshots / "two-timers-dough.png")
+        app.tap("section_home")
+        app.wait_for("home_timer_card")
+        self.assertFalse(app.is_shown("home_now_card"))
+        if options.screenshots:
+            app.save_screenshot(options.screenshots / "two-timers-home.png")
+
+        app.tap_text("metric_title", "First timer")
+        app.expect_text("plan_title", "First timer")
+        app.tap("btn_stop_live_timer")
+        app.wait_for("btn_start_live_timer")
+        app.wait_until(lambda: app.live_updates() == 1, "only one Live Update to go away")
+        self.assertIn("Second timer", app.notifications())
+        app.tap("btn_back")
+        app.wait_for("home_timer_card")
+        app.expect_text("metric_title", "Second timer")
+
     def test_saved_plan_can_be_baked_again(self):
         app = self.app
         app.start_fresh()

@@ -4,22 +4,28 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import kotlinx.coroutines.Job
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-/** Handles stage changes, the notification's buttons, and system events that would otherwise lose the timer. */
+/** Handles stage changes, the notifications' buttons, and system events that would otherwise lose the timers. */
 class SessionReceiver : BroadcastReceiver(), KoinComponent {
     private val tracker: AndroidFermentationSessionTracker by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            ACTION_STOP -> tracker.stop()
-            ACTION_DISMISSED -> tracker.onDismissed()
-            else -> {
-                val result = goAsync()
-                tracker.refresh(isStageChange = intent.action == ACTION_NEXT_STAGE).invokeOnCompletion { result.finish() }
-            }
+        // Missing in system events.
+        val planId = intent.identifier
+        when {
+            planId == null -> finishAfter { tracker.refresh() }
+            intent.action == ACTION_STOP -> tracker.stop(planId)
+            intent.action == ACTION_DISMISSED -> tracker.onDismissed(planId)
+            intent.action == ACTION_NEXT_STAGE -> finishAfter { tracker.refresh(planId, isStageChange = true) }
         }
+    }
+
+    private fun finishAfter(refresh: () -> Job) {
+        val result = goAsync()
+        refresh().invokeOnCompletion { result.finish() }
     }
 
     companion object {
@@ -27,10 +33,11 @@ class SessionReceiver : BroadcastReceiver(), KoinComponent {
         const val ACTION_STOP = "io.buszi.kitchenlab.action.STOP_TIMER"
         const val ACTION_DISMISSED = "io.buszi.kitchenlab.action.TIMER_DISMISSED"
 
-        fun pendingIntent(context: Context, action: String): PendingIntent = PendingIntent.getBroadcast(
+        /** The identifier makes the intents of two plans different, since Android ignores extras when it compares them. */
+        fun pendingIntent(context: Context, action: String, planId: String?): PendingIntent = PendingIntent.getBroadcast(
             context,
             0,
-            Intent(action).setClass(context, SessionReceiver::class.java),
+            Intent(action).setClass(context, SessionReceiver::class.java).setIdentifier(planId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }

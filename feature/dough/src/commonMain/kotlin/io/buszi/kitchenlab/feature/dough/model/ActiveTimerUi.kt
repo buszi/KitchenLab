@@ -7,6 +7,8 @@ import androidx.navigation3.runtime.NavKey
  * @property route null if the plan's planner is no longer in the app.
  */
 data class ActiveTimerUi(
+    val planId: String,
+    val title: String,
     val stage: String?,
     val remainingMinutes: Int,
     val temperatureCelsius: Double?,

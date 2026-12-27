@@ -12,7 +12,7 @@ import kotlin.time.Instant
  * @property steps chronological. Empty if there is no schedule, or if it can't be read.
  * @property route null if nothing in this version of the app can show it.
  * @property photoPath the picture of its recipe or plan, shown in place of the icon, or null.
- * @property isTimerRunning whether it is followed live. Only one item at a time is.
+ * @property isTimerRunning whether it is followed live.
  */
 @Immutable
 data class HomeItemUi(

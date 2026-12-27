@@ -15,7 +15,7 @@ import io.buszi.kitchenlab.core.model.session.FermentationSession
 import io.buszi.kitchenlab.core.model.session.SessionStage
 import kotlin.time.toJavaInstant
 
-/** Shows the session as an Android 17 Live Update. The system counts the remaining time down by itself. */
+/** Shows each session as an Android 17 Live Update, tagged with the id of its plan. The system counts the remaining time down by itself. */
 class SessionNotifier(private val context: Context, private val plannerRegistry: PlannerRegistry) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
@@ -51,13 +51,14 @@ class SessionNotifier(private val context: Context, private val plannerRegistry:
             .setCategory(Notification.CATEGORY_STOPWATCH)
             .setOngoing(isPinned)
             .setRequestPromotedOngoing(isPinned)
-            .setDeleteIntent(SessionReceiver.pendingIntent(context, SessionReceiver.ACTION_DISMISSED))
-            .addAction(stopAction())
-        if (!isAlert) {
-            // A group whose missing summary is the one to make a sound: the platform's way to stay silent.
-            builder.setGroup(SILENT_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
-        }
-        manager.notify(STAGE_ID, builder.build())
+            .setDeleteIntent(SessionReceiver.pendingIntent(context, SessionReceiver.ACTION_DISMISSED, session.planId))
+            .addAction(stopAction(session))
+            // Always the same group, also for an alert: Android bundles several timers together, and removes them all
+            // when one leaves its group.
+            .setGroup("$GROUP ${session.planId}")
+            // The group has no summary, so leaving the sound to it is the platform's way to stay silent.
+            .setGroupAlertBehavior(if (isAlert) Notification.GROUP_ALERT_ALL else Notification.GROUP_ALERT_SUMMARY)
+        manager.notify(session.planId, STAGE_ID, builder.build())
     }
 
     /** Baking ends the session, so this is an ordinary notification. */
@@ -67,10 +68,13 @@ class SessionNotifier(private val context: Context, private val plannerRegistry:
             .setContentText(session.planTitle)
             .setAutoCancel(true)
             .build()
-        manager.notify(BAKE_ID, notification)
+        manager.notify(session.planId, BAKE_ID, notification)
     }
 
-    fun cancelStage() = manager.cancel(STAGE_ID)
+    fun cancelStage(planId: String) = manager.cancel(planId, STAGE_ID)
+
+    /** Up to version 2.8.0 there was only one, without a tag. It may still be shown after an update. */
+    fun cancelOldStage() = manager.cancel(STAGE_ID)
 
     private fun builder(session: FermentationSession): Notification.Builder {
         manager.createNotificationChannel(
@@ -97,19 +101,19 @@ class SessionNotifier(private val context: Context, private val plannerRegistry:
     private fun openPlan(session: FermentationSession): PendingIntent = PendingIntent.getActivity(
         context,
         0,
-        MainActivity.openPlanIntent(context, session.plannerId, session.planId),
+        MainActivity.openPlanIntent(context, session.plannerId, session.planId).setIdentifier(session.planId),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun stopAction(): Notification.Action = Notification.Action.Builder(
+    private fun stopAction(session: FermentationSession): Notification.Action = Notification.Action.Builder(
         Icon.createWithResource(context, R.drawable.ic_stop),
         context.getString(R.string.stop_timer),
-        SessionReceiver.pendingIntent(context, SessionReceiver.ACTION_STOP),
+        SessionReceiver.pendingIntent(context, SessionReceiver.ACTION_STOP, session.planId),
     ).build()
 
     private companion object {
         const val CHANNEL_ID = "fermentation_timer"
-        const val SILENT_GROUP = "silent"
+        const val GROUP = "timer"
         const val STAGE_ID = 1
         const val BAKE_ID = 2
     }

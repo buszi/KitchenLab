@@ -58,7 +58,7 @@ class DoughHomeViewModel(
         selectedCategory,
         planners.filterNotNull(),
         combine(planRepository.observePlans(), photoRepository.observeBakePictures(), ::Pair),
-        combine(sessionTracker.activeSession, timeCalculator.everyMinute(), ::activeTimer),
+        combine(sessionTracker.activeSessions, timeCalculator.everyMinute(), ::activeTimers),
         ::createState,
     ).combine(mutableSelection) { state, selection ->
         selection.tab?.let { state.copy(selectedTab = it) } ?: DoughHomeUiState()
@@ -104,10 +104,15 @@ class DoughHomeViewModel(
         }
     }
 
-    private suspend fun activeTimer(session: FermentationSession?, now: Instant): ActiveTimerUi? {
-        val stage = session?.stageAt(now) ?: return null
+    private suspend fun activeTimers(sessions: List<FermentationSession>, now: Instant): List<ActiveTimerUi> =
+        sessions.mapNotNull { activeTimer(it, now) }.sortedBy { it.remainingMinutes }
+
+    private suspend fun activeTimer(session: FermentationSession, now: Instant): ActiveTimerUi? {
+        val stage = session.stageAt(now) ?: return null
         val planner = registry.planners.find { it.id == session.plannerId }
         return ActiveTimerUi(
+            planId = session.planId,
+            title = session.planTitle,
             stage = stage.step?.let { planner?.stepTitle(it.titleKey) ?: it.titleKey },
             remainingMinutes = ceil((stage.endsAt - now) / 1.minutes).toInt(),
             temperatureCelsius = stage.step?.temperatureCelsius,
@@ -120,7 +125,7 @@ class DoughHomeViewModel(
         category: PlannerCategory?,
         planners: List<LocalizedPlanner>,
         plansWithPictures: Pair<List<SavedPlanSummary>, DishPictures>,
-        activeTimer: ActiveTimerUi?,
+        activeTimers: List<ActiveTimerUi>,
     ): DoughHomeUiState {
         val (plans, pictures) = plansWithPictures
         val search = SearchQuery(query)
@@ -157,7 +162,7 @@ class DoughHomeViewModel(
                 },
             activePlans = activePlans.sortedBy { it.bakeAt },
             savedPlans = savedPlans,
-            activeTimer = activeTimer,
+            activeTimers = activeTimers,
             isFiltered = category != null || !search.isEmpty,
         )
     }

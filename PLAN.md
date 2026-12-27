@@ -1225,6 +1225,15 @@ Found while cooking with version 2.8.0.
 * **Acceptance Criteria:**
   * In EN and PL, an ingredient marked for a recipe is gone for a bake that has it too, and the other way round, and from what is left to buy. It can be put back there.
 
+### Task 25.5: A Notification for Each Step (`:androidApp`)
+
+* \[x\] **Task 25.5 Complete**
+* **Scope:** when a step of a bake with a live timer starts, a notification with a sound and vibration says what to do now and what comes next. It isn't an alarm.
+* **Acceptance Criteria:**
+  * A step that starts while the app is closed pops up with a sound and vibration, in EN and PL, and the next step replaces it. The Live Update stays, silent.
+  * It also comes after the Live Update was swiped away. Stopping the timer removes both.
+  * With several bakes, each has its own notification, and all Live Updates stay.
+
 ---
 
 ## Later, Not Planned Yet

@@ -1,5 +1,7 @@
 <resources>
     <string name="timer_channel">Minutnik fermentacji</string>
+    <string name="step_channel">Następny krok</string>
+    <string name="following_step">Następnie: %1$s, %2$s</string>
     <string name="metric_stage">Etap</string>
     <string name="metric_remaining">Pozostało</string>
     <string name="metric_temperature">Temp.</string>

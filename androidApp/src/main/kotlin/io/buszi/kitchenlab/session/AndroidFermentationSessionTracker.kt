@@ -40,7 +40,7 @@ class AndroidFermentationSessionTracker(
         refreshJobs.remove(planId)?.cancel()
         update(activeSessions.value.filter { it.planId != planId })
         alarm.cancel(planId)
-        notifier.cancelStage(planId)
+        notifier.cancel(planId)
     }
 
     /** The timer keeps running, but its Live Update isn't forced back on the user. */
@@ -55,7 +55,11 @@ class AndroidFermentationSessionTracker(
         return scope.launch { jobs.joinAll() }
     }
 
-    /** Shows the current stage of one session and schedules the next one. */
+    /**
+     * Shows the current stage of one session and schedules the next one.
+     *
+     * @param isStageChange also tells the user about the new stage, because there is something to do.
+     */
     fun refresh(planId: String, isStageChange: Boolean = false): Job {
         refreshJobs[planId]?.cancel()
         return scope.launch {
@@ -69,8 +73,8 @@ class AndroidFermentationSessionTracker(
                 return@launch
             }
             alarm.schedule(planId, stage.endsAt)
-            val isPinned = store.isPinned(planId)
-            if (isPinned || isStageChange) notifier.showStage(session, stage, isPinned, isAlert = isStageChange)
+            if (store.isPinned(planId)) notifier.showStage(session, stage)
+            if (isStageChange) notifier.showNextStep(session, stage)
         }.also { refreshJobs[planId] = it }
     }
 

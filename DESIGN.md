@@ -134,10 +134,12 @@
    * The archive screen of either section: a top bar, a search bar and white cards with the icon the bake or recipe has elsewhere, title, a summary line, the date and year, `RatingStars` and up to two lines of the note on `surfaceContainerLow`. A card grows into the archived item. An `EmptyState` says how something gets there, without a search bar.
 11. **Photos** (Phase 21)
    * Photos are cropped to fill their place, except full screen, and fade in over `surfaceContainerHigh`. Text never lies on a photo.
-   * In the finish and edit sheets, `Take photo` and `Choose photo` stand side by side above a row of `80.dp` previews, each with a remove button in its corner. With large text, the buttons are below each other.
+   * In the finish and edit sheets, `Take photo` and `Choose photo` stand side by side above a row of `112.dp` previews, each with a remove button in its corner that leaves the middle free: a tap there opens the photo full screen. With large text, the buttons are below each other.
    * An archive card or list shows a photo in place of its icon, in the icon's size and shape.
    * An archived item has its main photo on top, `4:3` with `extraLarge` corners, and the others in a row of `80.dp` ones below. A recipe, plan or anything copied from it that isn't finished has its picture on top of the header card, `16:9`, and the icon next to the title goes.
-   * Full screen, a photo is shown whole on black, and the others are a swipe away. The top bar closes it and deletes the photo, and two buttons at the bottom make it the main photo or the picture of the recipe or plan. A chosen one is filled. A single photo is the main one anyway, so it has no button for that.
+   * A tap opens any photo that is shown large or as a preview, also on headers, in sheets and in the trash. The small ones in lists open their item instead.
+   * Full screen, a photo is shown whole on black, and the others are a swipe away. It grows out of its place, whose crop opens up on the way, and goes back there with the close button, back or a pull down, during which the black fades. Two fingers zoom up to 5 times and a double tap 2.5 times.
+   * The top bar closes it and, in the archive, deletes the photo. There, two buttons at the bottom make it the main photo or the picture of the recipe or plan. A chosen one is filled. A single photo is the main one anyway, so it has no button for that.
 12. **`LastResultCard`**
    * `Last time: Sat 26 Dec 2026` with `RatingStars` and the whole note on `secondaryContainer`, so that it stands out from what is planned. Tapping it opens the archived item. Not shown without a result, or in the archive.
    * `ChangedSinceCard` has the same colour and shape. In the sheet that makes something from the archive again, it says that the plan or recipe has changed since then, and tapping it opens today's version.

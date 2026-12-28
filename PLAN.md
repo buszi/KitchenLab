@@ -1308,10 +1308,56 @@ A small app and a widget for the user's Pixel Watch 5 (Wear OS 7), for a quick l
 
 ---
 
+## Phase 27: Photos Up Close
+
+Photos can be looked at properly wherever they are shown, all photos of a recipe or plan are together in one gallery, and a photo can be cropped without losing anything. See `SPEC.md` section 5.9.
+
+**Decisions:**
+
+* One crop for each photo, used everywhere. Headers and icons fill their space from the middle of it.
+* The original file is never changed, so a crop can be changed or undone, and no photo is sent to the server again.
+* A recipe or plan that wasn't made yet can have photos too, such as a picture from a cookbook.
+* The small icons in lists still open their item, not the photo.
+
+### Task 27.1: Full Screen Everywhere, With Zoom (`:core:ui`, `:feature:settings`)
+
+* \[ \] **Task 27.1 Complete**
+* **Scope:** one viewer for the photo on top of a recipe, planned recipe, plan and bake, the previews in the finish and edit sheets, the archive and the trash.
+* **Acceptance Criteria:**
+  * Pinching and a double tap zoom, a zoomed photo can be moved up to its edges, and swiping between photos still works.
+  * A photo grows out of its place and goes back there with the close button, back and a swipe down, in light and dark, also from a sheet. After turning the phone, it is still open.
+  * End-to-end tests in EN and PL open a photo from every one of these places.
+
+### Task 27.2: A Gallery for Each Recipe and Plan (`:core:database`, `:core:ui`, `:core:planner`, `:feature:recipes`)
+
+* \[ \] **Task 27.2 Complete**
+* **Scope:** full screen from a recipe, plan or anything copied from it that isn't finished, the photos of every time it was made can be swiped, newest first, each with its date and rating. A grid shows them all at once.
+* **Acceptance Criteria:**
+  * A photo can become the picture there, and its bake or dish opens in the archive.
+  * Tests cover the order, items without a rating and a deleted plan or recipe.
+
+### Task 27.3: Cropping (`:core:model`, `:core:database`, `:core:ui`)
+
+* \[ \] **Task 27.3 Complete**
+* **Scope:** `Crop` full screen and on the previews in the sheets: a free frame, `16:9`, `4:3` or square, turning, and a preview of the header and the icon. Only the frame is saved, with a migration, and it syncs with the photo.
+* **Acceptance Criteria:**
+  * A crop shows everywhere at once, can be changed and undone, and survives restoring from the server and the trash.
+  * The file stays the same and isn't sent again. Photos without a crop look as before.
+  * Device tests cover the migration with data.
+
+### Task 27.4: Photos of a Recipe or Plan Not Made Yet (`:core:model`, `:core:database`, `:core:ui`, `:core:planner`, `:feature:recipes`)
+
+* \[ \] **Task 27.4 Complete**
+* **Scope:** `Add photo` in the gallery adds a photo to the recipe or plan itself. The picture is the one the user picked, else the main photo of the newest finished item that has any, else the first one of the recipe or plan itself.
+* **Acceptance Criteria:**
+  * Such photos sync, and go to the trash and come back, alone and together with their recipe or plan. An older app or server doesn't lose them.
+  * Device tests cover the migration with data and the choice of the picture.
+
+---
+
 ## Later, Not Planned Yet
 
 * Search across both sections, and *Make it again* on Home with the best-rated bakes and recipes.
-* Photos of a recipe that wasn't cooked yet, and cropping them.
 * **Photos only on the server:** the app deletes its copies of older photos to save space, and Coil loads them from the server when they are shown. The copies of Phase 23 come first, because the server would then have the only one.
 * **More devices and other apps:** accounts, a web or desktop app and an MCP server on the API of Phase 22. Then also merging two versions of an item, asking which to keep, and live updates.
 * **Gemini saving recipes directly:** needs acceptance into Google's Connected Apps preview, a paid developer account and every version uploaded to Google Play's internal testing. Publishing isn't needed. Judged too complicated for now.

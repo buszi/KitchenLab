@@ -40,6 +40,7 @@ import io.buszi.kitchenlab.core.ui.resources.ic_image
 import io.buszi.kitchenlab.core.ui.resources.photo_choose
 import io.buszi.kitchenlab.core.ui.resources.photo_failed
 import io.buszi.kitchenlab.core.ui.resources.photo_no_camera
+import io.buszi.kitchenlab.core.ui.resources.photo_open
 import io.buszi.kitchenlab.core.ui.resources.photo_remove
 import io.buszi.kitchenlab.core.ui.resources.photo_take
 import io.buszi.kitchenlab.core.ui.theme.Spacing
@@ -50,6 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Two ways of adding photos, and those added so far. */
 @Composable
 internal fun PhotoInput(draft: PhotoDraft, pathOf: (photoId: String) -> String, modifier: Modifier = Modifier) {
+    val viewer = rememberPhotoViewerState()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Large text needs the whole width for each button.
         FlowRow(
@@ -62,7 +64,7 @@ internal fun PhotoInput(draft: PhotoDraft, pathOf: (photoId: String) -> String, 
         }
         if (draft.photoIds.isNotEmpty() || draft.loadingCount > 0) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                draft.photoIds.forEachIndexed { index, id -> key(id) { AddedPhoto(pathOf(id), index + 1, onRemove = { draft.onRemove(id) }) } }
+                draft.photoIds.forEachIndexed { index, id -> key(id) { AddedPhoto(id, pathOf(id), index + 1, viewer, onRemove = { draft.onRemove(id) }) } }
                 repeat(draft.loadingCount) { LoadingPhoto() }
             }
         }
@@ -75,6 +77,7 @@ internal fun PhotoInput(draft: PhotoDraft, pathOf: (photoId: String) -> String, 
             )
         }
     }
+    PhotoViewer(viewer, draft.photoIds.map { ViewedPhoto(it, pathOf(it)) })
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -88,9 +91,9 @@ private fun AddButton(text: String, icon: DrawableResource, onClick: () -> Unit,
 
 /** @param number counted from 1. */
 @Composable
-private fun AddedPhoto(path: String, number: Int, onRemove: () -> Unit) {
+private fun AddedPhoto(id: String, path: String, number: Int, viewer: PhotoViewerState, onRemove: () -> Unit) {
     Box(Modifier.testTag("added_photo_$number")) {
-        PhotoImage(path, contentDescription = null, Modifier.size(PHOTO_SIZE).clip(MaterialTheme.shapes.large))
+        PhotoImage(path, stringResource(Res.string.photo_open, number), Modifier.size(PHOTO_SIZE).opensPhoto(viewer, id, MaterialTheme.shapes.large).testTag("btn_open_added_photo_$number"))
         // Larger than it looks, to be easy to hit.
         Box(
             modifier = Modifier
@@ -122,7 +125,8 @@ private fun LoadingPhoto() {
     }
 }
 
-private val PHOTO_SIZE = 80.dp
+/** Large enough that the remove button leaves the middle free to open the photo. */
+private val PHOTO_SIZE = 112.dp
 
 @PreviewLightDark
 @Composable

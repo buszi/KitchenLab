@@ -306,6 +306,21 @@ class AppDriver:
 
         self.wait_until(shows_it, f"{tag} to show the picture with the colour {color}")
 
+    def height_of_color(self, tag: str, color: tuple[int, int, int]) -> int:
+        """How much of the middle of an element a test picture takes, from top to bottom."""
+        left, top, right, bottom = map(int, re.findall(r"\d+", self.attribute(tag, "bounds")))
+        return self._screen().height_of(color, (left + right) // 2, top, bottom)
+
+    def double_tap(self, tag: str):
+        left, top, right, bottom = map(int, re.findall(r"\d+", self.attribute(tag, "bounds")))
+        tap = f"input tap {(left + right) // 2} {(top + bottom) // 2}"
+        self.adb("shell", f"{tap} & sleep 0.12; {tap}; wait")
+
+    def pull_down(self, tag: str):
+        left, top, right, bottom = map(int, re.findall(r"\d+", self.attribute(tag, "bounds")))
+        x, y = str((left + right) // 2), (top + bottom) // 2
+        self.adb("shell", "input", "swipe", x, str(y), x, str(y + 900), "250")
+
     def shows_picture(self) -> bool:
         """Whether any of the test pictures is on the screen."""
         screen = self._screen()
@@ -378,6 +393,9 @@ class Screen:
                 if self._is(color, x, y) and self._is(color, x + self.STEP, y + self.STEP):
                     return x + self.STEP, y + self.STEP
         return None
+
+    def height_of(self, color: tuple[int, int, int], x: int, top: int, bottom: int) -> int:
+        return sum(self.STEP for y in range(top, min(bottom, self.height), self.STEP) if self._is(color, x, y))
 
     def _is(self, color: tuple[int, int, int], x: int, y: int) -> bool:
         start = (y * self.width + x) * 4

@@ -63,6 +63,7 @@
     <string name="photo_no_camera">No camera app was found.</string>
     <string name="photo_number">Photo %1$d of %2$d</string>
     <string name="photo_open">Open photo %1$d</string>
+    <string name="photo_open_picture">Open photo</string>
     <string name="photo_remove">Remove photo %1$d</string>
     <string name="photo_close">Close</string>
     <string name="photo_main">Main photo</string>

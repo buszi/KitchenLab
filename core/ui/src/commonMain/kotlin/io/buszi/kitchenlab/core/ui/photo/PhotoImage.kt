@@ -16,13 +16,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
 import coil3.decode.DataSource
+import coil3.request.ImageRequest
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -59,6 +62,27 @@ fun PhotoImage(
                 contentScale = contentScale,
             )
         }
+    }
+}
+
+/**
+ * All of a photo in its full size, so that it stays sharp when it is zoomed. It doesn't fade in.
+ *
+ * @param onLoad is given the size of the photo, or null if its file can't be read.
+ */
+@Composable
+internal fun WholePhotoImage(path: String, contentDescription: String?, onLoad: (Size?) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalPlatformContext.current
+    val request = remember(path) { ImageRequest.Builder(context).data(path).size(coil3.size.Size.ORIGINAL).build() }
+    key(isReceived(path)) {
+        AsyncImage(
+            model = request,
+            contentDescription = contentDescription,
+            modifier = modifier,
+            onSuccess = { onLoad(Size(it.result.image.width.toFloat(), it.result.image.height.toFloat())) },
+            onError = { onLoad(null) },
+            contentScale = ContentScale.Fit,
+        )
     }
 }
 

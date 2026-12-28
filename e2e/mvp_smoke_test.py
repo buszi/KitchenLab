@@ -2457,6 +2457,7 @@ tags: dinner, vegetarian
                 app.expect_color("trash_item_photos", MAGENTA)
                 if options.screenshots:
                     app.save_screenshot(options.screenshots / f"trash-item-{locale}.png")
+                self.look_at_photo("trash_photo_1", MAGENTA)
             app.tap("btn_bring_back")
             app.wait_until(lambda: len(self.trash_names()) == left, f"{left} items to be left")
         open_archived()
@@ -2486,6 +2487,34 @@ tags: dinner, vegetarian
         app.restart()
         self.open_trash()
         app.wait_for("trash_empty")
+
+    def look_at_photo(self, tag: str, color, other=None):
+        """Opens a photo full screen, zooms it in and out and pulls it down to close it.
+
+        :param other: the colour of the next photo, if there is one.
+        """
+        app = self.app
+        app.tap(tag)
+        app.expect_color("photo_pages", color)
+        whole = []
+
+        def stands_still() -> bool:
+            whole.append(app.height_of_color("photo_pages", color))
+            return whole[-1] > 0 and whole[-2:-1] == whole[-1:]
+
+        app.wait_until(stands_still, "the photo to be open")
+        app.double_tap("photo_pages")
+        app.wait_until(lambda: app.height_of_color("photo_pages", color) > whole[-1] * 1.8, "the photo to be zoomed in")
+        app.double_tap("photo_pages")
+        app.wait_until(lambda: abs(app.height_of_color("photo_pages", color) - whole[-1]) < 20, "the whole photo to be back")
+        if other:
+            app.swipe_sideways("next")
+            app.expect_color("photo_pages", other)
+            app.swipe_sideways("previous")
+            app.expect_color("photo_pages", color)
+        app.pull_down("photo_pages")
+        app.wait_until_gone("photo_pages")
+        app.wait_for(tag)
 
     def check_photos(self, section: str, finish: str, archive: str, open_list, card: str, start: str, make):
         """Finishes what is open with two photos, and follows them everywhere until both are deleted.
@@ -2517,6 +2546,7 @@ tags: dinner, vegetarian
             app.tap(card)
             app.wait_for(start)
             app.expect_color("header_photo", color)
+            self.look_at_photo("header_photo", color)
 
         def delete(photo: str):
             app.tap(photo)
@@ -2535,6 +2565,7 @@ tags: dinner, vegetarian
         app.scroll_to("added_photo_2")
         app.return_after_process_death()
         app.scroll_to("added_photo_2")
+        self.look_at_photo("btn_open_added_photo_1", MAGENTA, CYAN)
         app.tap("btn_confirm_finish")
         app.wait_until_gone("btn_confirm_finish")
 
@@ -2544,6 +2575,11 @@ tags: dinner, vegetarian
         app.tap("archive_card")
         app.expect_color("photo_main", MAGENTA)
         app.expect_color("photo_2", CYAN)
+        self.look_at_photo("photo_main", MAGENTA, CYAN)
+        app.tap("btn_edit_result")
+        self.look_at_photo("btn_open_added_photo_1", MAGENTA, CYAN)
+        app.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        app.wait_until_gone("btn_open_added_photo_1")
         expect_picture(MAGENTA)
 
         # The other becomes the picture everywhere, and the archive keeps its main photo.
@@ -2558,6 +2594,7 @@ tags: dinner, vegetarian
         expect_picture(CYAN)
         make()
         app.expect_color("header_photo", CYAN)
+        self.look_at_photo("header_photo", CYAN)
         leave_to("section_home")
         app.tap("section_home")
         app.expect_color("home_list", CYAN)

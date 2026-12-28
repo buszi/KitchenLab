@@ -11,6 +11,7 @@ import io.buszi.kitchenlab.core.database.entity.RecipeEntity
 import io.buszi.kitchenlab.core.database.entity.SavedPlanEntity
 import io.buszi.kitchenlab.core.database.entity.TagEntity
 import io.buszi.kitchenlab.core.database.entity.ToppingSetEntity
+import io.buszi.kitchenlab.core.database.repository.RecipeRepository
 import io.buszi.kitchenlab.core.database.sync.SyncKind
 import io.buszi.kitchenlab.core.database.sync.SyncStore
 import io.buszi.kitchenlab.core.syncmodel.PHOTO_KIND
@@ -266,6 +267,26 @@ class SyncEngineTest {
         server.documents.replaceAll { key, document -> if (key.second == "bake") document.copy(formatVersion = 1) else document }
         assertEquals(SyncResult.Done(refusedCount = 1), engine.sync(address))
         assertEquals(setOf("recipe", "planned", "own", "set", "oil", "bake", "photo"), store.items().map { it.id }.toSet())
+    }
+
+    @Test
+    fun photosOfRecipesAndPlansComeBackAndOldAppsKeepThem() = runBlocking {
+        addOneOfEach()
+        database.planDao().savePlan(SavedPlanEntity("plan", "pizza_napoletana", "Friday", null, "{}", 1, 2, "[]"), emptyList())
+        database.photoDao().addToPlan("plan", listOf("of_plan"))
+        database.photoDao().addToRecipe("recipe", listOf("of_recipe"))
+        sync()
+        // An app that doesn't know photos of recipes waits for an update with them, and reads all the others.
+        assertEquals(mapOf("photo" to 1, "of_plan" to 1, "of_recipe" to 2), server.documents.values.filter { it.kind == PHOTO_KIND }.associate { it.id to it.formatVersion })
+        assertEquals(listOf("plan", "recipe"), listOf("of_plan", "of_recipe").map { server.documents.getValue("photo" to it).parentId })
+        val items = store.items().toSet()
+        useNewPhone()
+        sync()
+        assertEquals(items, store.items().toSet())
+
+        app.koin.get<RecipeRepository>().deleteRecipe("recipe")
+        sync()
+        assertEquals(setOf("recipe", "of_recipe"), server.requests.last().changes.map { it.id }.toSet())
     }
 
     /** With an empty app. */

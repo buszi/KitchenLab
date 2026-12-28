@@ -37,6 +37,7 @@ import io.buszi.kitchenlab.core.ui.component.FullScreenDialog
 import io.buszi.kitchenlab.core.ui.component.KitchenLabDialog
 import io.buszi.kitchenlab.core.ui.resources.Res
 import io.buszi.kitchenlab.core.ui.resources.ic_delete
+import io.buszi.kitchenlab.core.ui.resources.photo_delete
 import io.buszi.kitchenlab.core.ui.resources.photo_delete_confirm
 import io.buszi.kitchenlab.core.ui.resources.photo_delete_message
 import io.buszi.kitchenlab.core.ui.resources.photo_delete_title
@@ -56,6 +57,8 @@ import org.jetbrains.compose.resources.stringResource
  *
  * @param onCrop takes null to show all of the photo again. Null if photos can't be cropped here.
  * @param onDelete null if photos can't be deleted here.
+ * @param canDelete asked for each photo of a gallery, where the button is below the photo.
+ * @param onAdd the button in the grid that adds photos, or null.
  * @param actions buttons below the photo with the given id.
  */
 @Composable
@@ -64,10 +67,12 @@ fun PhotoViewer(
     photos: List<ViewedPhoto>,
     onCrop: ((photoId: String, PhotoCrop?) -> Unit)? = null,
     onDelete: ((photoId: String) -> Unit)? = null,
+    canDelete: (photoId: String) -> Boolean = { true },
+    onAdd: (() -> Unit)? = null,
     actions: (@Composable (photoId: String) -> Unit)? = null,
 ) {
     val openId = state.openId
-    if (openId != null && photos.isNotEmpty()) OpenPhotoViewer(state, openId, photos, onCrop, onDelete, actions)
+    if (openId != null && photos.isNotEmpty()) OpenPhotoViewer(state, openId, photos, onCrop, onDelete, canDelete, onAdd, actions)
 }
 
 @Composable
@@ -77,6 +82,8 @@ private fun OpenPhotoViewer(
     photos: List<ViewedPhoto>,
     onCrop: ((photoId: String, PhotoCrop?) -> Unit)?,
     onDelete: ((photoId: String) -> Unit)?,
+    canDelete: (photoId: String) -> Boolean,
+    onAdd: (() -> Unit)?,
     actions: (@Composable (photoId: String) -> Unit)?,
 ) {
     var isCropping by rememberSaveable { mutableStateOf(false) }
@@ -95,6 +102,7 @@ private fun OpenPhotoViewer(
     // One less for a moment after the last one was deleted.
     val index = pages.currentPage.coerceIn(photos.indices)
     val current = photos[index]
+    val isGallery = current.group != null
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val motion = MaterialTheme.motionScheme
@@ -178,6 +186,7 @@ private fun OpenPhotoViewer(
                     state = grid,
                     list = gridList,
                     onOpen = ::openFromGrid,
+                    onAdd = onAdd,
                     onDismiss = ::closeGrid,
                     // What the photo covers isn't there for screen readers and tests.
                     modifier = Modifier.graphicsLayer { alpha = gridVisibility.value }.then(if (isPhotoOpen) Modifier.clearAndSetSemantics {} else Modifier),
@@ -187,15 +196,20 @@ private fun OpenPhotoViewer(
                 PhotoViewerContent(
                     index = index,
                     count = photos.size,
-                    dish = current.dish,
-                    onOpenGrid = if (photos.size > 1 && current.dish != null) ::openGrid else null,
+                    photo = current,
+                    onOpenGrid = if (photos.size > 1 && isGallery) ::openGrid else null,
                     onCrop = if (onCrop != null) ({ isCropping = true }) else null,
-                    onDelete = if (onDelete != null) ({ isDeleting = true }) else null,
+                    onDelete = if (onDelete != null && !isGallery) ({ isDeleting = true }) else null,
                     onDismiss = ::closePhoto,
                     visibility = { progress.value.coerceIn(0f, 1f) * (1 - pull.value.y / with(density) { CLEARING_PULL.toPx() }).coerceIn(0f, 1f) },
                     // Keeps touches from the grid.
                     modifier = Modifier.pointerInput(Unit) {},
-                    actions = actions?.let { { it(current.id) } },
+                    actions = actions?.let {
+                        {
+                            it(current.id)
+                            if (isGallery && onDelete != null && canDelete(current.id)) PhotoButton(stringResource(Res.string.photo_delete), { isDeleting = true }, "btn_delete_photo")
+                        }
+                    },
                 ) { modifier ->
                     HorizontalPager(
                         state = pages,

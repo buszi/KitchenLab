@@ -89,4 +89,4 @@ private fun PlannedRecipeDocument.toEntity(id: String) = PlannedRecipeWithChecks
     checkedIngredientIds.map { PlannedRecipeCheckEntity(id, it) },
 )
 
-private fun PhotoDocument.toEntity(id: String) = PhotoEntity(id, bakeId, plannedRecipeId, sortOrder, isMain, isPicture, PhotoCropJson.encode(crop))
+private fun PhotoDocument.toEntity(id: String) = PhotoEntity(id, bakeId, plannedRecipeId, sortOrder, isMain, isPicture, PhotoCropJson.encode(crop), recipeId)

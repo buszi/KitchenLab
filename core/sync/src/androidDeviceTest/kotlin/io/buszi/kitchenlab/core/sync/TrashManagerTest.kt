@@ -122,6 +122,31 @@ class TrashManagerTest {
     }
 
     @Test
+    fun aRecipeComesBackFromTheServerWithItsOwnPhotos() = runBlocking {
+        network.unmetered.value = true
+        sync.connect(address)
+        addRecipe("recipe")
+        folder.mkdirs()
+        for (id in listOf("a", "b")) File(folder, "$id.jpg").writeText("Photo $id")
+        database.photoDao().addToRecipe("recipe", listOf("a", "b"))
+        sync.sync()
+        app.koin.get<PhotoRepository>().change(PhotoChange.Delete("a"))
+        sync.sync()
+        assertEquals("Barley" to emptySet(), state().entries.single().description.title to onPhone())
+        assertNull(bringBack("a"))
+        sync.sync()
+        assertEquals(setOf("a", "b"), files())
+
+        deleteRecipe("recipe")
+        sync.sync()
+        assertEquals(emptySet<String>() to emptySet<String>(), onPhone() to files())
+        assertNull(bringBack("recipe"))
+        sync.sync()
+        assertEquals(setOf("a", "b"), database.syncDao().photosOf("recipe").map { it.id }.toSet())
+        assertEquals(setOf("a", "b"), files())
+    }
+
+    @Test
     fun photosDeletedBeforeTheyWereSentAreNotLost() = runBlocking {
         sync.connect(address)
         addBake("a", "b")

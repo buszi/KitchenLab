@@ -7,7 +7,7 @@ import kotlin.time.Instant
 /**
  * An item of the trash, on the phone or on the server.
  *
- * @property parentId the bake or planned recipe of a photo.
+ * @property parentId what a photo belongs to.
  * @property content its document as JSON.
  * @property photoIds photos deleted together with it.
  * @property photoCrops of those photos and of a photo itself, by their ids. One that is shown whole isn't there.

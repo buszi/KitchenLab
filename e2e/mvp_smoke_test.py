@@ -2365,6 +2365,105 @@ tags: dinner, vegetarian
         make()
         self.check_photos("section_recipes", "btn_finish_planned", "btn_open_recipe_archive", open_recipes, "recipe_card", "btn_plan_recipe", make)
 
+    def test_photos_of_a_recipe_and_a_plan_not_made_yet_in_english(self):
+        self.check_own_photos("en-US")
+
+    def test_photos_of_a_recipe_and_a_plan_not_made_yet_in_polish(self):
+        self.check_own_photos("pl-PL")
+
+    def check_own_photos(self, locale: str):
+        """Photos added to a recipe and a plan themselves. One of them is their picture, and they can be deleted."""
+        app = self.app
+        app.add_pictures(MAGENTA, CYAN)
+        self.addCleanup(app.remove_pictures, MAGENTA, CYAN)
+        app.start_fresh(locale)
+
+        def add(color):
+            app.wait_for("btn_confirm_add_photos")
+            self.assertEqual("false", app.attribute("btn_confirm_add_photos", "enabled"))
+            app.tap("btn_choose_photo")
+            app.pick_photos(color)
+            app.wait_for("added_photo_1")
+            if options.screenshots:
+                app.save_screenshot(options.screenshots / f"add-photo-{locale}.png")
+
+        def check(name: str):
+            self.assertFalse(app.is_shown("header_photo"))
+            app.tap("btn_add_photo")
+            add(MAGENTA)
+            # What was chosen isn't lost when Android ends the app.
+            app.return_after_process_death()
+            app.wait_for("added_photo_1")
+            app.tap("btn_confirm_add_photos")
+            app.wait_until_gone("btn_confirm_add_photos")
+            app.expect_color("header_photo", MAGENTA)
+
+            # The sheet starts empty again, also from the gallery.
+            app.tap("btn_add_photo")
+            add(CYAN)
+            app.tap("btn_confirm_add_photos")
+            app.wait_until_gone("btn_confirm_add_photos")
+            app.tap("header_photo")
+            app.tap("btn_all_photos")
+            app.wait_for("photo_caption")
+            self.assertFalse(app.is_shown("photo_date"))
+            if options.screenshots:
+                app.save_screenshot(options.screenshots / f"own-photos-{name}-{locale}.png")
+            app.tap("btn_add_to_gallery")
+            app.wait_for("btn_confirm_add_photos")
+            self.assertFalse(app.is_shown("added_photo_1"))
+            app.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            app.wait_until_gone("btn_confirm_add_photos")
+
+            app.tap("header_photo")
+            app.tap("btn_all_photos")
+            app.tap("grid_photo_2")
+            app.wait_for("btn_use_photo")
+            self.assertFalse(app.is_shown("btn_open_dish"))
+            if options.screenshots:
+                app.save_screenshot(options.screenshots / f"own-photo-{name}-{locale}.png")
+            app.tap("btn_use_photo")
+            app.tap("btn_close_photo")
+            # It was opened from there.
+            app.tap("btn_close_photos")
+            app.expect_color("header_photo", CYAN)
+            app.tap("header_photo")
+            app.tap("btn_delete_photo")
+            app.tap("btn_confirm_delete_photo")
+            app.wait_until_gone("btn_use_photo")
+            app.tap("btn_close_photo")
+            app.expect_color("header_photo", MAGENTA)
+
+        app.tap(TEGLIA)
+        self.save_plan("Teglia")
+        check("plan")
+        app.share("# Orzotto\nservings: 8\n## Ingredients\n- Barley | 500 g | main\n## Steps\n1. Cook | Cook it slowly.")
+        app.wait_for("preview_content")
+        app.tap("btn_continue_in_editor")
+        app.tap("btn_save_recipe")
+        app.tap("recipe_card")
+        check("recipe")
+
+        # What is copied from it shows its picture, but adds nothing to it.
+        app.tap("btn_plan_recipe")
+        app.tap("btn_confirm_plan")
+        app.wait_for("btn_finish_planned")
+        self.assertFalse(app.is_shown("btn_add_photo"))
+        app.tap("header_photo")
+        app.wait_for("btn_close_photo")
+        self.assertFalse(app.is_shown("btn_delete_photo"))
+        app.tap("btn_close_photo")
+
+        # Both deleted photos come back from the trash.
+        app.restart()
+        self.open_trash()
+        self.assertEqual(["Orzotto", "Teglia"], self.trash_names())
+        for left in (1, 0):
+            app.tap("trash_item_name")
+            app.expect_color("trash_item_photos", CYAN)
+            app.tap("btn_bring_back")
+            app.wait_until(lambda: len(self.trash_names()) == left, f"{left} items to be left")
+
     def test_deleted_items_come_back_from_the_trash_in_english(self):
         self.check_trash("en-US", "For work")
 

@@ -97,6 +97,8 @@
     <string name="assistant_action_refuse">Nie</string>
     <string name="bake_start">Zacznij pieczenie</string>
     <string name="photo_of_plan">Zdjęcie planu</string>
+    <string name="photo_in_plan">Dodane do planu</string>
+    <string name="photo_add_to_plan">Do samego planu, nawet jeśli jeszcze nic z niego nie powstało.</string>
     <string name="bake_finish_title">Zakończyć to pieczenie?</string>
     <string name="bake_finish_message">Trafi do archiwum, a jego minutnik się zatrzyma. Zapisane plany się nie zmienią.</string>
     <string name="bake_delete">Usuń pieczenie</string>

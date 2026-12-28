@@ -10,7 +10,7 @@ interface TrashRepository {
     fun observe(): Flow<List<DeletedItem>>
 
     /**
-     * Brings an item back with the photos deleted together with it. A photo whose bake or planned recipe is in the trash
+     * Brings an item back with the photos deleted together with it. A photo whose owner is in the trash
      * too brings that back as well. A tag comes back without its recipes.
      */
     suspend fun bringBack(kind: SyncKind, id: String): BringBackResult
@@ -27,7 +27,7 @@ interface TrashRepository {
     /** Whether the user has a tag of their own with this name. */
     suspend fun isTagNameTaken(name: String): Boolean
 
-    /** Of a plan, bake or planned recipe that is in the app. */
+    /** Of a plan, bake, recipe or planned recipe that is in the app. */
     suspend fun titleOf(id: String): String?
 
     companion object {

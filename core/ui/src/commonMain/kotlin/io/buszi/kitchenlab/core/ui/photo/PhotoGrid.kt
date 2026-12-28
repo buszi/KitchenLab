@@ -35,7 +35,9 @@ import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.photo.PhotoDish
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import io.buszi.kitchenlab.core.ui.resources.Res
+import io.buszi.kitchenlab.core.ui.resources.ic_add_photo
 import io.buszi.kitchenlab.core.ui.resources.ic_close
+import io.buszi.kitchenlab.core.ui.resources.photo_add
 import io.buszi.kitchenlab.core.ui.resources.photo_all
 import io.buszi.kitchenlab.core.ui.resources.photo_close
 import io.buszi.kitchenlab.core.ui.resources.photo_open
@@ -44,7 +46,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * All photos at once on black, below the date and rating of the dish they show.
+ * All photos at once on black, below the date and rating of the dish they show, or below their caption.
  *
  * @param state remembers where each photo lies, to open from there.
  */
@@ -55,6 +57,7 @@ internal fun PhotoGrid(
     state: PhotoViewerState,
     list: LazyGridState,
     onOpen: (photoId: String) -> Unit,
+    onAdd: (() -> Unit)?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -65,10 +68,15 @@ internal fun PhotoGrid(
             }
             Text(
                 text = stringResource(Res.string.photo_all),
-                modifier = Modifier.padding(start = 8.dp).semantics { heading() },
+                modifier = Modifier.weight(1f).padding(start = 8.dp).semantics { heading() },
                 color = Color.White,
                 style = MaterialTheme.typography.titleLarge,
             )
+            if (onAdd != null) {
+                IconButton(onAdd, IconButtonDefaults.shapes(), Modifier.testTag("btn_add_to_gallery"), colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White)) {
+                    Icon(painterResource(Res.drawable.ic_add_photo), stringResource(Res.string.photo_add))
+                }
+            }
         }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(104.dp),
@@ -79,9 +87,8 @@ internal fun PhotoGrid(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             photos.forEachIndexed { index, photo ->
-                val dish = photo.dish
-                if (dish != null && photos.startsDish(index)) {
-                    item(key = "dish_${dish.id}", span = { GridItemSpan(maxLineSpan) }) { PhotoDishRow(dish, Modifier.padding(top = 12.dp)) }
+                if (photos.startsGroup(index)) {
+                    item(key = "group_${photo.group}", span = { GridItemSpan(maxLineSpan) }) { PhotoDishRow(photo, Modifier.padding(top = 12.dp)) }
                 }
                 item(key = photo.id) {
                     PhotoImage(
@@ -95,18 +102,18 @@ internal fun PhotoGrid(
     }
 }
 
-/** Where a photo is among the items of the grid, which also has a row for each dish. */
-internal fun gridIndexOf(photos: List<ViewedPhoto>, photoIndex: Int): Int = photoIndex + (0..photoIndex).count(photos::startsDish)
+/** Where a photo is among the items of the grid, which also has a row for each group. */
+internal fun gridIndexOf(photos: List<ViewedPhoto>, photoIndex: Int): Int = photoIndex + (0..photoIndex).count(photos::startsGroup)
 
-private fun List<ViewedPhoto>.startsDish(index: Int): Boolean {
-    val dish = getOrNull(index)?.dish ?: return false
-    return dish.id != getOrNull(index - 1)?.dish?.id
+private fun List<ViewedPhoto>.startsGroup(index: Int): Boolean {
+    val group = getOrNull(index)?.group ?: return false
+    return group != getOrNull(index - 1)?.group
 }
 
 @PreviewLightDark
 @Composable
 private fun PhotoGridPreview() {
     val dishes = listOf(PhotoDish("1", Instant.parse("2026-12-26T18:00:00Z"), 4), PhotoDish("2", Instant.parse("2026-11-08T18:00:00Z"), null))
-    val photos = List(6) { ViewedPhoto("$it", CroppedPhoto(""), dishes[it / 4]) }
-    PreviewSurface { PhotoGrid(photos, rememberPhotoViewerState(), rememberLazyGridState(), {}, {}) }
+    val photos = List(6) { ViewedPhoto("$it", CroppedPhoto(""), dishes[it / 4]) } + ViewedPhoto("6", CroppedPhoto(""), caption = "Added to the recipe")
+    PreviewSurface { PhotoGrid(photos, rememberPhotoViewerState(), rememberLazyGridState(), {}, {}, {}) }
 }

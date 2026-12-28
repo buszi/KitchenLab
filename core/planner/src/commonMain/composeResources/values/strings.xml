@@ -97,6 +97,8 @@
     <string name="assistant_action_refuse">No</string>
     <string name="bake_start">Start baking</string>
     <string name="photo_of_plan">Plan photo</string>
+    <string name="photo_in_plan">Added to the plan</string>
+    <string name="photo_add_to_plan">For the plan itself, even if you haven’t made it yet.</string>
     <string name="bake_finish_title">Finish this bake?</string>
     <string name="bake_finish_message">It goes to the archive, and its timer stops. Your saved plans stay as they are.</string>
     <string name="bake_delete">Delete bake</string>

@@ -3,6 +3,8 @@ package io.buszi.kitchenlab.feature.recipes.recipe
 import androidx.lifecycle.SavedStateHandle
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipe
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
+import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.result.CookingResult
 import io.buszi.kitchenlab.core.model.time.TimeCalculator
 import io.buszi.kitchenlab.core.recipe.model.ChosenSize
@@ -75,6 +77,12 @@ class RecipeViewModelTest {
         assertTrue(state.gallery.isEmpty())
         photos.sourcePictures.value = mapOf("1" to "a.jpg", "2" to "b.jpg")
         assertEquals("a.jpg", state.gallery.single().path)
+    }
+
+    @Test
+    fun photosAreAddedToTheRecipeItself() = test {
+        viewModel.addPhotos(listOf(PhotoCopy("a")))
+        assertEquals(mapOf<PhotoOwner, List<PhotoCopy>>(PhotoOwner.Recipe("1") to listOf(PhotoCopy("a"))), photos.photos.value)
     }
 
     @Test

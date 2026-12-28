@@ -48,6 +48,7 @@ import io.buszi.kitchenlab.core.planner.preview.PreviewEggDoughConfig
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.ic_stop
 import io.buszi.kitchenlab.core.planner.resources.ic_timer
+import io.buszi.kitchenlab.core.planner.resources.photo_in_plan
 import io.buszi.kitchenlab.core.planner.resources.photo_of_plan
 import io.buszi.kitchenlab.core.planner.resources.preferment_biga
 import io.buszi.kitchenlab.core.planner.resources.timer_notifications_off
@@ -80,7 +81,11 @@ import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 import kotlin.time.Instant
 
-/** What the plan makes and how long it takes. While it is being baked, also when, and its live timer. */
+/**
+ * What the plan makes and how long it takes. While it is being baked, also when, and its live timer.
+ *
+ * @param onAddPhoto null for a bake.
+ */
 @Composable
 internal fun PlanHeader(
     plan: PlanDetailUiState.Ready,
@@ -90,13 +95,14 @@ internal fun PlanHeader(
     onStartTimer: () -> Unit,
     onStopTimer: () -> Unit,
     onChangePhoto: (PhotoChange) -> Unit,
+    onAddPhoto: (() -> Unit)?,
     onOpenBake: (bakeId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = plan.look.category.colors
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = colors.container, contentColor = colors.onContainer) {
         Column {
-            HeaderPhoto(plan.gallery, stringResource(Res.string.photo_of_plan), onChangePhoto, onOpenBake)
+            HeaderPhoto(plan.gallery, stringResource(Res.string.photo_of_plan), stringResource(Res.string.photo_in_plan), onChangePhoto, onOpenBake, onAdd = onAddPhoto)
             Column(
                 modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -264,5 +270,5 @@ private fun PlanHeaderPreview() {
 
 @Composable
 private fun PreviewHeader(plan: PlanDetailUiState.Ready, areNotificationsOff: Boolean = false) {
-    PlanHeader(plan, areNotificationsOff, onScheduleBake = {}, onFinishBake = {}, onStartTimer = {}, onStopTimer = {}, onChangePhoto = {}, onOpenBake = {})
+    PlanHeader(plan, areNotificationsOff, onScheduleBake = {}, onFinishBake = {}, onStartTimer = {}, onStopTimer = {}, onChangePhoto = {}, onAddPhoto = {}, onOpenBake = {})
 }

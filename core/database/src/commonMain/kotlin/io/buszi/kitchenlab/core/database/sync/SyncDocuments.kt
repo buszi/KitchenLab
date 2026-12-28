@@ -65,12 +65,14 @@ internal fun DatabaseSnapshot.toSyncItems(): List<SyncItem> =
         )
         item(SyncKind.PLANNED_RECIPE, planned.id, document)
     } + photos.map {
-        val document = PhotoDocument(it.bakeId, it.plannedRecipeId, it.sortOrder, it.isMain, it.isPicture, PhotoCropJson.decode(it.cropJson))
-        item(SyncKind.PHOTO, it.id, document, parentId = it.bakeId ?: it.plannedRecipeId)
+        val document = PhotoDocument(it.bakeId, it.plannedRecipeId, it.sortOrder, it.isMain, it.isPicture, PhotoCropJson.decode(it.cropJson), it.recipeId)
+        // An older app would take one of a recipe as read, though it can't keep it.
+        val formatVersion = if (it.recipeId == null) 1 else 2
+        item(SyncKind.PHOTO, it.id, document, parentId = it.bakeId ?: it.plannedRecipeId ?: it.recipeId, formatVersion)
     }
 
-private inline fun <reified T> item(kind: SyncKind, id: String, document: T, parentId: String? = null) =
-    SyncItem(kind, id, parentId, documentJson.encodeToString(document))
+private inline fun <reified T> item(kind: SyncKind, id: String, document: T, parentId: String? = null, formatVersion: Int = kind.formatVersion) =
+    SyncItem(kind, id, parentId, documentJson.encodeToString(document), formatVersion)
 
 private fun PlanIngredientEntity.toDocument() =
     PlanIngredientDocument(id, name, customLabel, amountGrams, bakersPercentage, role, isChecked, sortOrder)

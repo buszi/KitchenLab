@@ -53,8 +53,8 @@ class SyncTest(AppTest):
         app.start_fresh(locale)
         self.cook_something(own_tag)
         self.connect()
-        self.wait_for_kinds({"plan": 2, "recipe": 1, "planned_recipe": 2, "tag": 1, "photo": 2})
-        self.wait_for_photos(2)
+        self.wait_for_kinds({"plan": 2, "recipe": 1, "planned_recipe": 2, "tag": 1, "photo": 3})
+        self.wait_for_photos(3)
         before = self.screens()
         documents = self.server.documents()
 
@@ -231,7 +231,7 @@ class SyncTest(AppTest):
         self.bring_back("Orzotto")
         self.bring_back("Teglia")
         app.wait_for("trash_empty")
-        self.wait_for_kinds({"plan": 2, "recipe": 1, "planned_recipe": 2, "tag": 1, "photo": 2})
+        self.wait_for_kinds({"plan": 2, "recipe": 1, "planned_recipe": 2, "tag": 1, "photo": 3})
         self.sync_now()
         self.open_archived()
         app.expect_color("photo_main", MAGENTA)
@@ -247,7 +247,8 @@ class SyncTest(AppTest):
         app.tap("btn_confirm_delete_for_good")
         app.wait_for("trash_empty", seconds=30)
         self.assertEqual([], self.server.trash())
-        self.wait_for_photos(0)
+        # That of the plan stays.
+        self.wait_for_photos(1)
         self.sync_now()
         self.leave_to_section("section_home")
         self.open_trash()
@@ -258,6 +259,12 @@ class SyncTest(AppTest):
         app = self.app
         app.tap("planner_card_pizza_teglia")
         self.save_plan("Teglia")
+        app.tap("btn_add_photo")
+        app.tap("btn_choose_photo")
+        app.pick_photos(CYAN)
+        app.wait_for("added_photo_1")
+        app.tap("btn_confirm_add_photos")
+        app.expect_color("header_photo", CYAN)
         app.tap("btn_start_baking")
         app.tap("btn_confirm_baking")
         app.wait_for("btn_finish_bake")
@@ -353,6 +360,7 @@ class SyncTest(AppTest):
         app.tap("home_tab_plans")
         app.tap("saved_plan_card")
         app.wait_for("plan_title")
+        app.expect_color("header_photo", CYAN)
         found["plan"] = self.texts()
         return found
 

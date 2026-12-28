@@ -163,6 +163,7 @@ class PlanDetailViewModel(
                 planRepository.setBakeResult(planId, event.result)
                 photoRepository.replace(PhotoOwner.Bake(planId), event.photos)
             }
+            is PlanDetailEvent.AddPhotos -> photoRepository.add(PhotoOwner.Plan(planId), event.photos)
             is PlanDetailEvent.ChangePhoto -> photoRepository.change(event.change)
             PlanDetailEvent.DeletePlan -> {
                 sessionTracker.stop(planId)

@@ -54,7 +54,7 @@
     <string name="trash_item_text">%1$s · deleted %2$s</string>
     <string name="trash_photos">It comes back with its photos: %1$d.</string>
     <string name="trash_tag_note">It comes back without its recipes.</string>
-    <string name="trash_photo_note">If its dish is in the trash too, both come back.</string>
+    <string name="trash_photo_note">If what it belongs to is in the trash too, both come back.</string>
     <string name="trash_bring_back">Bring back</string>
     <string name="trash_delete">Delete for good</string>
     <string name="trash_delete_title">Delete for good?</string>

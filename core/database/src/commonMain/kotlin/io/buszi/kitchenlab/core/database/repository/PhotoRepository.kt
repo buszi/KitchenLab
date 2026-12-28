@@ -9,14 +9,14 @@ import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.photo.PhotoSource
 import kotlinx.coroutines.flow.Flow
 
-/** Photos of bakes and planned recipes. Deleting one of those moves its photos to the trash too. */
+/** Photos of bakes and planned recipes, and of plans and recipes themselves. Deleting one of those moves its photos to the trash too. */
 interface PhotoRepository {
     /** In the order they were added. */
     fun observePhotos(owner: PhotoOwner): Flow<List<DishPhoto>>
 
     /**
      * The photos of everything finished that was made from a plan or recipe, the latest first, each time with its main photo
-     * first. Also after the plan or recipe itself was deleted.
+     * first, and then those of the plan or recipe itself. Also after that was deleted, but then without its own.
      */
     fun observeGallery(source: PhotoSource): Flow<List<GalleryPhoto>>
 

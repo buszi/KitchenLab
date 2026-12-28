@@ -184,4 +184,28 @@ class TrashRepositoryTest : DatabaseTest() {
         recipes.deleteRecipe("missing")
         assertEquals(emptyList(), items())
     }
+
+    @Test
+    fun photosOfARecipeAndAPlanComeBackAloneAndWithThem() = runBlocking {
+        val recipeId = recipes.createRecipe(SampleRecipe.recipe)
+        val planId = plans.createPlan(PlanDraft("pizza_napoletana", "Friday", "{}", emptyList(), emptyList()))
+        addPhotos(PhotoOwner.Recipe(recipeId), "a", "b")
+        addPhotos(PhotoOwner.Plan(planId), "c", "d")
+        val before = documents()
+        for (id in listOf("a", "c")) {
+            photos.change(PhotoChange.Delete(id))
+            assertEquals(BringBackResult.DONE, trash.bringBack(SyncKind.PHOTO, id))
+        }
+        assertEquals(before, documents())
+
+        // Each brings back what it belongs to, which has the other one.
+        for (id in listOf("a", "c")) photos.change(PhotoChange.Delete(id))
+        clock.now += 1.days
+        recipes.deleteRecipe(recipeId)
+        plans.deletePlan(planId)
+        assertEquals(mapOf(recipeId to listOf("b"), planId to listOf("d"), "a" to emptyList(), "c" to emptyList()), items().associate { it.id to it.photoIds })
+        for (id in listOf("a", "c")) assertEquals(BringBackResult.DONE, trash.bringBack(SyncKind.PHOTO, id))
+        assertEquals(before, documents())
+        assertEquals(emptyList(), items())
+    }
 }

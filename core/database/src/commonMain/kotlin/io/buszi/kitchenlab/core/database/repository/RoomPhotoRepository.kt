@@ -35,8 +35,8 @@ internal class RoomPhotoRepository(
 
     override fun observePhotos(owner: PhotoOwner): Flow<List<DishPhoto>> {
         val all = when (owner) {
-            is PhotoOwner.Bake -> dao.observeOfBakes()
-            is PhotoOwner.PlannedRecipe -> dao.observeOfPlannedRecipes()
+            is PhotoOwner.Bake, is PhotoOwner.Plan -> dao.observeOfBakes()
+            is PhotoOwner.PlannedRecipe, is PhotoOwner.Recipe -> dao.observeOfPlannedRecipes()
         }
         return all.map { photos ->
             val main = photos.mainPhotos()[owner.id]
@@ -55,7 +55,7 @@ internal class RoomPhotoRepository(
         return all.map { photos ->
             val picture = photos.pictures()[source.id]
             photos.galleryOf(source.id).map {
-                val dish = PhotoDish(it.itemId, Instant.fromEpochMilliseconds(it.cookedAtEpochMillis), it.rating)
+                val dish = if (it.isOfSource) null else PhotoDish(it.itemId, Instant.fromEpochMilliseconds(it.cookedAtEpochMillis), it.rating)
                 GalleryPhoto(it.photo.id, files.pathOf(it.photo.id), isPicture = it.photo.id == picture?.id, dish, PhotoCropJson.decode(it.photo.cropJson))
             }
         }.distinctUntilChanged()
@@ -66,7 +66,7 @@ internal class RoomPhotoRepository(
     override fun observeRecipePictures(): Flow<DishPictures> = dao.observeOfPlannedRecipes().map { it.toPictures() }.distinctUntilChanged()
 
     private fun List<PhotoOfDish>.toPictures() = DishPictures(
-        ofItems = mainPhotos().mapValues { (_, photo) -> photo.cropped() },
+        ofItems = filterNot { it.isOfSource }.mainPhotos().mapValues { (_, photo) -> photo.cropped() },
         ofSources = pictures().mapValues { (_, photo) -> photo.cropped() },
     )
 
@@ -79,6 +79,8 @@ internal class RoomPhotoRepository(
         when (owner) {
             is PhotoOwner.Bake -> dao.addToBake(owner.id, existing.map { it.id })
             is PhotoOwner.PlannedRecipe -> dao.addToPlannedRecipe(owner.id, existing.map { it.id })
+            is PhotoOwner.Plan -> dao.addToPlan(owner.id, existing.map { it.id })
+            is PhotoOwner.Recipe -> dao.addToRecipe(owner.id, existing.map { it.id })
         }
         for (photo in existing) dao.setCrop(photo.id, PhotoCropJson.encode(photo.crop))
     }

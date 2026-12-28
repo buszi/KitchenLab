@@ -58,8 +58,11 @@ sealed interface PlanDetailUiState {
         /** Also when the inputs can't be read, because the shopping list is still there then. */
         val hasToppings: Boolean get() = config?.hasToppings ?: true
 
+        /** Not a bake. */
+        val isSavedPlan: Boolean get() = !isBaking && archived == null
+
         /** Its calculator can't be filled in when the inputs can't be read. */
-        val canEdit: Boolean get() = !isBaking && archived == null && config != null
+        val canEdit: Boolean get() = isSavedPlan && config != null
 
         private val knownToppings get() = toppingSets.flatMap { it.set.toppings } + portions.flatMap { it.toppings }
 

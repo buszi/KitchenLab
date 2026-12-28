@@ -54,7 +54,7 @@
     <string name="trash_item_text">%1$s · usunięto: %2$s</string>
     <string name="trash_photos">Wróci razem ze zdjęciami: %1$d.</string>
     <string name="trash_tag_note">Wróci bez swoich przepisów.</string>
-    <string name="trash_photo_note">Jeśli jego danie też jest w koszu, wrócą oba.</string>
+    <string name="trash_photo_note">Jeśli to, do czego należy, też jest w koszu, wróci razem z nim.</string>
     <string name="trash_bring_back">Przywróć</string>
     <string name="trash_delete">Usuń na zawsze</string>
     <string name="trash_delete_title">Usunąć na zawsze?</string>

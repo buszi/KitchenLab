@@ -53,6 +53,7 @@ import io.buszi.kitchenlab.core.planner.resources.bake_finish_message
 import io.buszi.kitchenlab.core.planner.resources.delete_plan
 import io.buszi.kitchenlab.core.planner.resources.edit_plan
 import io.buszi.kitchenlab.core.planner.resources.navigate_back
+import io.buszi.kitchenlab.core.planner.resources.photo_add_to_plan
 import io.buszi.kitchenlab.core.planner.resources.photo_of_plan
 import io.buszi.kitchenlab.core.planner.resources.plan_not_found
 import io.buszi.kitchenlab.core.planner.text.bakeTexts
@@ -63,12 +64,15 @@ import io.buszi.kitchenlab.core.ui.component.EmptyState
 import io.buszi.kitchenlab.core.ui.component.FinishSheet
 import io.buszi.kitchenlab.core.ui.component.LastResultCard
 import io.buszi.kitchenlab.core.ui.component.ResultCard
+import io.buszi.kitchenlab.core.ui.photo.AddPhotosSheet
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
+import io.buszi.kitchenlab.core.ui.resources.ic_add_photo
 import io.buszi.kitchenlab.core.ui.resources.ic_arrow_back
 import io.buszi.kitchenlab.core.ui.resources.ic_delete
 import io.buszi.kitchenlab.core.ui.resources.ic_edit
 import io.buszi.kitchenlab.core.ui.resources.ic_search
 import io.buszi.kitchenlab.core.ui.resources.ic_sparkle
+import io.buszi.kitchenlab.core.ui.resources.photo_add
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -94,16 +98,18 @@ internal fun PlanDetailContent(
     // Starts again with the timeline when the plan turns into a bake.
     var tab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
     var isAddingItem by rememberSaveable { mutableStateOf(false) }
+    var isAddingPhotos by rememberSaveable { mutableStateOf(false) }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
     var openPortion by rememberSaveable { mutableStateOf<Int?>(null) }
     var isFinishing by rememberSaveable { mutableStateOf(false) }
     var isEditingResult by rememberSaveable { mutableStateOf(false) }
     val plan = uiState as? PlanDetailUiState.Ready
+    val onAddPhoto = { isAddingPhotos = true }.takeIf { plan?.isSavedPlan == true }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = { PlanTopBar(plan, scrollBehavior, onBack, onEdit, onDelete = { isDeleting = true }) },
+        topBar = { PlanTopBar(plan, scrollBehavior, onBack, onAddPhoto, onEdit, onDelete = { isDeleting = true }) },
         floatingActionButton = {
             if (plan != null && plan.archived == null && onAskAssistant != null) {
                 ExtendedFloatingActionButton(
@@ -141,6 +147,7 @@ internal fun PlanDetailContent(
                             onStartTimer = onStartTimer,
                             onStopTimer = { onEvent(PlanDetailEvent.StopTimer) },
                             onChangePhoto = { onEvent(PlanDetailEvent.ChangePhoto(it)) },
+                            onAddPhoto = onAddPhoto,
                             onOpenBake = onOpenPlan,
                         )
                         uiState.lastResult?.let { LastResultCard(it, onClick = { onOpenPlan(it.id) }) }
@@ -216,6 +223,15 @@ internal fun PlanDetailContent(
             onDismiss = { isEditingResult = false },
         )
     }
+    AddPhotosSheet(
+        isOpen = isAddingPhotos,
+        message = stringResource(Res.string.photo_add_to_plan),
+        onAdd = {
+            isAddingPhotos = false
+            onEvent(PlanDetailEvent.AddPhotos(it))
+        },
+        onDismiss = { isAddingPhotos = false },
+    )
     if (isDeleting && plan != null) {
         DeletePlanDialog(
             plan = plan,
@@ -237,7 +253,7 @@ private fun PaddingValues.withoutBottom(): PaddingValues {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlanTopBar(plan: PlanDetailUiState.Ready?, scrollBehavior: TopAppBarScrollBehavior, onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun PlanTopBar(plan: PlanDetailUiState.Ready?, scrollBehavior: TopAppBarScrollBehavior, onBack: () -> Unit, onAddPhoto: (() -> Unit)?, onEdit: () -> Unit, onDelete: () -> Unit) {
     // The title gets a line of its own until the plan is scrolled.
     MediumFlexibleTopAppBar(
         title = {
@@ -254,6 +270,11 @@ private fun PlanTopBar(plan: PlanDetailUiState.Ready?, scrollBehavior: TopAppBar
             }
         },
         actions = {
+            if (onAddPhoto != null) {
+                IconButton(onClick = onAddPhoto, shapes = IconButtonDefaults.shapes(), modifier = Modifier.testTag("btn_add_photo")) {
+                    Icon(painterResource(CoreRes.drawable.ic_add_photo), stringResource(CoreRes.string.photo_add))
+                }
+            }
             if (plan?.canEdit == true) {
                 IconButton(onClick = onEdit, shapes = IconButtonDefaults.shapes(), modifier = Modifier.testTag("btn_edit_plan")) {
                     Icon(painterResource(CoreRes.drawable.ic_edit), stringResource(Res.string.edit_plan))

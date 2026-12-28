@@ -70,12 +70,17 @@ interface SyncDao {
     @Query("SELECT * FROM photo WHERE id = :id")
     suspend fun photo(id: String): PhotoEntity?
 
-    /** @param itemId of a bake or a planned recipe. */
-    @Query("SELECT * FROM photo WHERE bakeId = :itemId OR plannedRecipeId = :itemId ORDER BY sortOrder")
+    /** @param itemId of whatever has photos. */
+    @Query("SELECT * FROM photo WHERE bakeId = :itemId OR plannedRecipeId = :itemId OR recipeId = :itemId ORDER BY sortOrder")
     suspend fun photosOf(itemId: String): List<PhotoEntity>
 
-    /** Of a plan, bake or planned recipe. */
-    @Query("SELECT title FROM saved_plan WHERE id = :id UNION ALL SELECT title FROM planned_recipe WHERE id = :id LIMIT 1")
+    /** Of whatever can have photos. */
+    @Query(
+        """
+        SELECT title FROM saved_plan WHERE id = :id UNION ALL SELECT title FROM planned_recipe WHERE id = :id
+        UNION ALL SELECT title FROM recipe WHERE id = :id LIMIT 1
+        """,
+    )
     suspend fun titleOf(id: String): String?
 
     @Query("SELECT * FROM sync_state")

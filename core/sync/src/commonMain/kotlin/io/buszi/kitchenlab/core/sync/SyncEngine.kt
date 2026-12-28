@@ -145,7 +145,7 @@ class SyncEngine internal constructor(private val store: SyncStore, private val 
         kind = kind.key,
         id = id,
         parentId = if (this is LocalChange.Saved) item.parentId else synced?.parentId,
-        formatVersion = kind.formatVersion,
+        formatVersion = if (this is LocalChange.Saved) item.formatVersion else kind.formatVersion,
         content = (this as? LocalChange.Saved)?.let { Json.parseToJsonElement(it.item.content) },
         baseRevision = synced?.revision ?: 0,
     )

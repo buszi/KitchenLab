@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.photo.PhotoDish
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import io.buszi.kitchenlab.core.ui.resources.Res
@@ -50,7 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * An open photo with what belongs to it.
  *
- * @param dish what it shows, with its date and rating below it, or null.
+ * @param photo with what is shown below it if it is in a gallery.
  * @param onOpenGrid null if there are no other photos to see at once.
  * @param visibility how much of everything but the photo is there, from 0 to 1.
  */
@@ -59,7 +60,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PhotoViewerContent(
     index: Int,
     count: Int,
-    dish: PhotoDish?,
+    photo: ViewedPhoto,
     onOpenGrid: (() -> Unit)?,
     onCrop: (() -> Unit)?,
     onDelete: (() -> Unit)?,
@@ -104,7 +105,7 @@ internal fun PhotoViewerContent(
             }
         }
         pages(Modifier.weight(1f).fillMaxWidth())
-        if (dish != null) PhotoDishRow(dish, fading.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp), Arrangement.Center)
+        if (photo.group != null) PhotoDishRow(photo, fading.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp), Arrangement.Center)
         if (actions != null) {
             FlowRow(
                 modifier = fading.fillMaxWidth().padding(16.dp),
@@ -120,11 +121,11 @@ internal fun PhotoViewerContent(
 @PreviewLightDark
 @Composable
 private fun PhotoViewerPreview() {
-    PreviewSurface { PhotoViewerContent(1, 3, dish = null, onOpenGrid = null, onCrop = {}, onDelete = {}, onDismiss = {}, visibility = { 1f }) { Box(it.background(Color.DarkGray)) } }
+    PreviewSurface { PhotoViewerContent(1, 3, ViewedPhoto("1", CroppedPhoto("")), onOpenGrid = null, onCrop = {}, onDelete = {}, onDismiss = {}, visibility = { 1f }) { Box(it.background(Color.DarkGray)) } }
 }
 
 @PreviewLightDark
 @Composable
 private fun GalleryPhotoPreview() {
-    PreviewSurface { PhotoViewerContent(0, 3, PhotoDish("1", Instant.parse("2026-12-26T18:00:00Z"), 4), onOpenGrid = {}, onCrop = {}, onDelete = null, onDismiss = {}, visibility = { 1f }) { Box(it.background(Color.DarkGray)) } }
+    PreviewSurface { PhotoViewerContent(0, 3, ViewedPhoto("1", CroppedPhoto(""), PhotoDish("1", Instant.parse("2026-12-26T18:00:00Z"), 4)), onOpenGrid = {}, onCrop = {}, onDelete = null, onDismiss = {}, visibility = { 1f }) { Box(it.background(Color.DarkGray)) } }
 }

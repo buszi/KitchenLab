@@ -154,6 +154,8 @@
     <string name="planned_for">%1$s, %2$s</string>
     <string name="planned_progress">Gotowe %1$d/%2$d</string>
     <string name="photo_of_recipe">Zdjęcie przepisu</string>
+    <string name="photo_in_recipe">Dodane do przepisu</string>
+    <string name="photo_add_to_recipe">Do samego przepisu, nawet jeśli jeszcze go nie wypróbowano.</string>
     <string name="planned_finish_title">Zakończyć ten przepis?</string>
     <string name="planned_finish_message">Trafi do archiwum i zniknie z zaplanowanych. Sam przepis się nie zmieni.</string>
     <string name="planned_delete">Usuń plan</string>

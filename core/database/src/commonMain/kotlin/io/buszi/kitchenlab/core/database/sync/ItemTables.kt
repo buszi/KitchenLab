@@ -22,7 +22,7 @@ internal class ItemTables(private val database: AppDatabase) {
             SyncKind.TOPPING_SET -> empty.copy(toppingSets = listOfNotNull(dao.toppingSet(id)))
             SyncKind.PANTRY_ITEM -> empty.copy(pantryItems = listOfNotNull(dao.pantryItem(id)))
             SyncKind.PLAN -> empty.copy(plans = listOfNotNull(dao.plan(id)), photos = dao.photosOf(id))
-            SyncKind.RECIPE -> empty.copy(recipes = listOfNotNull(dao.recipe(id)))
+            SyncKind.RECIPE -> empty.copy(recipes = listOfNotNull(dao.recipe(id)), photos = dao.photosOf(id))
             SyncKind.PLANNED_RECIPE -> empty.copy(plannedRecipes = listOfNotNull(dao.plannedRecipe(id)), photos = dao.photosOf(id))
             SyncKind.PHOTO -> empty.copy(photos = listOfNotNull(dao.photo(id)))
         }.toSyncItems()

@@ -8,6 +8,8 @@ import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipeRepository
 import io.buszi.kitchenlab.core.database.repository.RecipeRepository
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
+import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.photo.PhotoSource
 import io.buszi.kitchenlab.core.model.time.TimeCalculator
 import io.buszi.kitchenlab.feature.recipes.RecipeRoute
@@ -56,6 +58,11 @@ internal class RecipeViewModel(
 
     fun changePhoto(change: PhotoChange) {
         viewModelScope.launch { photoRepository.change(change) }
+    }
+
+    /** To the recipe itself. */
+    fun addPhotos(photos: List<PhotoCopy>) {
+        viewModelScope.launch { photoRepository.add(PhotoOwner.Recipe(route.recipeId), photos) }
     }
 
     fun onEvent(event: PlanningEvent) {

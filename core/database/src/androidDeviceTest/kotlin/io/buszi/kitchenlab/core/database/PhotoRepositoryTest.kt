@@ -95,9 +95,9 @@ class PhotoRepositoryTest : DatabaseTest() {
         suspend fun gallery() = photos.observeGallery(PhotoSource.Recipe(recipe)).first()
 
         assertEquals(listOf(c, b, a), gallery().map { it.id })
-        assertEquals(listOf(new.id, new.id, old.id), gallery().map { it.dish.id })
-        assertEquals(listOf(4, 4, null), gallery().map { it.dish.rating })
-        assertEquals(clock.now + 3.days, gallery().first().dish.cookedAt)
+        assertEquals(listOf(new.id, new.id, old.id), gallery().map { it.dish?.id })
+        assertEquals(listOf(4, 4, null), gallery().map { it.dish?.rating })
+        assertEquals(clock.now + 3.days, gallery().first().dish?.cookedAt)
         assertEquals(a, gallery().single { it.isPicture }.id)
 
         // What was made from a deleted recipe still belongs together.
@@ -312,5 +312,61 @@ class PhotoRepositoryTest : DatabaseTest() {
         photos.change(PhotoChange.Crop(b, PhotoCrop(0.5f, 0f, 0.5f, 1f)))
         assertEquals(listOf(null, null), of(owner).map { it.crop })
         assertTrue(content.contentEquals(File(files.pathOf(a)).readBytes()))
+    }
+
+    @Test
+    fun aRecipeNotCookedYetHasPhotosOfItsOwn() = runBlocking {
+        val recipe = createRecipe()
+        val (a, b, c, d) = List(4) { copy() }
+        val own = PhotoOwner.Recipe(recipe)
+        photos.add(own, copies(a, b))
+        photos.add(PhotoOwner.Recipe("missing"), copies(c))
+        suspend fun gallery() = photos.observeGallery(PhotoSource.Recipe(recipe)).first()
+        suspend fun picture() = photos.observeRecipePictures().first().ofSources[recipe]
+        assertEquals(listOf(a to null, b to null), gallery().map { it.id to it.dish })
+        assertEquals(shown(a), picture())
+
+        // Something cooked goes before them, and what was picked before everything.
+        val cooked = cook(recipe, 1)
+        photos.add(cooked, copies(c, d))
+        assertEquals(listOf(c, d, a, b), gallery().map { it.id })
+        assertEquals(shown(c), picture())
+        photos.change(PhotoChange.MakePicture(b))
+        assertEquals(b, gallery().single { it.isPicture }.id)
+        assertTrue(of(cooked).none { it.isPicture })
+        photos.change(PhotoChange.MakePicture(d))
+        assertEquals(d, gallery().single { it.isPicture }.id)
+        assertEquals(setOf(cooked.id), photos.observeRecipePictures().first().ofItems.keys)
+        assertEquals(DishPictures(), photos.observeBakePictures().first())
+
+        // What was cooked keeps only its own.
+        app.koin.get<RecipeRepository>().deleteRecipe(recipe)
+        assertEquals(listOf(c, d), gallery().map { it.id })
+    }
+
+    @Test
+    fun aPlanNotBakedYetHasPhotosOfItsOwn() = runBlocking {
+        val plan = plans.createPlan(PlanDraft("pizza_napoletana", "Friday", "{}", emptyList(), emptyList()))
+        val other = plans.createPlan(PlanDraft("pizza_napoletana", "Saturday", "{}", emptyList(), emptyList()))
+        val bake = assertNotNull(plans.startBake(plan, clock.now))
+        val (a, b, c, d) = List(4) { copy() }
+        photos.add(PhotoOwner.Plan(plan), copies(a, b))
+        photos.add(PhotoOwner.Plan(other), copies(c))
+        // Only a plan itself.
+        photos.add(PhotoOwner.Plan(bake), copies(d))
+        suspend fun pictures() = photos.observeBakePictures().first()
+        assertEquals(DishPictures(ofSources = mapOf(plan to shown(a), other to shown(c))), pictures())
+
+        photos.change(PhotoChange.MakePicture(b))
+        photos.change(PhotoChange.MakePicture(c))
+        assertEquals(mapOf(plan to shown(b), other to shown(c)), pictures().ofSources)
+        plans.finishBake(bake)
+        photos.add(PhotoOwner.Bake(bake), copies(d))
+        assertEquals(shown(b), pictures().ofSources[plan])
+        photos.change(PhotoChange.MakePicture(d))
+        assertEquals(listOf(d to true, a to false, b to false), photos.observeGallery(PhotoSource.Plan(plan)).first().map { it.id to it.isPicture })
+        assertEquals(shown(c), pictures().ofSources[other])
+        photos.change(PhotoChange.Delete(d))
+        assertEquals(shown(a), pictures().ofSources[plan])
     }
 }

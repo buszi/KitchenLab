@@ -487,6 +487,13 @@ class PlanDetailViewModelTest {
     }
 
     @Test
+    fun photosAreAddedToTheSavedPlanItself() = test(isBaking = false) {
+        assertTrue(ready.isSavedPlan)
+        viewModel.onEvent(PlanDetailEvent.AddPhotos(listOf(PhotoCopy("a"))))
+        assertEquals(mapOf<PhotoOwner, List<PhotoCopy>>(PhotoOwner.Plan("1") to listOf(PhotoCopy("a"))), photos.photos.value)
+    }
+
+    @Test
     fun anArchivedBakeShowsOnlyItsOwnPhotos() = test(beforeOpening = { archive(CookingResult(4), finishedAt = bakeAt) }) {
         photos.sourcePictures.value = mapOf("1" to "a.jpg")
         assertTrue(ready.gallery.isEmpty())

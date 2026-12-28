@@ -23,22 +23,30 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.recipe.model.ChosenSize
 import io.buszi.kitchenlab.core.ui.component.ButtonIcon
 import io.buszi.kitchenlab.core.ui.component.Fact
 import io.buszi.kitchenlab.core.ui.component.LastResultCard
+import io.buszi.kitchenlab.core.ui.photo.AddPhotosSheet
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
+import io.buszi.kitchenlab.core.ui.resources.ic_add_photo
 import io.buszi.kitchenlab.core.ui.resources.ic_arrow_back
 import io.buszi.kitchenlab.core.ui.resources.ic_edit
 import io.buszi.kitchenlab.core.ui.resources.ic_event
 import io.buszi.kitchenlab.core.ui.resources.ic_sparkle
+import io.buszi.kitchenlab.core.ui.resources.photo_add
 import io.buszi.kitchenlab.core.ui.theme.Spacing
 import io.buszi.kitchenlab.feature.recipes.component.RecipeHeader
 import io.buszi.kitchenlab.feature.recipes.component.ShareIngredientsButton
@@ -67,6 +75,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 import io.buszi.kitchenlab.feature.recipes.component.recipePhoto
+import io.buszi.kitchenlab.feature.recipes.resources.photo_add_to_recipe
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -74,12 +83,14 @@ internal fun RecipeContent(
     uiState: RecipeUiState,
     onEvent: (PlanningEvent) -> Unit,
     onChangePhoto: (PhotoChange) -> Unit,
+    onAddPhotos: (List<PhotoCopy>) -> Unit,
     onEdit: () -> Unit,
     onChangeWithGemini: () -> Unit,
     onOpenArchived: (plannedRecipeId: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var isAddingPhotos by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -91,6 +102,9 @@ internal fun RecipeContent(
                     }
                 },
                 actions = {
+                    IconButton({ isAddingPhotos = true }, IconButtonDefaults.shapes(), Modifier.testTag("btn_add_photo"), enabled = uiState is RecipeUiState.Ready) {
+                        Icon(painterResource(CoreRes.drawable.ic_add_photo), stringResource(CoreRes.string.photo_add))
+                    }
                     IconButton(onEdit, IconButtonDefaults.shapes(), Modifier.testTag("btn_edit_recipe"), enabled = uiState is RecipeUiState.Ready) {
                         Icon(painterResource(CoreRes.drawable.ic_edit), stringResource(Res.string.recipe_edit))
                     }
@@ -108,7 +122,7 @@ internal fun RecipeContent(
                     bottom = insets.calculateBottomPadding() + 32.dp,
                 ),
             ) {
-                item(key = "header") { Header(uiState, onPlan = { onEvent(PlanningEvent.StartPlanning) }, onChangeWithGemini, onChangePhoto, onOpenArchived) }
+                item(key = "header") { Header(uiState, onPlan = { onEvent(PlanningEvent.StartPlanning) }, onChangeWithGemini, onChangePhoto, { isAddingPhotos = true }, onOpenArchived) }
                 uiState.lastResult?.let { last ->
                     item(key = "last_result") { LastResultCard(last, onClick = { onOpenArchived(last.id) }, Modifier.padding(top = 12.dp)) }
                 }
@@ -118,6 +132,15 @@ internal fun RecipeContent(
             }
         }
     }
+    AddPhotosSheet(
+        isOpen = isAddingPhotos,
+        message = stringResource(Res.string.photo_add_to_recipe),
+        onAdd = {
+            isAddingPhotos = false
+            onAddPhotos(it)
+        },
+        onDismiss = { isAddingPhotos = false },
+    )
     PlanSheet((uiState as? RecipeUiState.Ready)?.newPlan, onEvent)
 }
 
@@ -128,12 +151,13 @@ private fun Header(
     onPlan: () -> Unit,
     onChangeWithGemini: () -> Unit,
     onChangePhoto: (PhotoChange) -> Unit,
+    onAddPhoto: () -> Unit,
     onOpenArchived: (plannedRecipeId: String) -> Unit,
 ) {
     val recipe = uiState.recipe
     val look = uiState.tags.look()
     val servings = recipe.servings.roundToInt()
-    RecipeHeader(recipe.title, look, photo = recipePhoto(uiState.gallery, onChangePhoto, onOpenArchived)) {
+    RecipeHeader(recipe.title, look, photo = recipePhoto(uiState.gallery, onChangePhoto, onOpenArchived, onAddPhoto)) {
         if (recipe.description.isNotBlank()) {
             Text(recipe.description, Modifier.testTag("recipe_description"), style = MaterialTheme.typography.bodyLarge)
         }
@@ -164,5 +188,5 @@ private fun Header(
 @PreviewLightDark
 @Composable
 private fun RecipePreview() {
-    PreviewSurface { RecipeContent(RecipeUiState.Ready(sampleRecipe, tags = sampleTags, lastResult = sampleLastResult), {}, {}, {}, {}, {}, {}) }
+    PreviewSurface { RecipeContent(RecipeUiState.Ready(sampleRecipe, tags = sampleTags, lastResult = sampleLastResult), {}, {}, {}, {}, {}, {}, {}) }
 }

@@ -1347,7 +1347,7 @@ Photos can be looked at properly wherever they are shown, all photos of a recipe
 
 ### Task 27.4: Photos of a Recipe or Plan Not Made Yet (`:core:model`, `:core:database`, `:core:ui`, `:core:planner`, `:feature:recipes`)
 
-* \[ \] **Task 27.4 Complete**
+* \[x\] **Task 27.4 Complete**
 * **Scope:** `Add photo` in the gallery adds a photo to the recipe or plan itself. The picture is the one the user picked, else the main photo of the newest finished item that has any, else the first one of the recipe or plan itself.
 * **Acceptance Criteria:**
   * Such photos sync, and go to the trash and come back, alone and together with their recipe or plan. An older app or server doesn't lose them.

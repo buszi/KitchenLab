@@ -67,7 +67,10 @@ sealed interface PlanDetailEvent {
     /** Changes how a finished bake turned out, and leaves it with the photos given here. */
     data class SaveResult(val result: CookingResult, val photos: List<PhotoCopy>) : PlanDetailEvent
 
-    /** Changes one photo of a finished bake. */
+    /** Adds photos to the saved plan itself. */
+    data class AddPhotos(val photos: List<PhotoCopy>) : PlanDetailEvent
+
+    /** Changes one photo of a finished bake or of the plan's gallery. */
     data class ChangePhoto(val change: PhotoChange) : PlanDetailEvent
 
     /** Deletes what is open here: a saved plan, or a bake, finished or not. */

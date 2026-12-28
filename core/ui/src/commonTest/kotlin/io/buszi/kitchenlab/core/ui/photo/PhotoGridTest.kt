@@ -16,6 +16,13 @@ class PhotoGridTest {
     }
 
     @Test
+    fun photosWithTheSameCaptionHaveOneRow() {
+        val dish = ViewedPhoto("0", CroppedPhoto(""), PhotoDish("a", Instant.fromEpochSeconds(0), null))
+        val photos = listOf(dish) + List(2) { ViewedPhoto("${it + 1}", CroppedPhoto(""), caption = "Added to the recipe") }
+        assertEquals(listOf(1, 3, 4), photos.indices.map { gridIndexOf(photos, it) })
+    }
+
+    @Test
     fun photosWithoutADishHaveNoRows() {
         assertEquals(1, gridIndexOf(List(2) { ViewedPhoto("$it", CroppedPhoto("")) }, 1))
     }

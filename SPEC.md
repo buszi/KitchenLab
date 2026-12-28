@@ -337,12 +337,13 @@ The first tab of the bottom bar, where the app opens. It shows only what is acti
 
 ### 5.9 Photos (Phase 21)
 
-* **Whose:** a finished bake or planned recipe can have several photos, taken with the phone's camera app or chosen from its gallery. They are added while finishing it, or later from the archive. The app needs no permission for either.
+* **Whose:** a finished bake or planned recipe can have several photos, taken with the phone's camera app or chosen from its gallery. They are added while finishing it, or later from the archive. The app needs no permission for either. A recipe or saved plan can have photos of its own too, also before it was ever made (`PhotoOwner.Recipe`, `PhotoOwner.Plan`). They are added on its screen or from its gallery, and what is copied from it doesn't take them along.
 * **Main photo:** the first one of an item, unless the user picks another. The archive shows it.
-* **Picture:** a recipe or dough plan shows one photo from the times it was made, and so do the planned recipes and bakes copied from it. It is the one the user picked (`Recipe photo` or `Plan photo` in the archive), or else the main photo of the newest finished item that has any. A bake that doesn't know its plan can't give it a picture. Deleting a picked photo leaves the choice to the app again. Without photos, the icons stay. It shows on their screens, in the lists of both sections, on Home and on its shopping list. In the archive, an item shows only its own photos.
-* **Gallery:** the photo on top of a recipe or plan, and of what was copied from it and isn't finished, opens the photos of every finished time (`PhotoRepository.observeGallery`), the latest first and each time with its main photo first. Another one can become the picture there. It also works after the recipe or plan was deleted. Something in the archive opens only its own photos, which can be deleted there.
-* **Crop:** each photo has one crop, a `PhotoCrop` with the edges of a frame as fractions of the photo after it was turned, and the quarter turns. It counts everywhere, and headers and icons fill their place from the middle of it. The file always keeps the whole photo and isn't sent again, so a crop can be changed or undone at any time. It is in `PhotoEntity.cropJson` and in the photo's document, so it comes back from the server and the trash. In the finish and edit sheets it belongs to the draft and is saved with it.
-* **Adding:** `PhotoInput` in the finish and edit sheets works on a `PhotoDraft`, the copies with their crops (`PhotoCopy`), which survives the trip to the camera also if Android ends the app meanwhile. The camera writes to a file in the cache through the app's `FileProvider`, and `PhotoFiles` deletes it once it is copied. Removing a photo in the sheet counts only once it is saved.
+* **Picture:** a recipe or dough plan shows one photo from the times it was made, and so do the planned recipes and bakes copied from it. It is the one the user picked (`Recipe photo` or `Plan photo` in the archive), or else the main photo of the newest finished item that has any, or else the first one of the recipe or plan itself. A bake that doesn't know its plan can't give it a picture. Deleting a picked photo leaves the choice to the app again. Without photos, the icons stay. It shows on their screens, in the lists of both sections, on Home and on its shopping list. In the archive, an item shows only its own photos.
+* **Gallery:** the photo on top of a recipe or plan, and of what was copied from it and isn't finished, opens the photos of every finished time (`PhotoRepository.observeGallery`), the latest first and each time with its main photo first, and then the photos of the recipe or plan itself, which can be deleted there. Another one can become the picture there. It also works after the recipe or plan was deleted, without its own photos, which are in the trash with it. Something in the archive opens only its own photos, which can be deleted there.
+* **Crop:** each photo has one crop, a `PhotoCrop` with the edges of a frame as fractions of the photo after it was turned, and the quarter turns. It counts everywhere, and headers and icons fill their place from the middle of it. The file always keeps the whole photo and isn't sent again, so a crop can be changed or undone at any time. It is in `PhotoEntity.cropJson` and in the photo's document, so it comes back from the server and the trash. In a sheet it belongs to the draft and is saved with it.
+* **Older apps:** one that doesn't know photos of recipes would read them and then lose them, so only their documents have the format version 2, and it leaves them alone until it is updated. A photo of a plan uses `bakeId`, which older apps already keep, though they don't show it.
+* **Adding:** `PhotoInput` in the finish, edit and `Add photo` sheets works on a `PhotoDraft`, the copies with their crops (`PhotoCopy`), which survives the trip to the camera also if Android ends the app meanwhile. The camera writes to a file in the cache through the app's `FileProvider`, and `PhotoFiles` deletes it once it is copied. Removing a photo in the sheet counts only once it is saved.
 * **Showing:** Coil loads them from their files in the background, at the size they are shown in (`PhotoImage`). Full screen they are loaded in their own size, to stay sharp when zoomed. `PhotoViewer` shows them so from every place that marks its photos with `Modifier.opensPhoto`.
 * **Files:** `PhotoFiles` (`:core:model`, implemented in `:core:database`) keeps a copy as a JPEG, upright, at most 2048 px on its longer side and without the original's metadata, such as the location. The original is never changed. A photo is copied as soon as it is chosen and belongs to the item only once the sheet is confirmed. `PhotoRepository.cleanUp` runs when the app is opened: it deletes files that belong to nothing and are over a day old, and forgets photos whose file is missing, as after restoring a cloud backup.
 * **Backup:** the user's own server keeps them (section 5.10).
@@ -364,9 +365,9 @@ The first tab of the bottom bar, where the app opens. It shows only what is acti
 * **Wi-Fi:** the files wait for a network without a data limit, so also not on the hotspot of another phone, and WorkManager copies them once there is one. `Send photos now` on the sync screen copies them on any network, and goes on in the background if the app is closed.
 * **Deleting:** only an explicit deletion mark deletes anything, never something that is missing. If the server is empty, new or restored from an old copy, the phone sends everything again.
 * **History:** the server keeps old versions and deleted items for 90 days, with their photos.
-* **Trash on the server:** lists what can still be brought back, with its last content. Photos deleted in the same request as their item are part of it and come back with it. A photo deleted earlier is listed on its own and brings its item back too, because it can't be anywhere without it. Deleting for good forgets the old versions of an item and all its deleted photos, with their files, and leaves only the mark that it was deleted, for other devices. It never touches an item that isn't deleted. The daily copies still hold it until the last of them is replaced.
+* **Trash on the server:** lists what can still be brought back, with its last content. Photos deleted in the same request as what they belong to are part of it and come back with it. A photo deleted earlier is listed on its own and brings its item back too, because it can't be anywhere without it. Deleting for good forgets the old versions of an item and all its deleted photos, with their files, and leaves only the mark that it was deleted, for other devices. It never touches an item that isn't deleted. The daily copies still hold it until the last of them is replaced.
 * **Trash in the app:** whatever the user deletes moves to the table `trash` in the same transaction, with the documents of its photos and their files, so it can come back without a server or a connection. `TrashManager` shows it together with the server's trash. Nothing stays there for more than 90 days.
-* **Leaving the phone:** after a sync, a deleted item leaves the phone once the server lists it with the same content and has the files of all its photos. Missing files are sent first, under the same rule for Wi-Fi. A bake or planned recipe and the photos deleted before it leave together. What the server never had, or has only in another version, stays on the phone. An older server has no trash, so with it nothing leaves the phone, and the app says to update it.
+* **Leaving the phone:** after a sync, a deleted item leaves the phone once the server lists it with the same content and has the files of all its photos. Missing files are sent first, under the same rule for Wi-Fi. An item and the photos deleted before it leave together. What the server never had, or has only in another version, stays on the phone. An older server has no trash, so with it nothing leaves the phone, and the app says to update it.
 * **Bringing back:** from the phone if the item is there, otherwise the server makes it current again and a sync gets it. A tag comes back without its recipes, and not while another one has its name. A changed classic topping set comes back next to the one that has its id by then.
 * **Deleting for good:** with a server it needs a connection. The app syncs first, because the server deletes only what it knows as deleted, and nothing leaves the phone if that fails.
 * **Daily copies:** if `KITCHENLAB_BACKUP_KEY` is set, the server copies its data once a day into a folder of its own, which the user mirrors elsewhere, deletions included. The database is copied while the server runs, then compressed and encrypted, and each photo is encrypted once. A file gets its final name only after it was read back and compared. The last 7 are kept, and nothing old is deleted before a new copy is complete, nor a photo that one of them needs. An empty server makes no copies, so it can't push out good ones. The files are in the `age` format with the key as the passphrase, made with `kage`. `recover` fills an empty server from them.
@@ -460,17 +461,17 @@ Use **AndroidX Room 3 KMP** (`androidx.room3`) with platform-native SQLite via `
 8. `RecipeTagEntity` (one row for each tag of a recipe)
    * `recipeId: String` (FK -> `RecipeEntity.id`, `ON DELETE CASCADE`)
    * `tagId: String` (FK -> `TagEntity.id`, `ON DELETE CASCADE`)
-9. `PhotoEntity` (a photo of a finished bake or recipe, added in version 6)
+9. `PhotoEntity` (a photo of a finished bake or recipe, or of a recipe or plan itself, added in version 6)
    * `id: String` (UUID, also the name of its file)
-   * `bakeId: String?` (FK -> `SavedPlanEntity.id`, `ON DELETE CASCADE`) or `plannedRecipeId: String?` (FK -> `PlannedRecipeEntity.id`, `ON DELETE CASCADE`), and the other one is null
+   * `bakeId: String?` (FK -> `SavedPlanEntity.id`, of a bake or a saved plan), `plannedRecipeId: String?` (FK -> `PlannedRecipeEntity.id`) or `recipeId: String?` (FK -> `RecipeEntity.id`, added in version 13), all `ON DELETE CASCADE`, and the other two are null
    * `sortOrder: Int`
    * `cropJson: String?` (a `PhotoCrop`, null to show all of the photo; added in version 12)
    * `isMain: Boolean` (picked as the main photo of its item; at most one of them)
-   * `isPicture: Boolean` (picked as the picture of the recipe or plan; at most one of all times it was made)
+   * `isPicture: Boolean` (picked as the picture of the recipe or plan; at most one of its own photos and those of all times it was made)
 
 10. `SyncStateEntity` (what the server has of one item, added in version 7)
    * `kind: String` (`SyncKind.key`) and `itemId: String`
-   * `parentId: String?` (the bake or planned recipe of a photo)
+   * `parentId: String?` (what a photo belongs to)
    * `hash: String` (of the content last synced) and `revision: Long`
 11. `SyncServerEntity` (at most one row, the server the above is about, added in version 7)
    * `deviceId: String` (of this phone, made up once)
@@ -479,10 +480,10 @@ Use **AndroidX Room 3 KMP** (`androidx.room3`) with platform-native SQLite via `
 
 12. `TrashEntity` (an item the user deleted, added in version 9)
    * `kind: String` (`SyncKind.key`) and `itemId: String`
-   * `parentId: String?` (the bake or planned recipe of a photo)
+   * `parentId: String?` (what a photo belongs to)
    * `content: String` (its document, as in section 5.10)
    * `deletedAtEpochMillis: Long`
-   * `isWithParent: Boolean` (a photo deleted together with its bake or planned recipe, so not an item of its own)
+   * `isWithParent: Boolean` (a photo deleted together with what it belongs to, so not an item of its own)
 13. `PantryItemEntity` (an ingredient marked as always at home, added in version 10)
    * `id: String` (UUID)
    * `nameKey: String` (localization key, or the name typed by the user) and `name: String` (as it was shown when it was marked)

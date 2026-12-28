@@ -26,6 +26,7 @@ import io.buszi.kitchenlab.core.model.ingredient.Pantry
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
 import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.photo.PhotoCrop
+import io.buszi.kitchenlab.core.model.photo.PhotoSource
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
@@ -154,7 +155,7 @@ class MigrationTest : DatabaseTest() {
 
     /** The names of all tables, after a check that the file was brought to the current version. */
     private fun tables(): List<String> = openFile(SQLiteDatabase.OPEN_READONLY).use { db ->
-        assertEquals(12, db.version)
+        assertEquals(13, db.version)
         db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
     }
 
@@ -180,6 +181,9 @@ class MigrationTest : DatabaseTest() {
         "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
         "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2bd951b847976b2d64ff75a9830ec0e4')",
     )
+
+    /** Only the photos and the hash differ from version 11. */
+    private val version12 = version11.dropLast(1).map { if ("NOT EXISTS `photo`" in it) PHOTO_12 else it } + "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2343e445a6085624a84b808c91042c9b')"
 
     @Test
     fun version1KeepsPlansBakesAndRecipes() = runBlocking {
@@ -455,5 +459,41 @@ class MigrationTest : DatabaseTest() {
         val crop = PhotoCrop(0f, 0.2f, 1f, 0.8f)
         photos.change(PhotoChange.Crop("a", crop))
         assertEquals(listOf(crop, null), all().map { it.crop })
+    }
+
+    @Test
+    fun version12KeepsPhotosWithTheirCropAndRecipesCanHaveThem() = runBlocking {
+        stop()
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.deleteDatabase("kitchenlab.db")
+        SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("kitchenlab.db"), null).use { db ->
+            version12.forEach(db::execSQL)
+            db.version = 12
+            db.execSQL(
+                "INSERT INTO saved_plan (id, plannerId, title, targetBakeEpochMillis, configJson, createdAtEpochMillis, updatedAtEpochMillis, toppingsJson, sourcePlanId, finishedAtEpochMillis, note) " +
+                    "VALUES ('bake', 'pizza_napoletana', 'Friday', 5, '{}', 1, 2, '[]', 'plan', 7, ''), ('plan', 'pizza_napoletana', 'Friday', NULL, '{}', 1, 2, '[]', NULL, NULL, '')",
+            )
+            db.execSQL("INSERT INTO recipe VALUES ('recipe', 'Barley', '{}', 1, 2)")
+            db.execSQL("INSERT INTO photo VALUES ('a', 'bake', NULL, 0, 0, 1, '{\"right\":0.5}')")
+        }
+        start()
+
+        val photos = app.koin.get<PhotoRepository>()
+        val kept = photos.observePhotos(PhotoOwner.Bake("bake")).first().single()
+        assertEquals(listOf("a", PhotoCrop(right = 0.5f), true), listOf(kept.id, kept.crop, kept.isPicture))
+        val item = app.koin.get<SyncStore>().items().single { it.id == "a" }
+        assertEquals("""{"bakeId":"bake","sortOrder":0,"isPicture":true,"crop":{"right":0.5}}""" to 1, item.content to item.formatVersion)
+
+        val folder = File(context.filesDir, "photos").apply { mkdirs() }
+        for (name in listOf("b.jpg", "c.jpg")) File(folder, name).createNewFile()
+        photos.add(PhotoOwner.Recipe("recipe"), listOf(PhotoCopy("b")))
+        photos.add(PhotoOwner.Plan("plan"), listOf(PhotoCopy("c")))
+        assertEquals(setOf("recipe"), photos.observeRecipePictures().first().ofSources.keys)
+        assertEquals(listOf("a", "c"), photos.observeGallery(PhotoSource.Plan("plan")).first().map { it.id })
+        assertTrue(folder.deleteRecursively())
+    }
+
+    private companion object {
+        const val PHOTO_12 = "CREATE TABLE IF NOT EXISTS `photo` (`id` TEXT NOT NULL, `bakeId` TEXT, `plannedRecipeId` TEXT, `sortOrder` INTEGER NOT NULL, `isMain` INTEGER NOT NULL, `isPicture` INTEGER NOT NULL, `cropJson` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`bakeId`) REFERENCES `saved_plan`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`plannedRecipeId`) REFERENCES `planned_recipe`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
     }
 }

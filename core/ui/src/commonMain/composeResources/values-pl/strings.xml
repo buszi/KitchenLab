@@ -59,6 +59,8 @@
     <string name="result_save">Zapisz</string>
     <string name="photo_take">Zrób zdjęcie</string>
     <string name="photo_choose">Wybierz zdjęcie</string>
+    <string name="photo_add">Dodaj zdjęcie</string>
+    <string name="photo_add_confirm">Dodaj</string>
     <string name="photo_failed">Nie udało się dodać części zdjęć.</string>
     <string name="photo_no_camera">Nie znaleziono aplikacji aparatu.</string>
     <string name="photo_number">Zdjęcie %1$d z %2$d</string>

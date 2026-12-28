@@ -26,18 +26,22 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The picture of a recipe or plan on top of its header card, as wide as the card, whose corners are `extraLarge`. A tap
- * opens it full screen, together with the photos of every time it was made. Shows nothing without photos.
+ * opens it full screen, together with the photos of every time it was made and its own. Shows nothing without photos.
  *
+ * @param ownText the caption of photos of the recipe or plan itself.
  * @param pictureText the button that makes another photo the picture.
  * @param onOpenDish opens what a photo shows in the archive.
+ * @param onAdd adds photos to the recipe or plan itself, or null for what was copied from it. Its own can't be deleted there either.
  */
 @Composable
 fun HeaderPhoto(
     gallery: List<GalleryPhoto>,
     pictureText: String,
+    ownText: String,
     onChange: (PhotoChange) -> Unit,
     onOpenDish: (dishId: String) -> Unit,
     modifier: Modifier = Modifier,
+    onAdd: (() -> Unit)? = null,
 ) {
     val picture = gallery.find { it.isPicture } ?: return
     val viewer = rememberPhotoViewerState()
@@ -50,18 +54,32 @@ fun HeaderPhoto(
             modifier = modifier.fillMaxWidth().aspectRatio(16f / 9).opensPhoto(viewer, picture.id, shape).testTag("header_photo"),
         )
     }
-    PhotoViewer(viewer, gallery.map { ViewedPhoto(it.id, it.cropped, it.dish) }, onCrop = { id, crop -> onChange(PhotoChange.Crop(id, crop)) }) { photoId ->
+    PhotoViewer(
+        state = viewer,
+        photos = gallery.map { ViewedPhoto(it.id, it.cropped, it.dish, caption = if (it.dish == null) ownText else null) },
+        onCrop = { id, crop -> onChange(PhotoChange.Crop(id, crop)) },
+        onDelete = { onChange(PhotoChange.Delete(it)) },
+        canDelete = { id -> onAdd != null && gallery.any { it.id == id && it.dish == null } },
+        onAdd = onAdd?.let {
+            {
+                viewer.close()
+                it()
+            }
+        },
+    ) { photoId ->
         val photo = gallery.find { it.id == photoId } ?: return@PhotoViewer
         // A single photo is the picture anyway.
         if (gallery.size > 1) PhotoChoiceButton(pictureText, photo.isPicture, { onChange(PhotoChange.MakePicture(photoId)) }, "btn_use_photo")
-        PhotoButton(
-            text = stringResource(Res.string.photo_open_dish),
-            onClick = {
-                viewer.close()
-                onOpenDish(photo.dish.id)
-            },
-            testTag = "btn_open_dish",
-        )
+        photo.dish?.let { dish ->
+            PhotoButton(
+                text = stringResource(Res.string.photo_open_dish),
+                onClick = {
+                    viewer.close()
+                    onOpenDish(dish.id)
+                },
+                testTag = "btn_open_dish",
+            )
+        }
     }
 }
 
@@ -71,7 +89,7 @@ private fun HeaderPhotoPreview() {
     PreviewSurface {
         Surface(Modifier.padding(16.dp), MaterialTheme.shapes.extraLarge, MaterialTheme.colorScheme.primaryContainer) {
             Column {
-                HeaderPhoto(listOf(GalleryPhoto("1", "", isPicture = true, PhotoDish("1", Instant.fromEpochSeconds(0), null))), "Recipe photo", {}, {})
+                HeaderPhoto(listOf(GalleryPhoto("1", "", isPicture = true, PhotoDish("1", Instant.fromEpochSeconds(0), null))), "Recipe photo", "Added to the recipe", {}, {})
                 Text("Barley with squash", Modifier.padding(20.dp), style = MaterialTheme.typography.headlineMedium)
             }
         }

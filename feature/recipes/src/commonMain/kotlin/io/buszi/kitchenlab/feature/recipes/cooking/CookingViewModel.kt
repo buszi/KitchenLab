@@ -68,6 +68,7 @@ internal class CookingViewModel(
             is CookingEvent.StartOwnTimer -> timerTracker.start(route.plannedRecipeId, event.title, event.duration)
             is CookingEvent.AddMinute -> timerTracker.addTime(event.timerId, 1.minutes)
             is CookingEvent.StopTimer -> timerTracker.stop(event.timerId)
+            CookingEvent.NotificationsAllowed -> timerTracker.onNotificationsAllowed()
             is CookingEvent.Finish -> viewModelScope.launch {
                 // First, because the screen closes once the recipe is finished.
                 repository.setResult(route.plannedRecipeId, event.result)

@@ -26,7 +26,9 @@ internal fun CookingScreen(
         if (uiState == CookingUiState.Closed) currentOnFinished()
     }
     // The timer starts and rings either way, but without notifications it can be stopped only here.
-    val requestNotifications = rememberNotificationPermissionRequest {}
+    val requestNotifications = rememberNotificationPermissionRequest { isGranted ->
+        if (isGranted) viewModel.onEvent(CookingEvent.NotificationsAllowed)
+    }
     CookingContent(
         uiState = uiState,
         onEvent = viewModel::onEvent,

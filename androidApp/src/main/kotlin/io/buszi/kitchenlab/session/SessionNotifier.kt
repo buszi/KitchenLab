@@ -8,17 +8,13 @@ import android.content.Context
 import android.graphics.drawable.Icon
 import io.buszi.kitchenlab.MainActivity
 import io.buszi.kitchenlab.R
+import io.buszi.kitchenlab.clockText
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
 import io.buszi.kitchenlab.core.model.planner.PlannerDescriptor
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
 import io.buszi.kitchenlab.core.model.session.FermentationSession
 import io.buszi.kitchenlab.core.model.session.SessionStage
 import java.text.NumberFormat
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import kotlin.time.Instant
-import kotlin.time.toJavaInstant
 
 /**
  * Shows each session as an Android 17 Live Update, tagged with the id of its plan. The system counts the remaining time
@@ -116,18 +112,11 @@ class SessionNotifier(private val context: Context, private val plannerRegistry:
     /** "Next: Third fold, 19:30" */
     private suspend fun followingText(session: FermentationSession, stage: SessionStage): String {
         val following = session.steps.first { it.startAt == stage.endsAt }
-        return context.getString(R.string.following_step, stepTitle(session, following.titleKey), timeText(following.startAt))
+        return context.getString(R.string.following_step, stepTitle(session, following.titleKey), clockText(following.startAt))
     }
 
     /** "240°C" */
     private fun temperatureText(celsius: Double): String = "${NumberFormat.getInstance().apply { maximumFractionDigits = 1 }.format(celsius)}°C"
-
-    /** "14:30", or "Sat 14:30" if that isn't today. */
-    private fun timeText(instant: Instant): String {
-        val time = instant.toJavaInstant().atZone(ZoneId.systemDefault())
-        val pattern = if (time.toLocalDate() == LocalDate.now()) "HH:mm" else "EEE HH:mm"
-        return DateTimeFormatter.ofPattern(pattern).format(time)
-    }
 
     private fun colorOf(session: FermentationSession): Int =
         when (categoryOf(session)) {

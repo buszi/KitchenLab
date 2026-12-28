@@ -2071,6 +2071,28 @@ tags: dinner, vegetarian
         app.tap("cooking_step_2_time_0")
         app.tap(ALLOW_BUTTON)
         app.expect_text("timer_1_title", "Barley")
+        app.wait_until(lambda: app.live_updates() == 1, "the Live Update of the timer")
+        running = app.notifications()
+        self.assertRegex(running, r"android\.text=String \((Until|Do) \d\d:\d\d\)")
+        self.assertIn("android.chronometerCountDown=Boolean (true)", running)
+        self.assertNotIn("MetricStyle", running, "A watch would show it without the numbers")
+        if options.screenshots:
+            app.adb("shell", "cmd", "statusbar", "expand-notifications")
+            time.sleep(2)
+            app.save_screenshot(options.screenshots / f"cooking-timer-{running.count('Do ')}.png")
+            app.adb("shell", "cmd", "statusbar", "collapse")
+        def end() -> str:
+            return re.search(r"(?:Until|Do) (\d\d:\d\d)", app.notifications())[1]
+
+        def when() -> int:
+            return int(re.search(r"\bwhen=(\d+)", app.notifications())[1])
+
+        old_end, old_when = end(), when()
+        app.tap("timer_1_add_minute")
+        app.wait_until(lambda: when() == old_when + 60_000, "the countdown to get another minute")
+        self.assertNotEqual(old_end, end())
+        self.assertEqual(1, app.live_updates())
+
         app.tap("cooking_step_2_time_1")
         app.wait_until(lambda: "ringing_timer" in app.notifications(), "the short timer to ring", seconds=15)
         self.assertIn("isForeground=true", app.adb("shell", "dumpsys", "activity", "services", app.package))
@@ -2088,7 +2110,7 @@ tags: dinner, vegetarian
         app.wait_until_gone("btn_start_own_timer")
         app.tap("btn_next_step")
         app.wait_for("cooking_step_3_text")
-        self.assertRegex(app.text("timer_1_remaining"), r"^19:\d\d$")
+        self.assertRegex(app.text("timer_1_remaining"), r"^(20|19):\d\d$")
         self.assertRegex(app.text("timer_2_remaining"), r"^5:\d\d$")
         app.tap("btn_previous_step")
         app.wait_for("cooking_step_2_text")
@@ -2154,7 +2176,7 @@ tags: dinner, vegetarian
         app.wait_for("btn_cook")
         app.tap("btn_cook")
         expect_step(3)
-        self.assertRegex(app.text("timer_1_remaining"), r"^1\d:\d\d$", "It goes on after the app was closed")
+        self.assertRegex(app.text("timer_1_remaining"), r"^(20|1\d):\d\d$", "It goes on after the app was closed")
         self.finish("btn_finish_cooking", rating=4, note="More sage")
         # The planned recipe closes together with its steps, and its timers end.
         app.wait_for("recipe_card")

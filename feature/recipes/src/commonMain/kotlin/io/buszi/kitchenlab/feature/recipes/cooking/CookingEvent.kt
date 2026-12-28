@@ -16,6 +16,8 @@ internal sealed interface CookingEvent {
 
     data class StopTimer(val timerId: Int) : CookingEvent
 
+    data object NotificationsAllowed : CookingEvent
+
     /** Archives the recipe with how it turned out. */
     data class Finish(val result: CookingResult, val photoIds: List<String> = emptyList()) : CookingEvent
 }

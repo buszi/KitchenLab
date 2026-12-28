@@ -28,6 +28,9 @@ class AndroidKitchenTimerTracker(
     /** What the alarm is set to. Setting the same one again could make it late: Android moves any alarm at least 5 s ahead. */
     private var scheduledFor: Instant? = null
 
+    /** Timers whose notification Android has dropped, because the permission is only asked for with the first timer. */
+    private val hiddenIds = mutableSetOf<Int>()
+
     override fun start(plannedRecipeId: String, title: String, duration: Duration) =
         change { started(plannedRecipeId, title, duration, timeCalculator.now()) }
 
@@ -37,12 +40,17 @@ class AndroidKitchenTimerTracker(
 
     override fun stopAll(plannedRecipeId: String) = change { stoppedFor(plannedRecipeId) }
 
+    override fun onNotificationsAllowed() {
+        val now = timeCalculator.now()
+        timers.value.all.filter { it.id in hiddenIds && !it.isRingingAt(now) }.forEach(::showRunning)
+    }
+
     fun ringing(): List<KitchenTimer> = timers.value.ringingAt(timeCalculator.now())
 
     /** Restores what a restart, a force-stop or an update has removed. */
     fun refresh() {
         val now = timeCalculator.now()
-        timers.value.all.filterNot { it.isRingingAt(now) }.forEach(notifier::showRunning)
+        timers.value.all.filterNot { it.isRingingAt(now) }.forEach(::showRunning)
         scheduleNext()
     }
 
@@ -73,6 +81,11 @@ class AndroidKitchenTimerTracker(
         if (next == null) alarm.cancel() else alarm.schedule(next)
     }
 
+    private fun showRunning(timer: KitchenTimer) {
+        if (notifier.isAllowed()) hiddenIds -= timer.id else hiddenIds += timer.id
+        notifier.showRunning(timer)
+    }
+
     private fun change(change: KitchenTimers.() -> KitchenTimers) {
         val old = timers.value
         val new = old.change()
@@ -82,7 +95,7 @@ class AndroidKitchenTimerTracker(
         val now = timeCalculator.now()
         // Only what changed, so that a notification the user has swiped away stays away.
         for (timer in old.all) if (new.all.none { it.id == timer.id }) notifier.cancelRunning(timer.id)
-        for (timer in new.all - old.all.toSet()) if (!timer.isRingingAt(now)) notifier.showRunning(timer)
+        for (timer in new.all - old.all.toSet()) if (!timer.isRingingAt(now)) showRunning(timer)
         scheduleNext()
     }
 }

@@ -17,5 +17,7 @@ class FakeKitchenTimerTracker(private val now: () -> Instant = { Instant.DISTANT
 
     override fun stop(id: Int) = timers.update { it.stopped(id) }
 
+    override fun onNotificationsAllowed() = Unit
+
     override fun stopAll(plannedRecipeId: String) = timers.update { it.stoppedFor(plannedRecipeId) }
 }

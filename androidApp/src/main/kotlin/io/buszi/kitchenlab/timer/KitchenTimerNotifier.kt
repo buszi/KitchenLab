@@ -1,7 +1,6 @@
 package io.buszi.kitchenlab.timer
 
 import android.app.Notification
-import android.app.Notification.Metric
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -9,28 +8,30 @@ import android.content.Context
 import android.graphics.drawable.Icon
 import io.buszi.kitchenlab.MainActivity
 import io.buszi.kitchenlab.R
+import io.buszi.kitchenlab.clockText
 import io.buszi.kitchenlab.core.model.timer.KitchenTimer
-import kotlin.time.toJavaInstant
 
 /** Shows each timer in a notification of its own: a Live Update while it counts down, and an alarm while it rings. */
 class KitchenTimerNotifier(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
+    /** The system counts down by itself. A `MetricStyle` would be bigger, but watches show it without the numbers. */
     fun showRunning(timer: KitchenTimer) {
-        val remaining = Metric.TimeDifference.forTimer(timer.endsAt.toJavaInstant(), Metric.TimeDifference.FORMAT_CHRONOMETER)
         val notification = builder(timer, runningChannel())
-            .setStyle(
-                Notification.MetricStyle()
-                    .addMetric(Metric(remaining, context.getString(R.string.metric_remaining), Notification.SEMANTIC_STYLE_SAFE))
-                    .setCriticalMetric(0),
-            )
+            .setContentText(context.getString(R.string.timer_until, clockText(timer.endsAt)))
             .setCategory(Notification.CATEGORY_STOPWATCH)
-            .setShowWhen(false)
+            .setWhen(timer.endsAt.toEpochMilliseconds())
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
             .setOngoing(true)
             .setRequestPromotedOngoing(true)
             .build()
         manager.notify(runningId(timer.id), notification)
     }
+
+    /** Whether Android shows anything, or drops it because the user hasn't allowed notifications. */
+    fun isAllowed(): Boolean = manager.areNotificationsEnabled()
 
     fun cancelRunning(timerId: Int) = manager.cancel(runningId(timerId))
 

@@ -1260,6 +1260,51 @@ Found while cooking with version 2.8.0.
   * With `Keep the baking time` the fridge step makes up for the change, and without it baking moves.
   * A database of 2.9.0 keeps everything, and the new times come back from the server.
 
+## Phase 26: KitchenLab on the Watch
+
+A small app and a widget for the user's Pixel Watch 5 (Wear OS 7), for a quick look at timers and at what is being made or planned. Nothing can be edited or ticked there, and only timers can be controlled. The phone decides what is shown and the watch only draws it, so the watch app is installed again only when a watch feature is added on purpose.
+
+### Task 26.1: Cooking Timers That a Watch Can Show (`:androidApp`)
+
+* \[x\] **Task 26.1 Complete**
+* **Scope:** a watch shows a `MetricStyle` notification without its numbers, so a running cooking timer uses the ordinary countdown and the time it ends.
+* **Acceptance Criteria:**
+  * In EN and PL, a running timer is a Live Update that counts down and says when it ends. A minute added changes both.
+  * Ringing, stopping and several timers at once work as before.
+
+### Task 26.2: What the Phone Tells the Watch (`:core:watch`, `:core:ui`, `:androidApp`)
+
+* \[ \] **Task 26.2 Complete**
+* **Scope:** the contract: sections, items with texts, colour, icon, steps, countdown, link and buttons, all made by the phone from `HomeItemSource` and the timers, and sent through Google's Data Layer when something changes. A button sends back only its id.
+* **Acceptance Criteria:**
+  * Fields are only ever added. Sample messages of version 1 are kept, and tests fail if they can't be read any more or if the phone leaves out something version 1 needs.
+  * A message with an unknown section, button and extra fields can still be read.
+  * The current step and the countdown are calculated from the times alone.
+  * `Stop` and `+1 min` from the watch change the timer, and a link opens the bake, the planned recipe or its cooking step.
+
+### Task 26.3: The Watch App (`:wearApp`)
+
+* \[ \] **Task 26.3 Complete**
+* **Scope:** one list with the sections from the phone, a screen for an item with its next steps and `Open on phone`, and buttons for timers.
+* **Acceptance Criteria:**
+  * On a Wear OS emulator, in EN and PL, the list and an item are shown properly with small and large text, also without the phone and after a restart.
+  * The watch says so if a button can't reach the phone.
+
+### Task 26.4: The Widget (`:wearApp`)
+
+* \[ \] **Task 26.4 Complete**
+* **Scope:** the nearest timer, else the current step of a bake, else what is planned next, in a small and a large size. Tapping it opens the item in the watch app.
+* **Acceptance Criteria:**
+  * Both sizes are shown properly on a Wear OS emulator, and change with new data and when a step changes.
+
+### Task 26.5: Installing and Releasing the Watch App (`:wearApp`, `:feature:settings`)
+
+* \[ \] **Task 26.5 Complete**
+* **Scope:** a version and a release workflow of its own, steps for installing it over Wi-Fi in `README.md`, and the installed version in the phone's settings.
+* **Acceptance Criteria:**
+  * Phone and watch are tested together on two paired emulators. The user's own watch gets only the released app, which talks to the released phone app, so the contract is final before that release.
+  * A release of the phone app doesn't need a new watch app, and neither does it build one.
+
 ---
 
 ## Later, Not Planned Yet

@@ -16,6 +16,9 @@ interface KitchenTimerTracker {
 
     fun stop(id: Int)
 
+    /** Shows the timers that were started before the user allowed notifications. */
+    fun onNotificationsAllowed()
+
     /** For when the planned recipe is finished or deleted. */
     fun stopAll(plannedRecipeId: String)
 }

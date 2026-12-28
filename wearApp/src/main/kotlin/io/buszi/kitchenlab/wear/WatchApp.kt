@@ -25,11 +25,19 @@ import io.buszi.kitchenlab.wear.overview.OverviewContent
 import io.buszi.kitchenlab.wear.theme.WatchTheme
 import io.buszi.kitchenlab.wear.time.LocalNow
 import io.buszi.kitchenlab.wear.time.rememberNow
+import kotlinx.coroutines.flow.Flow
 
+/** @param openedItems ids of items the widget wants to be shown, or null for the list. */
 @Composable
-fun WatchApp(viewModel: WatchViewModel) {
+fun WatchApp(viewModel: WatchViewModel, openedItems: Flow<String?>) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val backStack = rememberNavBackStack(OverviewRoute)
+    LaunchedEffect(openedItems) {
+        openedItems.collect { id ->
+            backStack.removeAll { it != OverviewRoute }
+            if (id != null) backStack.add(ItemRoute(id))
+        }
+    }
     WatchTheme {
         CompositionLocalProvider(LocalNow provides rememberNow()) {
             AppScaffold(Modifier.semantics { testTagsAsResourceId = true }) {

@@ -13,6 +13,8 @@ from app_test import ROOT, AppTest
 from mvp_smoke_test import NAPOLETANA, package_of
 
 WATCH_ACTIVITY = "io.buszi.kitchenlab.wear.MainActivity"
+WIDGET = "io.buszi.kitchenlab.wear.widget.NextWidgetService"
+LARGE, SMALL = 1, 2
 ITEM = "watch_item_.+"
 RECIPE = ("# Orzotto\nservings: 8\n## Ingredients\n- Barley | 500 g | main\n## Steps\n"
           "1. Stock | Bring the stock to a boil.\n2. Barley | Cook it for 20 min, then fry it for 6 seconds.")
@@ -47,6 +49,39 @@ class WatchDriver(AppDriver):
             return bool(found)
 
         self.wait_until(tap, tag, seconds)
+
+    def show_widget(self, size: int):
+        """Puts the widget next to the watch face in place of any other one of ours, and opens it."""
+        self.adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+        component = f"{self.package}/{WIDGET}"
+        self._debug("SURFACE", "remove-tile", "--ecn", "component", component)
+        self._debug("SURFACE", "add-tile", "--ecn", "component", component, "--ei", "type", str(size))
+        time.sleep(1)
+        self._debug("SYSUI", "show-tile", "--ei", "index", "0")
+
+    def remove_widget(self):
+        self._debug("SURFACE", "remove-tile", "--ecn", "component", f"{self.package}/{WIDGET}")
+
+    def _debug(self, target: str, operation: str, *extras: str):
+        self.adb("shell", "am", "broadcast", "-a", f"com.google.android.wearable.app.DEBUG_{target}", "--es", "operation", operation, *extras)
+
+    def seconds_left(self) -> int:
+        """The countdown of the widget as it was drawn last. A widget has no test tags."""
+        found = []
+
+        def is_there() -> bool:
+            found[:] = re.findall(r'text="(?:(\d+):)?(\d+):(\d\d)"', self.source())
+            return bool(found)
+
+        self.wait_until(is_there, "the countdown of the widget", 20)
+        hours, minutes, seconds = found[0]
+        return int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds)
+
+    def picture(self) -> bytes:
+        """The middle of the screen, where the widget is and the time isn't."""
+        screen = self._screen()
+        quarter = screen.width * screen.height
+        return screen.pixels[quarter:quarter * 3]
 
     def expect_shown(self, *texts: str):
         self.wait_until(lambda: all(text in self.source() for text in texts), f"{texts} on the watch", 20)
@@ -134,6 +169,73 @@ class WatchTest(AppTest):
         self.screenshot(f"recipe-{locale}")
         watch.tap("watch_open_on_phone")
         app.wait_for("btn_finish_planned")
+
+    def test_widget_in_english(self):
+        self.check_widget("en-US", "Nothing is planned", "Time’s up")
+
+    def test_widget_in_polish(self):
+        self.check_widget("pl-PL", "Nic nie jest zaplanowane", "Czas minął")
+
+    def check_widget(self, locale: str, nothing: str, ended: str):
+        app, watch = self.app, self.watch
+        app.start_fresh(locale)
+        watch.start(locale)
+        watch.wait_for("watch_empty", seconds=20)
+        self.addCleanup(watch.remove_widget)
+        watch.show_widget(LARGE)
+        watch.expect_shown(nothing)
+        self.screenshot(f"widget-empty-{locale}")
+        app.share(RECIPE)
+        app.wait_for("preview_content")
+        app.tap("btn_continue_in_editor")
+        app.tap("btn_save_recipe")
+        app.tap("recipe_card")
+        app.tap("btn_plan_recipe")
+        app.tap("btn_confirm_plan")
+        app.tap("btn_cook")
+        app.tap("btn_next_step")
+        watch.expect_shown("Orzotto")
+        self.screenshot(f"widget-planned-{locale}")
+
+        app.tap("cooking_step_2_time_0")
+        app.tap(ALLOW_BUTTON)
+        app.expect_text("timer_1_title", "Barley")
+        watch.expect_shown("Barley")
+        left = watch.seconds_left()
+        self.assertTrue(20 * 60 - 40 < left <= 20 * 60, left)
+        # The text that can be read stays as it was drawn, and only the picture counts down.
+        before = watch.picture()
+        watch.wait_until(lambda: watch.picture() != before, "the widget to count down", 5)
+        self.screenshot(f"widget-timer-{locale}")
+        # The nearest one, and what comes after it is up to the watch.
+        app.tap("cooking_step_2_time_1")
+        watch.expect_shown(ended)
+        self.screenshot(f"widget-ended-{locale}")
+        app.tap("timer_2_stop")
+        watch.wait_until(lambda: ended not in watch.source(), "the timer that ended to disappear", 20)
+        self.leave_phone_app()
+
+        x, y = (int(side) // 2 for side in watch.adb("shell", "wm", "size").split()[-1].split("x"))
+        watch.adb("shell", "input", "tap", str(x), str(y))
+        watch.wait_for("watch_remaining")
+        self.assertIn("Barley", watch.source())
+        watch.tap("watch_button_stop_timer/1")
+        watch.wait_for("watch_overview")
+
+        app.start_fresh(locale)
+        app.tap(NAPOLETANA)
+        self.save_plan("Pizza Napoletana")
+        app.tap("btn_start_baking")
+        app.tap("stepper_bake_day_minus")
+        app.wait_for("bake_schedule_warning")
+        app.tap("btn_confirm_baking")
+        app.wait_for("btn_finish_bake")
+        for size in (SMALL, LARGE):
+            watch.show_widget(size)
+            watch.expect_shown("Pizza Napoletana")
+            watch.seconds_left()
+            self.screenshot(f"widget-bake-{size}-{locale}")
+        self.assertIn("4°C", watch.source())
 
     def test_bake_and_its_timer_in_english(self):
         self.check_bake("en-US", "Timers", "In progress", "Next steps", "1.0")

@@ -8,4 +8,5 @@
     <string name="next_steps">Next steps</string>
     <string name="remaining_minutes">%1$d min</string>
     <string name="remaining_hours">%1$d h %2$d min</string>
+    <string name="widget_description">The nearest timer or step</string>
 </resources>

@@ -328,6 +328,8 @@ Wear Compose Material 3 with the watch's own font, on black, with the dark colou
 
 **Item:** the icon and title, the countdown in `displayLarge`, the current step, the phone's buttons in the item's colour two in a row, `Next steps` with the time above each, and the detail in `onSurfaceVariant`. All centred. `Open on phone` is the edge button. The screen closes when the item is gone.
 
+**Widget:** on `surfaceContainer`, aligned to the start. Small: the icon, and next to it the title above the countdown. Large: the icon and title, the countdown, the current step, and the next step with its time in `onSurfaceVariant`. Without a countdown, the planned time takes its place, and a timer that ended says so. Long names end with an ellipsis. With nothing to show, the same sentence as in the app.
+
 **Dimmed screen:** it is drawn once a minute, so countdowns show minutes (`6 h 59 min`). **Without the phone** everything stays, and a button that needs it shows a failure dialog. Texts there must be short, since curved text is cut off after about 16 characters at the largest size.
 
 ---

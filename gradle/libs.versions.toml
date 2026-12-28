@@ -22,6 +22,10 @@ androidx-testCore = "1.7.0"
 androidx-testRunner = "1.7.0"
 androidx-wearCompose = "1.7.2"
 androidx-wearRemoteInteractions = "1.2.0"
+# The watch widget. All of these are alphas, so raise them together.
+androidx-glanceWear = "1.0.0-alpha25"
+androidx-composeRemote = "1.0.0-alpha26"
+androidx-wearComposeRemote = "1.0.0-alpha18"
 androidx-work = "2.12.0"
 # appfunctions-service was merged into appfunctions in 1.0.0-alpha10.
 appfunctions = "1.0.0"
@@ -84,6 +88,10 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 androidx-concurrentFutures = { module = "androidx.concurrent:concurrent-futures-ktx", version.ref = "androidx-concurrentFutures" }
+androidx-composeRemote-creation = { module = "androidx.compose.remote:remote-creation-compose", version.ref = "androidx-composeRemote" }
+androidx-glanceWear = { module = "androidx.glance.wear:wear", version.ref = "androidx-glanceWear" }
+androidx-glanceWear-toolingPreview = { module = "androidx.glance.wear:wear-tooling-preview", version.ref = "androidx-glanceWear" }
+androidx-wearComposeRemote-material3 = { module = "androidx.wear.compose.remote:remote-material3", version.ref = "androidx-wearComposeRemote" }
 androidx-wearCompose-material3 = { module = "androidx.wear.compose:compose-material3", version.ref = "androidx-wearCompose" }
 androidx-wearCompose-navigation3 = { module = "androidx.wear.compose:compose-navigation3", version.ref = "androidx-wearCompose" }
 androidx-wearCompose-uiTooling = { module = "androidx.wear.compose:compose-ui-tooling", version.ref = "androidx-wearCompose" }

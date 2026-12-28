@@ -1292,7 +1292,7 @@ A small app and a widget for the user's Pixel Watch 5 (Wear OS 7), for a quick l
 
 ### Task 26.4: The Widget (`:wearApp`)
 
-* \[ \] **Task 26.4 Complete**
+* \[x\] **Task 26.4 Complete**
 * **Scope:** the nearest timer, else the current step of a bake, else what is planned next, in a small and a large size. Tapping it opens the item in the watch app.
 * **Acceptance Criteria:**
   * Both sizes are shown properly on a Wear OS emulator, and change with new data and when a step changes.

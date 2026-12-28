@@ -67,6 +67,6 @@ The watch app is tested together with the phone app on two paired emulators:
 python3 e2e/watch_test.py --udid emulator-5588 --watch emulator-5590
 ```
 
-Pairing needs a phone emulator with the Play Store, a Google account and the Pixel Watch app. Android Studio's Device Manager can do it. After a restart of the emulators, run `adb -s <phone> forward tcp:5601 tcp:5601` to connect them again. The tests delete the data of the test app on the phone.
+Pairing needs a phone emulator with the Play Store, a Google account and the Pixel Watch app. Android Studio's Device Manager can do it. After a restart of the emulators, run `adb -s <phone> forward tcp:5601 tcp:5601` to connect them again, and open the Pixel Watch app once, or `Open on phone` won’t work. The tests delete the data of the test app on the phone.
 
 Add a test's name to run only that one. Screenshots of failed tests go to `e2e/build/`.

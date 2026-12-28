@@ -24,7 +24,10 @@ dependencies {
     implementation(project(":core:watch"))
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.composeRemote.creation)
     implementation(libs.androidx.concurrentFutures)
+    implementation(libs.androidx.glanceWear)
+    implementation(libs.androidx.glanceWear.toolingPreview)
     implementation(libs.androidx.lifecycle.runtimeCompose)
     implementation(libs.androidx.lifecycle.viewmodelCompose)
     implementation(libs.androidx.navigation3.runtime)
@@ -32,6 +35,7 @@ dependencies {
     implementation(libs.androidx.wearCompose.material3)
     implementation(libs.androidx.wearCompose.navigation3)
     implementation(libs.androidx.wearCompose.uiTooling)
+    implementation(libs.androidx.wearComposeRemote.material3)
     implementation(libs.androidx.wearRemoteInteractions)
     implementation(libs.google.wearable)
     implementation(libs.kotlinx.coroutines.playServices)

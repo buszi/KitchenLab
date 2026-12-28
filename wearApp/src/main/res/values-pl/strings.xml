@@ -7,4 +7,5 @@
     <string name="next_steps">Następne kroki</string>
     <string name="remaining_minutes">%1$d min</string>
     <string name="remaining_hours">%1$d godz. %2$d min</string>
+    <string name="widget_description">Najbliższy minutnik lub krok</string>
 </resources>

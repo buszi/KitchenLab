@@ -12,7 +12,8 @@ val WatchItem.accent: Color
 val WatchItem.onAccent: Color
     @Composable get() = onColor?.let(::parseColor) ?: MaterialTheme.colorScheme.onPrimary
 
-private fun parseColor(hex: String): Color? = try {
+/** Null if it isn't a colour. */
+fun parseColor(hex: String): Color? = try {
     Color(hex.toColorInt())
 } catch (_: IllegalArgumentException) {
     null

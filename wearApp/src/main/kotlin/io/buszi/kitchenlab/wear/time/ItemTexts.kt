@@ -8,6 +8,7 @@ import io.buszi.kitchenlab.core.watch.WatchItem
 import io.buszi.kitchenlab.wear.R
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
@@ -32,13 +33,14 @@ fun WatchItem.currentText(): String {
 
 fun withNote(title: String, note: String): String = listOf(title, note).filter { it.isNotEmpty() }.joinToString(" · ")
 
-/** `19:30`, with the weekday if it isn't today. Always with 24 hours, like the texts from the phone. */
 @Composable
-fun clockText(time: Instant): String {
-    val zone = ZoneId.systemDefault()
+fun clockText(time: Instant): String = clockText(time, LocalNow.current.time, ZoneId.systemDefault(), LocalConfiguration.current.locales[0])
+
+/** `19:30`, with the weekday if it isn't today. Always with 24 hours, like the texts from the phone. */
+fun clockText(time: Instant, now: Instant, zone: ZoneId, locale: Locale): String {
     val at = time.toJavaInstant().atZone(zone)
-    val isToday = at.toLocalDate() == LocalNow.current.time.toJavaInstant().atZone(zone).toLocalDate()
-    return DateTimeFormatter.ofPattern(if (isToday) "HH:mm" else "EEE HH:mm", LocalConfiguration.current.locales[0]).format(at)
+    val isToday = at.toLocalDate() == now.toJavaInstant().atZone(zone).toLocalDate()
+    return DateTimeFormatter.ofPattern(if (isToday) "HH:mm" else "EEE HH:mm", locale).format(at)
 }
 
 /** All digits have the same width, so that the text doesn't move while counting down. */

@@ -6,7 +6,7 @@ import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 
 /** The dark colours of the phone app (DESIGN.md section 2) on the black that watches need. Items bring their own. */
-private val WatchColors = ColorScheme(
+val WatchColors = ColorScheme(
     primary = Color(0xFFE07A54),
     onPrimary = Color(0xFF3B1305),
     primaryContainer = Color(0xFF542413),

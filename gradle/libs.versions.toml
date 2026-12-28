@@ -1,6 +1,6 @@
 [versions]
 # The app's own version. Raise it before running the release workflow.
-kitchenlab = "2.9.0"
+kitchenlab = "2.10.0"
 # The watch app's own version. It stays the same when only the phone app is released.
 kitchenlabWatch = "1.0.0"
 

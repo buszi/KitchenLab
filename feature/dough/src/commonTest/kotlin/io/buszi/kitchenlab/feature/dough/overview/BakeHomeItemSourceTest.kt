@@ -56,7 +56,7 @@ class BakeHomeItemSourceTest {
     fun aBakeShowsThePictureOfItsPlan() = runTest {
         plans.value += plan("other", bakeAt).copy(sourcePlanId = "plan")
         photos.sourcePictures.value = mapOf("plan" to "a.jpg")
-        assertEquals(mapOf("bake" to null, "other" to "a.jpg"), source.observeItems().first().associate { it.id to it.photoPath })
+        assertEquals(mapOf("bake" to null, "other" to "a.jpg"), source.observeItems().first().associate { it.id to it.photo?.path })
     }
 
     @Test
@@ -88,9 +88,9 @@ class BakeHomeItemSourceTest {
 
         val shopping = source.observeShopping().first().single()
         assertEquals("bake" to bakeAt, shopping.itemId to shopping.at)
-        assertNull(shopping.photoPath)
+        assertNull(shopping.photo?.path)
         photos.sourcePictures.value = mapOf("plan" to "a.jpg")
-        assertEquals("a.jpg", source.observeShopping().first().single().photoPath)
+        assertEquals("a.jpg", source.observeShopping().first().single().photo?.path)
         shopping.ingredients.single().run {
             assertEquals("name-cheese" to true, name to isChecked)
             assertEquals(ToppingTexts(320.0), texts)

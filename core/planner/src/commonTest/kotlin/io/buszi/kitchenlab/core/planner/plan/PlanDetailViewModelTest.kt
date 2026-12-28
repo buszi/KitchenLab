@@ -7,6 +7,7 @@ import io.buszi.kitchenlab.core.math.dough.EggSize
 import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
 import io.buszi.kitchenlab.core.model.ingredient.IngredientRole
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.plan.SavedPlan
 import io.buszi.kitchenlab.core.model.result.CookingResult
@@ -381,14 +382,14 @@ class PlanDetailViewModelTest {
         viewModel.onEvent(PlanDetailEvent.CheckIngredient(ready.shoppingList.first().id, checked = true))
         viewModel.onEvent(PlanDetailEvent.StartTimer)
         val bake = repository.plans.value.last()
-        viewModel.onEvent(PlanDetailEvent.FinishBake(CookingResult(4, "Less yeast"), listOf("a", "b")))
+        viewModel.onEvent(PlanDetailEvent.FinishBake(CookingResult(4, "Less yeast"), listOf(PhotoCopy("a"), PhotoCopy("b"))))
 
         assertEquals(PlanDetailUiState.Closed, viewModel.uiState.value)
         assertEquals(emptyList(), sessionTracker.activeSessions.value)
         val finished = repository.plans.value.last()
         assertNotNull(finished.finishedAt)
         assertEquals(listOf(plan, bake.copy(finishedAt = finished.finishedAt, result = CookingResult(4, "Less yeast"))), repository.plans.value)
-        assertEquals(mapOf<PhotoOwner, List<String>>(PhotoOwner.Bake(bake.id) to listOf("a", "b")), photos.photos.value)
+        assertEquals(mapOf<PhotoOwner, List<PhotoCopy>>(PhotoOwner.Bake(bake.id) to listOf(PhotoCopy("a"), PhotoCopy("b"))), photos.photos.value)
     }
 
     @Test
@@ -493,7 +494,7 @@ class PlanDetailViewModelTest {
 
     @Test
     fun thePhotosOfAnArchivedBakeCanBeChanged() = test(beforeOpening = { archive(CookingResult(4), finishedAt = bakeAt) }) {
-        viewModel.onEvent(PlanDetailEvent.SaveResult(CookingResult(4), listOf("a", "b")))
+        viewModel.onEvent(PlanDetailEvent.SaveResult(CookingResult(4), listOf(PhotoCopy("a"), PhotoCopy("b"))))
         assertEquals(listOf("a", "b"), ready.archived?.photos?.all?.map { it.id })
         viewModel.onEvent(PlanDetailEvent.ChangePhoto(PhotoChange.MakeMain("b")))
         assertEquals(listOf<PhotoChange>(PhotoChange.MakeMain("b")), photos.changes)

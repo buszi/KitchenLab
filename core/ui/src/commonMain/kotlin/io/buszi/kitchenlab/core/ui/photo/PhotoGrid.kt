@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.photo.PhotoDish
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import io.buszi.kitchenlab.core.ui.resources.Res
@@ -84,7 +85,7 @@ internal fun PhotoGrid(
                 }
                 item(key = photo.id) {
                     PhotoImage(
-                        path = photo.path,
+                        photo = photo.photo,
                         contentDescription = stringResource(Res.string.photo_open, index + 1),
                         modifier = Modifier.aspectRatio(1f).opensPhoto(state, photo.id, MaterialTheme.shapes.large, onOpen).testTag("grid_photo_${index + 1}"),
                     )
@@ -106,6 +107,6 @@ private fun List<ViewedPhoto>.startsDish(index: Int): Boolean {
 @Composable
 private fun PhotoGridPreview() {
     val dishes = listOf(PhotoDish("1", Instant.parse("2026-12-26T18:00:00Z"), 4), PhotoDish("2", Instant.parse("2026-11-08T18:00:00Z"), null))
-    val photos = List(6) { ViewedPhoto("$it", "", dishes[it / 4]) }
+    val photos = List(6) { ViewedPhoto("$it", CroppedPhoto(""), dishes[it / 4]) }
     PreviewSurface { PhotoGrid(photos, rememberPhotoViewerState(), rememberLazyGridState(), {}, {}) }
 }

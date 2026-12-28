@@ -23,6 +23,9 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import io.buszi.kitchenlab.core.model.ingredient.Pantry
+import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
+import io.buszi.kitchenlab.core.model.photo.PhotoCrop
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
@@ -151,9 +154,32 @@ class MigrationTest : DatabaseTest() {
 
     /** The names of all tables, after a check that the file was brought to the current version. */
     private fun tables(): List<String> = openFile(SQLiteDatabase.OPEN_READONLY).use { db ->
-        assertEquals(11, db.version)
+        assertEquals(12, db.version)
         db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
     }
+
+    private val version11 = listOf(
+        "CREATE TABLE IF NOT EXISTS `saved_plan` (`id` TEXT NOT NULL, `plannerId` TEXT NOT NULL, `title` TEXT NOT NULL, `targetBakeEpochMillis` INTEGER, `configJson` TEXT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL, `updatedAtEpochMillis` INTEGER NOT NULL, `toppingsJson` TEXT NOT NULL, `sourcePlanId` TEXT, `finishedAtEpochMillis` INTEGER, `rating` INTEGER, `note` TEXT NOT NULL DEFAULT '', `stepChangesJson` TEXT NOT NULL DEFAULT '', PRIMARY KEY(`id`))",
+        "CREATE TABLE IF NOT EXISTS `plan_ingredient` (`id` TEXT NOT NULL, `planId` TEXT NOT NULL, `name` TEXT NOT NULL, `customLabel` TEXT, `amountGrams` REAL NOT NULL, `bakersPercentage` REAL, `role` TEXT NOT NULL, `isChecked` INTEGER NOT NULL, `sortOrder` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`planId`) REFERENCES `saved_plan`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE INDEX IF NOT EXISTS `index_plan_ingredient_planId` ON `plan_ingredient` (`planId`)",
+        "CREATE TABLE IF NOT EXISTS `topping_set` (`id` TEXT NOT NULL, `category` TEXT NOT NULL, `name` TEXT NOT NULL, `toppingsJson` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "CREATE TABLE IF NOT EXISTS `recipe` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `contentJson` TEXT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL, `updatedAtEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "CREATE TABLE IF NOT EXISTS `planned_recipe` (`id` TEXT NOT NULL, `recipeId` TEXT NOT NULL, `title` TEXT NOT NULL, `contentJson` TEXT NOT NULL, `sizeJson` TEXT NOT NULL, `plannedForEpochMillis` INTEGER NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL, `finishedAtEpochMillis` INTEGER, `rating` INTEGER, `note` TEXT NOT NULL DEFAULT '', `cookingStep` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+        "CREATE TABLE IF NOT EXISTS `planned_recipe_check` (`plannedRecipeId` TEXT NOT NULL, `ingredientId` TEXT NOT NULL, PRIMARY KEY(`plannedRecipeId`, `ingredientId`), FOREIGN KEY(`plannedRecipeId`) REFERENCES `planned_recipe`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE TABLE IF NOT EXISTS `tag` (`id` TEXT NOT NULL, `builtInKey` TEXT, `name` TEXT, `tagGroup` TEXT, `createdAtEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "CREATE TABLE IF NOT EXISTS `recipe_tag` (`recipeId` TEXT NOT NULL, `tagId` TEXT NOT NULL, PRIMARY KEY(`recipeId`, `tagId`), FOREIGN KEY(`recipeId`) REFERENCES `recipe`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`tagId`) REFERENCES `tag`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE INDEX IF NOT EXISTS `index_recipe_tag_tagId` ON `recipe_tag` (`tagId`)",
+        "CREATE TABLE IF NOT EXISTS `photo` (`id` TEXT NOT NULL, `bakeId` TEXT, `plannedRecipeId` TEXT, `sortOrder` INTEGER NOT NULL, `isMain` INTEGER NOT NULL, `isPicture` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`bakeId`) REFERENCES `saved_plan`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`plannedRecipeId`) REFERENCES `planned_recipe`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "CREATE INDEX IF NOT EXISTS `index_photo_bakeId` ON `photo` (`bakeId`)",
+        "CREATE INDEX IF NOT EXISTS `index_photo_plannedRecipeId` ON `photo` (`plannedRecipeId`)",
+        "CREATE TABLE IF NOT EXISTS `sync_state` (`kind` TEXT NOT NULL, `itemId` TEXT NOT NULL, `parentId` TEXT, `hash` TEXT NOT NULL, `revision` INTEGER NOT NULL, PRIMARY KEY(`kind`, `itemId`))",
+        "CREATE TABLE IF NOT EXISTS `sync_server` (`id` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `instanceId` TEXT, `latestRevision` INTEGER NOT NULL, `pulledRevision` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "CREATE TABLE IF NOT EXISTS `sync_photo` (`photoId` TEXT NOT NULL, PRIMARY KEY(`photoId`))",
+        "CREATE TABLE IF NOT EXISTS `trash` (`kind` TEXT NOT NULL, `itemId` TEXT NOT NULL, `parentId` TEXT, `content` TEXT NOT NULL, `deletedAtEpochMillis` INTEGER NOT NULL, `isWithParent` INTEGER NOT NULL, PRIMARY KEY(`kind`, `itemId`))",
+        "CREATE TABLE IF NOT EXISTS `pantry_item` (`id` TEXT NOT NULL, `nameKey` TEXT NOT NULL, `name` TEXT NOT NULL, `isAtHome` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+        "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2bd951b847976b2d64ff75a9830ec0e4')",
+    )
 
     @Test
     fun version1KeepsPlansBakesAndRecipes() = runBlocking {
@@ -339,8 +365,8 @@ class MigrationTest : DatabaseTest() {
         val photos = app.koin.get<PhotoRepository>()
         val folder = File(context.filesDir, "photos").apply { mkdirs() }
         for (name in listOf("a.jpg", "b.jpg")) File(folder, name).createNewFile()
-        photos.add(PhotoOwner.Bake("bake"), listOf("a"))
-        photos.add(PhotoOwner.PlannedRecipe("finished"), listOf("b"))
+        photos.add(PhotoOwner.Bake("bake"), listOf(PhotoCopy("a")))
+        photos.add(PhotoOwner.PlannedRecipe("finished"), listOf(PhotoCopy("b")))
         assertEquals(setOf("plan"), photos.observeBakePictures().first().ofSources.keys)
         assertEquals(setOf("recipe"), photos.observeRecipePictures().first().ofSources.keys)
         assertTrue(folder.deleteRecursively())
@@ -401,5 +427,33 @@ class MigrationTest : DatabaseTest() {
         assertEquals(Pantry(), pantry.observePantry().first())
         pantry.setAtHome("ingredient_spelt", "Spelt flour", isAtHome = true)
         assertTrue(pantry.observePantry().first().has("mąka", "spelt flour"))
+    }
+
+    @Test
+    fun version11KeepsPhotosWhichCanBeCropped() = runBlocking {
+        stop()
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.deleteDatabase("kitchenlab.db")
+        SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("kitchenlab.db"), null).use { db ->
+            version11.forEach(db::execSQL)
+            db.version = 11
+            db.execSQL(
+                "INSERT INTO saved_plan (id, plannerId, title, targetBakeEpochMillis, configJson, createdAtEpochMillis, updatedAtEpochMillis, toppingsJson, sourcePlanId, finishedAtEpochMillis, note) " +
+                    "VALUES ('bake', 'pizza_napoletana', 'Friday', 5, '{}', 1, 2, '[]', 'plan', 7, '')",
+            )
+            db.execSQL("INSERT INTO photo (id, bakeId, plannedRecipeId, sortOrder, isMain, isPicture) VALUES ('a', 'bake', NULL, 0, 0, 1), ('b', 'bake', NULL, 1, 1, 0)")
+        }
+        start()
+
+        val photos = app.koin.get<PhotoRepository>()
+        suspend fun all() = photos.observePhotos(PhotoOwner.Bake("bake")).first()
+        assertEquals(listOf("a" to false, "b" to true), all().map { it.id to it.isMain })
+        assertEquals(listOf(null, null), all().map { it.crop })
+        // An app from before sent the same, so nothing goes to the server again.
+        val sent = app.koin.get<SyncStore>().items().single { it.id == "b" }.content
+        assertEquals("""{"bakeId":"bake","sortOrder":1,"isMain":true}""", sent)
+        val crop = PhotoCrop(0f, 0.2f, 1f, 0.8f)
+        photos.change(PhotoChange.Crop("a", crop))
+        assertEquals(listOf(crop, null), all().map { it.crop })
     }
 }

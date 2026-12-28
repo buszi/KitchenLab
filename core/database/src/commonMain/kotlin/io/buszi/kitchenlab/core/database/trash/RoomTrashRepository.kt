@@ -9,6 +9,9 @@ import io.buszi.kitchenlab.core.database.entity.TrashEntity
 import io.buszi.kitchenlab.core.database.sync.ItemTables
 import io.buszi.kitchenlab.core.database.sync.ReceivedItem
 import io.buszi.kitchenlab.core.database.sync.SyncKind
+import io.buszi.kitchenlab.core.database.sync.document.PhotoDocument
+import io.buszi.kitchenlab.core.database.sync.documentJson
+import io.buszi.kitchenlab.core.model.photo.PhotoCrop
 import io.buszi.kitchenlab.core.model.photo.PhotoFiles
 import io.buszi.kitchenlab.core.model.text.withoutCaseAndDiacritics
 import kotlin.time.Clock
@@ -31,10 +34,19 @@ internal class RoomTrashRepository(
 
     override fun observe(): Flow<List<DeletedItem>> = dao.observe().map { rows ->
         val photoIds = rows.filter { it.isWithParent }.groupBy({ it.parentId }, { it.itemId })
+        val crops = rows.filter { it.kind == SyncKind.PHOTO.key }.mapNotNull { row -> cropOf(row.content)?.let { row.itemId to it } }.toMap()
         rows.filterNot { it.isWithParent }.mapNotNull { row ->
             val kind = SyncKind.entries.find { it.key == row.kind } ?: return@mapNotNull null
-            DeletedItem(kind, row.itemId, row.parentId, row.content, Instant.fromEpochMilliseconds(row.deletedAtEpochMillis), photoIds[row.itemId].orEmpty())
+            val ids = photoIds[row.itemId].orEmpty()
+            DeletedItem(kind, row.itemId, row.parentId, row.content, Instant.fromEpochMilliseconds(row.deletedAtEpochMillis), ids, crops.filterKeys { it == row.itemId || it in ids })
         }
+    }
+
+    /** Null for a photo that is shown whole, and for a document that can't be read. */
+    private fun cropOf(content: String): PhotoCrop? = try {
+        documentJson.decodeFromString<PhotoDocument>(content).crop?.takeIf { it.isValid }
+    } catch (_: IllegalArgumentException) {
+        null
     }
 
     override suspend fun bringBack(kind: SyncKind, id: String): BringBackResult = database.withWriteTransaction { restore(kind, id) }

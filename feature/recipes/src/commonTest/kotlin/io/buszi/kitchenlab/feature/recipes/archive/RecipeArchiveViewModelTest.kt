@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.feature.recipes.archive
 
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipe
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.result.CookingResult
 import io.buszi.kitchenlab.core.recipe.model.BuiltInTag
@@ -70,8 +71,8 @@ class RecipeArchiveViewModelTest {
 
     @Test
     fun showsTheMainPhotos() = test {
-        photos.add(PhotoOwner.PlannedRecipe("barley"), listOf("a", "b"))
-        assertEquals(mapOf("barley" to "a.jpg", "early" to null), state.recipes.associate { it.id to it.photoPath })
+        photos.add(PhotoOwner.PlannedRecipe("barley"), listOf(PhotoCopy("a"), PhotoCopy("b")))
+        assertEquals(mapOf("barley" to "a.jpg", "early" to null), state.recipes.associate { it.id to it.photo?.path })
     }
 
     @Test

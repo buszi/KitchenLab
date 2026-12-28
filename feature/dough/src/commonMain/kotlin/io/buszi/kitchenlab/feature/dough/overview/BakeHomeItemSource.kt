@@ -7,6 +7,7 @@ import io.buszi.kitchenlab.core.math.dough.DoughPlanner
 import io.buszi.kitchenlab.core.math.timeline.timeline
 import io.buszi.kitchenlab.core.math.dough.gramsPerPiece
 import io.buszi.kitchenlab.core.math.topping.isAddedByHand
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.plan.SavedPlanSummary
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
 import io.buszi.kitchenlab.core.model.planner.PlannerDescriptor
@@ -66,7 +67,7 @@ internal class BakeHomeItemSource(
         pantryRepository.setAtHome(nameKey, plannerRegistry.planners.find { it.id == bake.plannerId }?.ingredientName(nameKey) ?: nameKey, isAtHome)
     }
 
-    private suspend fun BakeShopping.toUi(photoPath: String?): HomeShoppingUi? {
+    private suspend fun BakeShopping.toUi(photo: CroppedPhoto?): HomeShoppingUi? {
         val planner = plannerRegistry.planners.find { it.id == bake.plannerId }
         return HomeShoppingUi(
             itemId = bake.id,
@@ -84,11 +85,11 @@ internal class BakeHomeItemSource(
                     canBeAtHome = !it.isAddedByHand(config),
                 )
             },
-            photoPath = photoPath,
+            photo = photo,
         )
     }
 
-    private suspend fun SavedPlanSummary.toItem(bakeAt: Instant, isTimerRunning: Boolean, photoPath: String?, shopping: BakeShopping?): HomeItemUi {
+    private suspend fun SavedPlanSummary.toItem(bakeAt: Instant, isTimerRunning: Boolean, photo: CroppedPhoto?, shopping: BakeShopping?): HomeItemUi {
         val planner = plannerRegistry.planners.find { it.id == plannerId }
         return HomeItemUi(
             id = id,
@@ -101,7 +102,7 @@ internal class BakeHomeItemSource(
             route = planner?.planRoute(id, showTimeline = true),
             look = BakeLook(planner?.category ?: PlannerCategory.OTHER, planner?.iconRes),
             isTimerRunning = isTimerRunning,
-            photoPath = photoPath,
+            photo = photo,
             hasIngredientsAtHome = shopping?.atHome.orEmpty().isNotEmpty(),
         )
     }

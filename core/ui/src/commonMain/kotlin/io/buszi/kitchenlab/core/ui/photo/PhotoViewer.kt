@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import io.buszi.kitchenlab.core.model.photo.PhotoCrop
 import io.buszi.kitchenlab.core.ui.component.FullScreenDialog
 import io.buszi.kitchenlab.core.ui.component.KitchenLabDialog
 import io.buszi.kitchenlab.core.ui.resources.Res
@@ -53,6 +54,7 @@ import org.jetbrains.compose.resources.stringResource
  * Photos of several dishes can also be seen all at once in a [PhotoGrid]. It lies below the photo, which then grows out of
  * its place there instead.
  *
+ * @param onCrop takes null to show all of the photo again. Null if photos can't be cropped here.
  * @param onDelete null if photos can't be deleted here.
  * @param actions buttons below the photo with the given id.
  */
@@ -60,11 +62,12 @@ import org.jetbrains.compose.resources.stringResource
 fun PhotoViewer(
     state: PhotoViewerState,
     photos: List<ViewedPhoto>,
+    onCrop: ((photoId: String, PhotoCrop?) -> Unit)? = null,
     onDelete: ((photoId: String) -> Unit)? = null,
     actions: (@Composable (photoId: String) -> Unit)? = null,
 ) {
     val openId = state.openId
-    if (openId != null && photos.isNotEmpty()) OpenPhotoViewer(state, openId, photos, onDelete, actions)
+    if (openId != null && photos.isNotEmpty()) OpenPhotoViewer(state, openId, photos, onCrop, onDelete, actions)
 }
 
 @Composable
@@ -72,9 +75,11 @@ private fun OpenPhotoViewer(
     state: PhotoViewerState,
     openId: String,
     photos: List<ViewedPhoto>,
+    onCrop: ((photoId: String, PhotoCrop?) -> Unit)?,
     onDelete: ((photoId: String) -> Unit)?,
     actions: (@Composable (photoId: String) -> Unit)?,
 ) {
+    var isCropping by rememberSaveable { mutableStateOf(false) }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
     // It grows only once, not again after the phone was turned.
     var hasGrown by rememberSaveable { mutableStateOf(false) }
@@ -184,6 +189,7 @@ private fun OpenPhotoViewer(
                     count = photos.size,
                     dish = current.dish,
                     onOpenGrid = if (photos.size > 1 && current.dish != null) ::openGrid else null,
+                    onCrop = if (onCrop != null) ({ isCropping = true }) else null,
                     onDelete = if (onDelete != null) ({ isDeleting = true }) else null,
                     onDismiss = ::closePhoto,
                     visibility = { progress.value.coerceIn(0f, 1f) * (1 - pull.value.y / with(density) { CLEARING_PULL.toPx() }).coerceIn(0f, 1f) },
@@ -201,7 +207,7 @@ private fun OpenPhotoViewer(
                         key = { photos.getOrNull(it)?.id ?: it },
                     ) { page ->
                         val photo = photos.getOrNull(page) ?: return@HorizontalPager
-                        val zoom = remember(photo.id) { PhotoZoomState(scope, spatial) }
+                        val zoom = remember(photo) { PhotoZoomState(scope, spatial) }
                         if (page != index || isClosing) LaunchedEffect(Unit) { zoom.animateTo(PhotoZoom()) }
                         Box(
                             // A zoomed photo mustn't cover the buttons.
@@ -212,12 +218,22 @@ private fun OpenPhotoViewer(
                                 onPullEnd = { endPull(it) },
                             ),
                         ) {
-                            WholePhotoImage(photo.path, stringResource(Res.string.photo_number, page + 1, photos.size), { loaded[photo.id] = it }, Modifier.fillMaxSize().zoomed(zoom))
+                            WholePhotoImage(photo.photo, stringResource(Res.string.photo_number, page + 1, photos.size), { loaded[photo.id] = it }, Modifier.fillMaxSize().zoomed(zoom))
                         }
                     }
                 }
             }
         }
+    }
+    if (isCropping && onCrop != null) {
+        CropEditor(
+            photo = current.photo,
+            onSave = {
+                isCropping = false
+                if (it != current.photo.crop) onCrop(current.id, it)
+            },
+            onDismiss = { isCropping = false },
+        )
     }
     if (isDeleting && onDelete != null) {
         KitchenLabDialog(

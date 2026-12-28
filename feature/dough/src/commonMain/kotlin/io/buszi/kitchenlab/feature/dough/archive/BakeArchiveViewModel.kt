@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlanRepository
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.plan.SavedPlanSummary
 import io.buszi.kitchenlab.core.model.planner.PlannerDescriptor
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
@@ -61,7 +62,7 @@ internal class BakeArchiveViewModel(
 
     private fun SavedPlanSummary.planner() = registry.planners.find { it.id == plannerId }
 
-    private suspend fun SavedPlanSummary.toItem(photoPath: String?): ArchiveItemUi? {
+    private suspend fun SavedPlanSummary.toItem(photo: CroppedPhoto?): ArchiveItemUi? {
         val planner = planner()
         return ArchiveItemUi(
             id = id,
@@ -69,7 +70,7 @@ internal class BakeArchiveViewModel(
             summary = planner?.run { describePlan(configJson) ?: textResolver.resolve(titleRes) }.orEmpty(),
             cookedAt = bakedAt ?: return null,
             result = result,
-            photoPath = photoPath,
+            photo = photo,
             canOpen = planner != null,
         )
     }

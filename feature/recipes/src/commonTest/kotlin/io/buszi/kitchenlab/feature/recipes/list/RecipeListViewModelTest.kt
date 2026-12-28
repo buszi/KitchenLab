@@ -70,8 +70,8 @@ class RecipeListViewModelTest {
     fun recipesAndTheirCopiesShowThePicture() = test {
         plannedRepository.planRecipe("1", ChosenSize(8.0), Instant.DISTANT_FUTURE)
         photos.sourcePictures.value = mapOf("1" to "a.jpg")
-        assertEquals(listOf("a.jpg", null, null), viewModel.uiState.value.recipes.map { it.photoPath })
-        assertEquals("a.jpg", viewModel.uiState.value.planned.single().photoPath)
+        assertEquals(listOf("a.jpg", null, null), viewModel.uiState.value.recipes.map { it.photo?.path })
+        assertEquals("a.jpg", viewModel.uiState.value.planned.single().photo?.path)
     }
 
     @Test

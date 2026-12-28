@@ -18,6 +18,8 @@ import io.buszi.kitchenlab.core.database.trash.describe
 import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
 import io.buszi.kitchenlab.core.model.ingredient.IngredientRole
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
+import io.buszi.kitchenlab.core.model.photo.PhotoCrop
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.plan.PlanDraft
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
@@ -60,7 +62,7 @@ class TrashRepositoryTest : DatabaseTest() {
     private suspend fun addPhotos(owner: PhotoOwner, vararg ids: String) {
         folder.mkdirs()
         for (id in ids) File(folder, "$id.jpg").writeText(id)
-        photos.add(owner, ids.toList())
+        photos.add(owner, ids.map { PhotoCopy(it) })
     }
 
     private suspend fun createBake(): String {
@@ -79,6 +81,8 @@ class TrashRepositoryTest : DatabaseTest() {
         val bakeId = createBake()
         val planId = plans.observePlans().first().single { it.id != bakeId }.id
         addPhotos(PhotoOwner.Bake(bakeId), "c", "d")
+        val crop = PhotoCrop(0.1f, 0.2f, 0.6f, 0.7f, quarterTurns = 3)
+        for (id in listOf("a", "d")) photos.change(PhotoChange.Crop(id, crop))
         val setId = sets.saveToppingSet(PlannerCategory.PIZZA, ToppingSet("", "Mine", emptyList()))
         val before = documents()
 
@@ -97,6 +101,9 @@ class TrashRepositoryTest : DatabaseTest() {
         start()
         val deleted = items()
         assertEquals("d", deleted.last().id)
+        assertEquals(mapOf("d" to crop), deleted.last().photoCrops)
+        assertEquals(mapOf("a" to crop), deleted.single { it.id == plannedId }.photoCrops)
+        assertEquals(emptyMap(), deleted.single { it.id == bakeId }.photoCrops)
         assertEquals(ItemType.entries.toSet(), deleted.mapNotNull { it.describe()?.type }.toSet())
         assertEquals("Sunday", deleted.first { it.kind == SyncKind.TAG }.describe()?.title)
         // The photo was deleted before its bake, and brings it back too.

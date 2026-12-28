@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.model.photo.PhotoDish
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import io.buszi.kitchenlab.core.ui.resources.Res
+import io.buszi.kitchenlab.core.ui.resources.crop_title
 import io.buszi.kitchenlab.core.ui.resources.ic_close
+import io.buszi.kitchenlab.core.ui.resources.ic_crop
 import io.buszi.kitchenlab.core.ui.resources.ic_delete
 import io.buszi.kitchenlab.core.ui.resources.ic_grid
 import io.buszi.kitchenlab.core.ui.resources.photo_all
@@ -59,6 +61,7 @@ internal fun PhotoViewerContent(
     count: Int,
     dish: PhotoDish?,
     onOpenGrid: (() -> Unit)?,
+    onCrop: (() -> Unit)?,
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit,
     visibility: () -> Float,
@@ -74,6 +77,8 @@ internal fun PhotoViewerContent(
             IconButton(onDismiss, IconButtonDefaults.shapes(), Modifier.testTag("btn_close_photo"), colors = colors) {
                 Icon(painterResource(Res.drawable.ic_close), stringResource(Res.string.photo_close))
             }
+            // Keeps the number in the middle.
+            if (onCrop != null) Spacer(Modifier.size(Spacing.minTouchTarget))
             Text(
                 text = if (count > 1) stringResource(Res.string.photo_number, index + 1, count) else "",
                 modifier = Modifier.weight(1f).testTag("photo_number"),
@@ -81,6 +86,11 @@ internal fun PhotoViewerContent(
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.titleMedium.tabular(),
             )
+            if (onCrop != null) {
+                IconButton(onCrop, IconButtonDefaults.shapes(), Modifier.testTag("btn_crop_photo"), colors = colors) {
+                    Icon(painterResource(Res.drawable.ic_crop), stringResource(Res.string.crop_title))
+                }
+            }
             if (onDelete != null) {
                 IconButton(onDelete, IconButtonDefaults.shapes(), Modifier.testTag("btn_delete_photo"), colors = colors) {
                     Icon(painterResource(Res.drawable.ic_delete), stringResource(Res.string.photo_delete))
@@ -90,7 +100,6 @@ internal fun PhotoViewerContent(
                     Icon(painterResource(Res.drawable.ic_grid), stringResource(Res.string.photo_all))
                 }
             } else {
-                // Keeps the number in the middle.
                 Spacer(Modifier.size(Spacing.minTouchTarget))
             }
         }
@@ -111,11 +120,11 @@ internal fun PhotoViewerContent(
 @PreviewLightDark
 @Composable
 private fun PhotoViewerPreview() {
-    PreviewSurface { PhotoViewerContent(1, 3, dish = null, onOpenGrid = null, onDelete = {}, onDismiss = {}, visibility = { 1f }) { Box(it.background(Color.DarkGray)) } }
+    PreviewSurface { PhotoViewerContent(1, 3, dish = null, onOpenGrid = null, onCrop = {}, onDelete = {}, onDismiss = {}, visibility = { 1f }) { Box(it.background(Color.DarkGray)) } }
 }
 
 @PreviewLightDark
 @Composable
 private fun GalleryPhotoPreview() {
-    PreviewSurface { PhotoViewerContent(0, 3, PhotoDish("1", Instant.parse("2026-12-26T18:00:00Z"), 4), onOpenGrid = {}, onDelete = null, onDismiss = {}, visibility = { 1f }) { Box(it.background(Color.DarkGray)) } }
+    PreviewSurface { PhotoViewerContent(0, 3, PhotoDish("1", Instant.parse("2026-12-26T18:00:00Z"), 4), onOpenGrid = {}, onCrop = {}, onDelete = null, onDismiss = {}, visibility = { 1f }) { Box(it.background(Color.DarkGray)) } }
 }

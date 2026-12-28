@@ -10,5 +10,8 @@ sealed interface PhotoChange {
     /** Makes it the picture of the recipe or plan. */
     data class MakePicture(override val photoId: String) : PhotoChange
 
+    /** @property crop null to show all of it again. */
+    data class Crop(override val photoId: String, val crop: PhotoCrop?) : PhotoChange
+
     data class Delete(override val photoId: String) : PhotoChange
 }

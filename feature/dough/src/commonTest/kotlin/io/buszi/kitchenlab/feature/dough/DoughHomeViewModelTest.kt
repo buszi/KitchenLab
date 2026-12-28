@@ -101,10 +101,10 @@ class DoughHomeViewModelTest {
     fun plansAndTheirBakesShowThePictureOfThePlan() = test {
         plans.value += plan("bake", "napoletana", "Friday dinner").copy(targetBakeAt = now + 1.days, sourcePlanId = "1")
         photos.sourcePictures.value = mapOf("1" to "a.jpg")
-        assertEquals(listOf("a.jpg", null, null), state.savedPlans.map { it.photoPath })
-        assertEquals("a.jpg", state.activePlans.single().photoPath)
+        assertEquals(listOf("a.jpg", null, null), state.savedPlans.map { it.photo?.path })
+        assertEquals("a.jpg", state.activePlans.single().photo?.path)
         photos.sourcePictures.value = emptyMap()
-        assertNull(state.activePlans.single().photoPath)
+        assertNull(state.activePlans.single().photo?.path)
     }
 
     @Test

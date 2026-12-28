@@ -28,7 +28,7 @@ import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 @Composable
 internal fun TrashItemIcon(item: TrashItemUi, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    ShapeIcon(painterResource(iconOf(item.type)), colors.secondaryContainer, colors.onSecondaryContainer, modifier, photoPath = item.photoPaths.firstOrNull())
+    ShapeIcon(painterResource(iconOf(item.type)), colors.secondaryContainer, colors.onSecondaryContainer, modifier, photo = item.photos.firstOrNull())
 }
 
 internal fun iconOf(type: ItemType) = when (type) {

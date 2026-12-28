@@ -72,7 +72,7 @@ internal class CookingViewModel(
             is CookingEvent.Finish -> viewModelScope.launch {
                 // First, because the screen closes once the recipe is finished.
                 repository.setResult(route.plannedRecipeId, event.result)
-                photoRepository.add(PhotoOwner.PlannedRecipe(route.plannedRecipeId), event.photoIds)
+                photoRepository.add(PhotoOwner.PlannedRecipe(route.plannedRecipeId), event.photos)
                 repository.finish(route.plannedRecipeId)
                 timerTracker.stopAll(route.plannedRecipeId)
             }

@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
 import io.buszi.kitchenlab.core.ui.photo.PhotoImage
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
@@ -33,7 +34,7 @@ import org.jetbrains.compose.resources.painterResource
  * A decorative icon on an expressive shape, for whatever a card or header is about.
  *
  * @param shape a category has its own, `PlannerCategory.shape`.
- * @param photoPath a photo to show in place of the icon, or null.
+ * @param photo a photo to show in place of the icon, or null.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -44,9 +45,9 @@ fun ShapeIcon(
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
     shape: Shape = MaterialShapes.Cookie9Sided.toShape(),
-    photoPath: String? = null,
+    photo: CroppedPhoto? = null,
 ) {
-    if (photoPath != null) return PhotoImage(photoPath, contentDescription = null, modifier.size(size).clip(shape))
+    if (photo != null) return PhotoImage(photo, contentDescription = null, modifier.size(size).clip(shape))
     Box(modifier.size(size).background(color, shape), contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = null, Modifier.size(size * 0.54f), tint)
     }

@@ -12,6 +12,7 @@ import io.buszi.kitchenlab.core.database.repository.RecipeRepository
 import io.buszi.kitchenlab.core.database.repository.RecipeTag
 import io.buszi.kitchenlab.core.database.repository.SavedRecipe
 import io.buszi.kitchenlab.core.model.ingredient.Pantry
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.text.SearchQuery
 import io.buszi.kitchenlab.core.model.text.withoutCaseAndDiacritics
 import io.buszi.kitchenlab.core.recipe.model.BuiltInTag
@@ -133,7 +134,7 @@ internal class RecipeListViewModel(
     private fun SearchQuery.matches(title: String, recipe: Recipe?, others: List<String> = emptyList()): Boolean =
         matches(title, *(recipe?.ingredients.orEmpty().map { it.name } + others).toTypedArray())
 
-    private fun PlannedRecipe.toCard(look: RecipeLook, pantry: Pantry, photoPath: String?): PlannedRecipeCardUi {
+    private fun PlannedRecipe.toCard(look: RecipeLook, pantry: Pantry, photo: CroppedPhoto?): PlannedRecipeCardUi {
         val toBuy = recipe?.ingredientsToBuy(pantry).orEmpty()
         return PlannedRecipeCardUi(
             id = id,
@@ -142,17 +143,17 @@ internal class RecipeListViewModel(
             checkedCount = toBuy.count { it.id in checkedIngredientIds },
             ingredientCount = toBuy.size,
             look = look,
-            photoPath = photoPath,
+            photo = photo,
         )
     }
 
-    private fun SavedRecipe.toCard(photoPath: String?) = RecipeCardUi(
+    private fun SavedRecipe.toCard(photo: CroppedPhoto?) = RecipeCardUi(
         id = id,
         title = title,
         mainIngredient = recipe?.run { ingredients.find { it.id == mainIngredientId } }?.name,
         mainAmount = recipe?.mainAmount?.exact(),
         servings = recipe?.servings?.roundToInt(),
         look = tags.look(),
-        photoPath = photoPath,
+        photo = photo,
     )
 }

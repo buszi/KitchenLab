@@ -73,6 +73,17 @@
     <string name="photo_delete_title">Delete this photo?</string>
     <string name="photo_delete_message">You can bring it back from the trash in Settings for 90 days.</string>
     <string name="photo_delete_confirm">Delete</string>
+    <string name="crop_title">Crop photo</string>
+    <string name="crop_number">Crop photo %1$d</string>
+    <string name="crop_frame">Photo with a frame around the part that will be shown</string>
+    <string name="crop_whole">Whole photo</string>
+    <string name="crop_turn">Turn right</string>
+    <string name="crop_free">Free</string>
+    <string name="crop_wide">16:9</string>
+    <string name="crop_classic">4:3</string>
+    <string name="crop_square">Square</string>
+    <string name="crop_header">Header</string>
+    <string name="crop_icon">Icon</string>
     <string name="last_result">Last time: %1$s</string>
     <string name="open_changed">Open today’s version</string>
     <string name="at_home_title">Always at home</string>

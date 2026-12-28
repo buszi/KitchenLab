@@ -48,13 +48,13 @@ class PlannedRecipeHomeItemSourceTest {
             assertEquals(1 to 2, checkedCount to ingredientCount)
             assertEquals(PlannedRecipeRoute("1"), route)
             assertEquals(PlannedRecipeLook(BuiltInTag.SOUP.look!!), look)
-            assertEquals("a.jpg", photoPath)
+            assertEquals("a.jpg", photo?.path)
         }
         items.last().run {
             assertEquals(0, ingredientCount)
             assertEquals(PlannedRecipeRoute("2"), route)
             assertEquals(PlannedRecipeLook(RecipeLook()), look)
-            assertEquals(null, photoPath)
+            assertEquals(null, photo?.path)
         }
     }
 
@@ -66,7 +66,7 @@ class PlannedRecipeHomeItemSourceTest {
         val shopping = source.observeShopping().first().single()
 
         assertEquals(listOf("barley" to false, "squash" to true), shopping.ingredients.map { it.id to it.isChecked })
-        assertEquals("a.jpg", shopping.photoPath)
+        assertEquals("a.jpg", shopping.photo?.path)
         val texts = shopping.ingredients.first().texts as RecipeIngredientTexts
         assertEquals(1000.0, (texts.ingredient.quantity as Quantity.Amount).from)
 

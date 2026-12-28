@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.database.sync.document
 
+import io.buszi.kitchenlab.core.model.photo.PhotoCrop
 import kotlinx.serialization.Serializable
 
 /** What a photo belongs to. Its file goes separately. Saved on the server: never rename a field, and give new ones a default. */
@@ -10,4 +11,5 @@ data class PhotoDocument(
     val sortOrder: Int,
     val isMain: Boolean = false,
     val isPicture: Boolean = false,
+    val crop: PhotoCrop? = null,
 )

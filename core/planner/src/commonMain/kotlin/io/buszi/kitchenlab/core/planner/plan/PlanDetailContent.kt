@@ -199,9 +199,9 @@ internal fun PlanDetailContent(
         isOpen = isFinishing,
         title = stringResource((plan?.look ?: PlanLook()).category.bakeTexts.finishTitle),
         message = stringResource(Res.string.bake_finish_message),
-        onFinish = { result, photoIds ->
+        onFinish = { result, photos ->
             isFinishing = false
-            onEvent(PlanDetailEvent.FinishBake(result, photoIds))
+            onEvent(PlanDetailEvent.FinishBake(result, photos))
         },
         onDismiss = { isFinishing = false },
     )
@@ -209,9 +209,9 @@ internal fun PlanDetailContent(
         EditResultSheet(
             isOpen = isEditingResult,
             archived = archived,
-            onSave = { result, photoIds ->
+            onSave = { result, photos ->
                 isEditingResult = false
-                onEvent(PlanDetailEvent.SaveResult(result, photoIds))
+                onEvent(PlanDetailEvent.SaveResult(result, photos))
             },
             onDismiss = { isEditingResult = false },
         )

@@ -83,6 +83,9 @@ interface PhotoDao {
     )
     suspend fun setPicture(photoId: String)
 
+    @Query("UPDATE photo SET cropJson = :cropJson WHERE id = :photoId AND cropJson IS NOT :cropJson")
+    suspend fun setCrop(photoId: String, cropJson: String?)
+
     @Query("SELECT id FROM photo")
     suspend fun ids(): List<String>
 

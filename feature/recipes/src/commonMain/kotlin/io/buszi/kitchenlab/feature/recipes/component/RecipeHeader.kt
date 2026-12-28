@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.recipe.model.BuiltInTag
 import io.buszi.kitchenlab.core.ui.component.Fact
 import io.buszi.kitchenlab.core.ui.component.ShapeIcon
@@ -80,7 +81,7 @@ private fun RecipeHeaderPreview() {
     PreviewSurface {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             RecipeHeader("Barley with squash", RecipeLook()) { Fact("8 servings", Res.drawable.ic_servings, "a") }
-            RecipeHeader("Barley with squash", RecipeLook(), photo = { PhotoImage("", null, Modifier.fillMaxWidth().aspectRatio(16f / 9)) }) { Fact("8 servings", Res.drawable.ic_servings, "a") }
+            RecipeHeader("Barley with squash", RecipeLook(), photo = { PhotoImage(CroppedPhoto(""), null, Modifier.fillMaxWidth().aspectRatio(16f / 9)) }) { Fact("8 servings", Res.drawable.ic_servings, "a") }
             RecipeHeader("Cheesecake", BuiltInTag.CAKE.look!!) { PlannedProgress(3, 8, RecipeTone.WHEAT) }
         }
     }

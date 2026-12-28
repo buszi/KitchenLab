@@ -36,6 +36,9 @@ class FakeServer {
 
     val photos = mutableMapOf<String, ByteArray>()
 
+    /** The ids of all files it was sent, in order. */
+    val sentPhotos = mutableListOf<String>()
+
     /** How many photos it takes and gives until the connection is lost. */
     var photosUntilLost = Int.MAX_VALUE
 
@@ -72,6 +75,7 @@ class FakeServer {
                 if (photosUntilLost-- <= 0) throw IOException("Connection lost")
                 val id = request.url.encodedPath.substringAfterLast('/')
                 if (request.method == HttpMethod.Put) {
+                    sentPhotos += id
                     photos[id] = request.body.toByteArray()
                     respond("", HttpStatusCode.NoContent)
                 } else {

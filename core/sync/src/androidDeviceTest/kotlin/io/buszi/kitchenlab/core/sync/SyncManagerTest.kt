@@ -8,6 +8,8 @@ import io.buszi.kitchenlab.core.database.entity.SavedPlanEntity
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.ktor.client.HttpClient
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCrop
+import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -159,6 +161,11 @@ class SyncManagerTest {
         manager.connect(address)
         addPhotos("a", "b", "c")
         manager.sync()
+        // The file stays the same, so only the frame is sent.
+        val crop = PhotoCrop(0f, 0.25f, 0.75f, 1f, quarterTurns = 2)
+        app.koin.get<PhotoRepository>().change(PhotoChange.Crop("a", crop))
+        manager.sync()
+        assertEquals(listOf("a", "b", "c"), server.sentPhotos.sorted())
         val documents = server.documents.toMap()
 
         // A new phone, which is not on Wi-Fi at first.
@@ -180,6 +187,7 @@ class SyncManagerTest {
         assertEquals(listOf("Photo a", "Photo b", "Photo c"), listOf("a", "b", "c").map { File(folder, "$it.jpg").readText() })
         assertEquals(0, waiting().photos)
         assertEquals(documents, server.documents)
+        assertEquals(mapOf("a" to crop, "b" to null, "c" to null), app.koin.get<PhotoRepository>().observePhotos(PhotoOwner.Bake("bake")).first().associate { it.id to it.crop })
 
         // The server lost one and the phone another. One that is gone on both sides stays known.
         server.photos -= listOf("a", "c")

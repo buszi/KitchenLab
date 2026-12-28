@@ -53,7 +53,8 @@ fun ArchivePhotos(photos: ArchivePhotosUi, pictureText: String, onChange: (Photo
     }
     PhotoViewer(
         state = viewer,
-        photos = photos.all.map { ViewedPhoto(it.id, it.path) },
+        photos = photos.all.map { ViewedPhoto(it.id, it.cropped) },
+        onCrop = { id, crop -> onChange(PhotoChange.Crop(id, crop)) },
         onDelete = { onChange(PhotoChange.Delete(it)) },
         // A single photo is the main one anyway.
         actions = if (photos.all.size > 1 || photos.hasSource) ({ photoId -> PhotoChoices(photos, photoId, pictureText, onChange) }) else null,
@@ -63,7 +64,7 @@ fun ArchivePhotos(photos: ArchivePhotosUi, pictureText: String, onChange: (Photo
 /** @param number counted from 1. */
 @Composable
 private fun OpenablePhoto(photo: DishPhoto, number: Int, shape: CornerBasedShape, viewer: PhotoViewerState, modifier: Modifier, testTag: String) {
-    PhotoImage(photo.path, stringResource(Res.string.photo_open, number), modifier.opensPhoto(viewer, photo.id, shape).testTag(testTag))
+    PhotoImage(photo.cropped, stringResource(Res.string.photo_open, number), modifier.opensPhoto(viewer, photo.id, shape).testTag(testTag))
 }
 
 @PreviewLightDark

@@ -6,6 +6,7 @@ import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipe
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipeRepository
 import io.buszi.kitchenlab.core.database.repository.RecipeRepository
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.text.SearchQuery
 import io.buszi.kitchenlab.feature.recipes.archive.model.FinishedRecipeUi
 import io.buszi.kitchenlab.feature.recipes.archive.model.RecipeArchiveUiState
@@ -43,6 +44,6 @@ internal class RecipeArchiveViewModel(
         query.value = text
     }
 
-    private fun PlannedRecipe.toFinished(look: RecipeLook, photoPath: String?): FinishedRecipeUi? =
-        cookedAt?.let { FinishedRecipeUi(id, title, recipe?.inSize(size), it, result, look, photoPath) }
+    private fun PlannedRecipe.toFinished(look: RecipeLook, photo: CroppedPhoto?): FinishedRecipeUi? =
+        cookedAt?.let { FinishedRecipeUi(id, title, recipe?.inSize(size), it, result, look, photo) }
 }

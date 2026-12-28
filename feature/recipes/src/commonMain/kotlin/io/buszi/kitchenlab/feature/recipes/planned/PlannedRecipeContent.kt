@@ -187,9 +187,9 @@ internal fun PlannedRecipeContent(
         isOpen = isFinishing,
         title = stringResource(Res.string.planned_finish_title),
         message = stringResource(Res.string.planned_finish_message),
-        onFinish = { result, photoIds ->
+        onFinish = { result, photos ->
             isFinishing = false
-            onEvent(PlannedRecipeEvent.Finish(result, photoIds))
+            onEvent(PlannedRecipeEvent.Finish(result, photos))
         },
         onDismiss = { isFinishing = false },
     )
@@ -197,9 +197,9 @@ internal fun PlannedRecipeContent(
         EditResultSheet(
             isOpen = isEditingResult,
             archived = archived,
-            onSave = { result, photoIds ->
+            onSave = { result, photos ->
                 isEditingResult = false
-                onEvent(PlannedRecipeEvent.SaveResult(result, photoIds))
+                onEvent(PlannedRecipeEvent.SaveResult(result, photos))
             },
             onDismiss = { isEditingResult = false },
         )

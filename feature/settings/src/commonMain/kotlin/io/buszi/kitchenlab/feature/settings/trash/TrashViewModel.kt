@@ -65,7 +65,7 @@ internal class TrashViewModel(private val trash: TrashManager, private val regis
         },
         deletedAt = item.deletedAt,
         photoCount = item.photoIds.size,
-        photoPaths = photoPaths,
+        photos = photos,
         isCooked = registry.planners.find { it.id == description.plannerId }?.category?.isCooked == true,
     )
 }

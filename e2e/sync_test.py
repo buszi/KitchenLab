@@ -65,6 +65,7 @@ class SyncTest(AppTest):
         self.open_archived()
         app.expect_color("photo_main", MAGENTA)
         app.expect_color("photo_2", CYAN)
+        app.expect_crop("photo_main", MAGENTA, 16 / 9)
         self.sync_now()
         # Restoring sends nothing back.
         self.assertEqual(documents, self.server.documents())
@@ -235,6 +236,7 @@ class SyncTest(AppTest):
         self.open_archived()
         app.expect_color("photo_main", MAGENTA)
         app.expect_color("photo_2", CYAN)
+        app.expect_crop("photo_main", MAGENTA, 16 / 9)
 
         app.tap("btn_delete_planned")
         app.tap("btn_confirm_delete")
@@ -269,6 +271,7 @@ class SyncTest(AppTest):
         app.tap("btn_choose_photo")
         app.pick_photos(MAGENTA, CYAN)
         app.scroll_to("added_photo_2")
+        app.crop("btn_crop_photo_1", "btn_crop_wide")
         app.tap("btn_confirm_finish")
         app.wait_until_gone("btn_confirm_finish")
         self.open_recipes()

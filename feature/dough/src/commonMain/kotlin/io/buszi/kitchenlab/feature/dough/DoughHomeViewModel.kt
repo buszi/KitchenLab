@@ -150,7 +150,7 @@ class DoughHomeViewModel(
                     bakeAt = it.targetBakeAt,
                     category = planner?.descriptor?.category ?: PlannerCategory.OTHER,
                     icon = planner?.descriptor?.iconRes,
-                    photoPath = pictures.ofSources[it.sourcePlanId ?: it.id],
+                    photo = pictures.ofSources[it.sourcePlanId ?: it.id],
                 )
             }
             .partition { it.bakeAt != null }

@@ -1338,7 +1338,7 @@ Photos can be looked at properly wherever they are shown, all photos of a recipe
 
 ### Task 27.3: Cropping (`:core:model`, `:core:database`, `:core:ui`)
 
-* \[ \] **Task 27.3 Complete**
+* \[x\] **Task 27.3 Complete**
 * **Scope:** `Crop` full screen and on the previews in the sheets: a free frame, `16:9`, `4:3` or square, turning, and a preview of the header and the icon. Only the frame is saved, with a migration, and it syncs with the photo.
 * **Acceptance Criteria:**
   * A crop shows everywhere at once, can be changed and undone, and survives restoring from the server and the trash.

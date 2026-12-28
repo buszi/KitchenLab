@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.feature.dough.archive
 
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.plan.SavedPlanSummary
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
@@ -72,8 +73,8 @@ class BakeArchiveViewModelTest {
 
     @Test
     fun showsTheMainPhotos() = test {
-        photos.add(PhotoOwner.Bake("2"), listOf("a", "b"))
-        assertEquals(listOf(null, "a.jpg", null), state.items.map { it.photoPath })
+        photos.add(PhotoOwner.Bake("2"), listOf(PhotoCopy("a"), PhotoCopy("b")))
+        assertEquals(listOf(null, "a.jpg", null), state.items.map { it.photo?.path })
     }
 
     @Test

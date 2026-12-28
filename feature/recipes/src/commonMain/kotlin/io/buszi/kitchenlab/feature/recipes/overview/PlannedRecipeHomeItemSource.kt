@@ -6,6 +6,7 @@ import io.buszi.kitchenlab.core.database.repository.PlannedRecipe
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipeRepository
 import io.buszi.kitchenlab.core.database.repository.RecipeRepository
 import io.buszi.kitchenlab.core.model.ingredient.Pantry
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.ui.home.HomeIngredientUi
 import io.buszi.kitchenlab.core.ui.home.HomeItemSource
 import io.buszi.kitchenlab.core.ui.home.HomeItemUi
@@ -29,7 +30,7 @@ internal class PlannedRecipeHomeItemSource(
     private val pantryRepository: PantryRepository,
 ) : HomeItemSource {
 
-    override fun observeItems(): Flow<List<HomeItemUi>> = observeWithLooks { planned, pantry, look, photoPath ->
+    override fun observeItems(): Flow<List<HomeItemUi>> = observeWithLooks { planned, pantry, look, photo ->
         val toBuy = planned.recipe?.ingredientsToBuy(pantry).orEmpty()
         HomeItemUi(
             id = planned.id,
@@ -41,12 +42,12 @@ internal class PlannedRecipeHomeItemSource(
             ingredientCount = toBuy.size,
             route = PlannedRecipeRoute(planned.id),
             look = look,
-            photoPath = photoPath,
+            photo = photo,
             hasIngredientsAtHome = toBuy.size < planned.recipe?.ingredients.orEmpty().size,
         )
     }
 
-    override fun observeShopping(): Flow<List<HomeShoppingUi>> = observeWithLooks { planned, pantry, look, photoPath ->
+    override fun observeShopping(): Flow<List<HomeShoppingUi>> = observeWithLooks { planned, pantry, look, photo ->
         planned.recipe?.inSize(planned.size)?.let { scaled ->
             HomeShoppingUi(
                 itemId = planned.id,
@@ -56,7 +57,7 @@ internal class PlannedRecipeHomeItemSource(
                 ingredients = scaled.recipe.ingredients.map {
                     HomeIngredientUi(it.id, it.name, isChecked = it.id in planned.checkedIngredientIds, RecipeIngredientTexts(scaled, it), isAtHome = it in pantry)
                 },
-                photoPath = photoPath,
+                photo = photo,
             )
         }
     }
@@ -71,7 +72,7 @@ internal class PlannedRecipeHomeItemSource(
     }
 
     /** Tags and the picture belong to the recipe and not to its copy. */
-    private fun <T : Any> observeWithLooks(transform: (planned: PlannedRecipe, pantry: Pantry, look: PlannedRecipeLook, photoPath: String?) -> T?): Flow<List<T>> = combine(
+    private fun <T : Any> observeWithLooks(transform: (planned: PlannedRecipe, pantry: Pantry, look: PlannedRecipeLook, photo: CroppedPhoto?) -> T?): Flow<List<T>> = combine(
         plannedRecipeRepository.observePlannedRecipes(),
         recipeRepository.observeRecipes(),
         photoRepository.observeRecipePictures(),

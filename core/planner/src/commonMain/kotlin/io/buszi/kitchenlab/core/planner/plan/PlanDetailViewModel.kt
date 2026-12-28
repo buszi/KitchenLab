@@ -156,12 +156,12 @@ class PlanDetailViewModel(
                 sessionTracker.stop(planId)
                 // First, because the screen closes once the bake is finished.
                 planRepository.setBakeResult(planId, event.result)
-                photoRepository.add(PhotoOwner.Bake(planId), event.photoIds)
+                photoRepository.add(PhotoOwner.Bake(planId), event.photos)
                 planRepository.finishBake(planId)
             }
             is PlanDetailEvent.SaveResult -> {
                 planRepository.setBakeResult(planId, event.result)
-                photoRepository.replace(PhotoOwner.Bake(planId), event.photoIds)
+                photoRepository.replace(PhotoOwner.Bake(planId), event.photos)
             }
             is PlanDetailEvent.ChangePhoto -> photoRepository.change(event.change)
             PlanDetailEvent.DeletePlan -> {

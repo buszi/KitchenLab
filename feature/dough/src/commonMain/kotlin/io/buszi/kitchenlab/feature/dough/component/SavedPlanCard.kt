@@ -65,7 +65,7 @@ internal fun SavedPlanCard(plan: SavedPlanCardUi, onClick: () -> Unit, modifier:
                         tint = if (isBake) colors.onAccent else colors.onContainer,
                         size = 56.dp,
                         shape = plan.category.shape,
-                        photoPath = plan.photoPath,
+                        photo = plan.photo,
                     )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

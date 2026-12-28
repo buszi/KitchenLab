@@ -45,12 +45,12 @@ fun HeaderPhoto(
     // Another picture has another place to go back to.
     key(picture.id) {
         PhotoImage(
-            path = picture.path,
+            photo = picture.cropped,
             contentDescription = stringResource(Res.string.photo_open_picture),
             modifier = modifier.fillMaxWidth().aspectRatio(16f / 9).opensPhoto(viewer, picture.id, shape).testTag("header_photo"),
         )
     }
-    PhotoViewer(viewer, gallery.map { ViewedPhoto(it.id, it.path, it.dish) }) { photoId ->
+    PhotoViewer(viewer, gallery.map { ViewedPhoto(it.id, it.cropped, it.dish) }, onCrop = { id, crop -> onChange(PhotoChange.Crop(id, crop)) }) { photoId ->
         val photo = gallery.find { it.id == photoId } ?: return@PhotoViewer
         // A single photo is the picture anyway.
         if (gallery.size > 1) PhotoChoiceButton(pictureText, photo.isPicture, { onChange(PhotoChange.MakePicture(photoId)) }, "btn_use_photo")

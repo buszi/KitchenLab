@@ -11,6 +11,7 @@ import io.buszi.kitchenlab.core.database.entity.RecipeEntity
 import io.buszi.kitchenlab.core.database.entity.SavedPlanEntity
 import io.buszi.kitchenlab.core.database.entity.TagEntity
 import io.buszi.kitchenlab.core.database.entity.ToppingSetEntity
+import io.buszi.kitchenlab.core.database.repository.PhotoCropJson
 import io.buszi.kitchenlab.core.database.sync.document.PantryItemDocument
 import io.buszi.kitchenlab.core.database.sync.document.PhotoDocument
 import io.buszi.kitchenlab.core.database.sync.document.PlanDocument
@@ -88,4 +89,4 @@ private fun PlannedRecipeDocument.toEntity(id: String) = PlannedRecipeWithChecks
     checkedIngredientIds.map { PlannedRecipeCheckEntity(id, it) },
 )
 
-private fun PhotoDocument.toEntity(id: String) = PhotoEntity(id, bakeId, plannedRecipeId, sortOrder, isMain, isPicture)
+private fun PhotoDocument.toEntity(id: String) = PhotoEntity(id, bakeId, plannedRecipeId, sortOrder, isMain, isPicture, PhotoCropJson.encode(crop))

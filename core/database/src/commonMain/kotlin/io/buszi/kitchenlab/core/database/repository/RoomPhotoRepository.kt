@@ -2,13 +2,16 @@ package io.buszi.kitchenlab.core.database.repository
 
 import io.buszi.kitchenlab.core.database.dao.PhotoDao
 import io.buszi.kitchenlab.core.database.dao.TrashDao
+import io.buszi.kitchenlab.core.database.entity.PhotoEntity
 import io.buszi.kitchenlab.core.database.entity.PhotoOfDish
 import io.buszi.kitchenlab.core.database.sync.SyncKind
 import io.buszi.kitchenlab.core.database.trash.TrashBin
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.photo.DishPhoto
 import io.buszi.kitchenlab.core.model.photo.DishPictures
 import io.buszi.kitchenlab.core.model.photo.GalleryPhoto
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.photo.PhotoDish
 import io.buszi.kitchenlab.core.model.photo.PhotoFiles
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
@@ -39,7 +42,7 @@ internal class RoomPhotoRepository(
             val main = photos.mainPhotos()[owner.id]
             val pictures = photos.pictures()
             photos.filter { it.itemId == owner.id }.map { (photo, _, sourceId) ->
-                DishPhoto(photo.id, files.pathOf(photo.id), isMain = photo.id == main?.id, isPicture = photo.id == pictures[sourceId]?.id)
+                DishPhoto(photo.id, files.pathOf(photo.id), isMain = photo.id == main?.id, isPicture = photo.id == pictures[sourceId]?.id, crop = PhotoCropJson.decode(photo.cropJson))
             }
         }.distinctUntilChanged()
     }
@@ -53,7 +56,7 @@ internal class RoomPhotoRepository(
             val picture = photos.pictures()[source.id]
             photos.galleryOf(source.id).map {
                 val dish = PhotoDish(it.itemId, Instant.fromEpochMilliseconds(it.cookedAtEpochMillis), it.rating)
-                GalleryPhoto(it.photo.id, files.pathOf(it.photo.id), isPicture = it.photo.id == picture?.id, dish)
+                GalleryPhoto(it.photo.id, files.pathOf(it.photo.id), isPicture = it.photo.id == picture?.id, dish, PhotoCropJson.decode(it.photo.cropJson))
             }
         }.distinctUntilChanged()
     }
@@ -63,28 +66,32 @@ internal class RoomPhotoRepository(
     override fun observeRecipePictures(): Flow<DishPictures> = dao.observeOfPlannedRecipes().map { it.toPictures() }.distinctUntilChanged()
 
     private fun List<PhotoOfDish>.toPictures() = DishPictures(
-        ofItems = mainPhotos().mapValues { (_, photo) -> files.pathOf(photo.id) },
-        ofSources = pictures().mapValues { (_, photo) -> files.pathOf(photo.id) },
+        ofItems = mainPhotos().mapValues { (_, photo) -> photo.cropped() },
+        ofSources = pictures().mapValues { (_, photo) -> photo.cropped() },
     )
 
-    override suspend fun add(owner: PhotoOwner, photoIds: List<String>) {
-        if (photoIds.isEmpty()) return
+    private fun PhotoEntity.cropped() = CroppedPhoto(files.pathOf(id), PhotoCropJson.decode(cropJson))
+
+    override suspend fun add(owner: PhotoOwner, photos: List<PhotoCopy>) {
+        if (photos.isEmpty()) return
         val copies = files.savedAt()?.keys
-        val existing = if (copies == null) photoIds else photoIds.filter { it in copies }
+        val existing = photos.filter { copies == null || it.id in copies }
         when (owner) {
-            is PhotoOwner.Bake -> dao.addToBake(owner.id, existing)
-            is PhotoOwner.PlannedRecipe -> dao.addToPlannedRecipe(owner.id, existing)
+            is PhotoOwner.Bake -> dao.addToBake(owner.id, existing.map { it.id })
+            is PhotoOwner.PlannedRecipe -> dao.addToPlannedRecipe(owner.id, existing.map { it.id })
         }
+        for (photo in existing) dao.setCrop(photo.id, PhotoCropJson.encode(photo.crop))
     }
 
-    override suspend fun replace(owner: PhotoOwner, photoIds: List<String>) {
-        for (photoId in dao.idsOf(owner.id) - photoIds.toSet()) delete(photoId)
-        add(owner, photoIds)
+    override suspend fun replace(owner: PhotoOwner, photos: List<PhotoCopy>) {
+        for (photoId in dao.idsOf(owner.id) - photos.map { it.id }.toSet()) delete(photoId)
+        add(owner, photos)
     }
 
     override suspend fun change(change: PhotoChange) = when (change) {
         is PhotoChange.MakeMain -> dao.setMain(change.photoId)
         is PhotoChange.MakePicture -> dao.setPicture(change.photoId)
+        is PhotoChange.Crop -> dao.setCrop(change.photoId, PhotoCropJson.encode(change.crop))
         is PhotoChange.Delete -> delete(change.photoId)
     }
 

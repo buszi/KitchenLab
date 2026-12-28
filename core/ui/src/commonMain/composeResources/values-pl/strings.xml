@@ -73,6 +73,17 @@
     <string name="photo_delete_title">Usunąć to zdjęcie?</string>
     <string name="photo_delete_message">Przez 90 dni można je przywrócić z kosza w Ustawieniach.</string>
     <string name="photo_delete_confirm">Usuń</string>
+    <string name="crop_title">Kadruj zdjęcie</string>
+    <string name="crop_number">Kadruj zdjęcie %1$d</string>
+    <string name="crop_frame">Zdjęcie z ramką wokół części, która będzie widoczna</string>
+    <string name="crop_whole">Całe zdjęcie</string>
+    <string name="crop_turn">Obróć w prawo</string>
+    <string name="crop_free">Dowolny</string>
+    <string name="crop_wide">16:9</string>
+    <string name="crop_classic">4:3</string>
+    <string name="crop_square">Kwadrat</string>
+    <string name="crop_header">Nagłówek</string>
+    <string name="crop_icon">Ikona</string>
     <string name="last_result">Ostatnio: %1$s</string>
     <string name="open_changed">Otwórz dzisiejszą wersję</string>
     <string name="at_home_title">Zawsze w domu</string>

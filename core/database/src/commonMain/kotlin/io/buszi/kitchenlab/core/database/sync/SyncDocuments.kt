@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.core.database.sync
 
 import io.buszi.kitchenlab.core.database.entity.PlanIngredientEntity
+import io.buszi.kitchenlab.core.database.repository.PhotoCropJson
 import io.buszi.kitchenlab.core.database.sync.document.PantryItemDocument
 import io.buszi.kitchenlab.core.database.sync.document.PhotoDocument
 import io.buszi.kitchenlab.core.database.sync.document.PlanDocument
@@ -64,7 +65,7 @@ internal fun DatabaseSnapshot.toSyncItems(): List<SyncItem> =
         )
         item(SyncKind.PLANNED_RECIPE, planned.id, document)
     } + photos.map {
-        val document = PhotoDocument(it.bakeId, it.plannedRecipeId, it.sortOrder, it.isMain, it.isPicture)
+        val document = PhotoDocument(it.bakeId, it.plannedRecipeId, it.sortOrder, it.isMain, it.isPicture, PhotoCropJson.decode(it.cropJson))
         item(SyncKind.PHOTO, it.id, document, parentId = it.bakeId ?: it.plannedRecipeId)
     }
 

@@ -13,9 +13,12 @@ import io.buszi.kitchenlab.core.database.sync.SyncKind
 import io.buszi.kitchenlab.core.database.sync.SyncStore
 import io.buszi.kitchenlab.core.database.sync.SyncedItem
 import io.buszi.kitchenlab.core.database.trash.TrashRepository
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.photo.DishPhoto
 import io.buszi.kitchenlab.core.model.photo.DishPictures
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
+import io.buszi.kitchenlab.core.model.photo.PhotoCrop
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.photo.PhotoSource
 import io.buszi.kitchenlab.core.model.plan.PlanDraft
@@ -56,6 +59,8 @@ class PhotoRepositoryTest : DatabaseTest() {
     }
 
     private suspend fun copy(): String = assertNotNull(files.import(Uri.fromFile(source).toString()))
+    private fun copies(vararg photoIds: String) = photoIds.map { PhotoCopy(it) }
+    private fun shown(photoId: String, crop: PhotoCrop? = null) = CroppedPhoto(files.pathOf(photoId), crop)
     private fun exists(photoId: String) = File(files.pathOf(photoId)).exists()
     private suspend fun of(owner: PhotoOwner): List<DishPhoto> = photos.observePhotos(owner).first()
     private suspend fun main(owner: PhotoOwner) = of(owner).single { it.isMain }.id
@@ -81,10 +86,10 @@ class PhotoRepositoryTest : DatabaseTest() {
         val other = cook(createRecipe(), 2)
         val unfinished = PhotoOwner.PlannedRecipe(assertNotNull(planned.planRecipe(recipe, ChosenSize(), clock.now + 5.days)))
         val (a, b, c, d) = List(4) { copy() }
-        photos.add(old, listOf(a))
-        photos.add(new, listOf(b, c))
-        photos.add(other, listOf(d))
-        photos.add(unfinished, listOf(copy()))
+        photos.add(old, copies(a))
+        photos.add(new, copies(b, c))
+        photos.add(other, copies(d))
+        photos.add(unfinished, copies(copy()))
         photos.change(PhotoChange.MakeMain(c))
         photos.change(PhotoChange.MakePicture(a))
         suspend fun gallery() = photos.observeGallery(PhotoSource.Recipe(recipe)).first()
@@ -106,7 +111,7 @@ class PhotoRepositoryTest : DatabaseTest() {
         val plan = plans.createPlan(PlanDraft("pizza_napoletana", "Friday", "{}", emptyList(), emptyList()))
         val bake = assertNotNull(plans.startBake(plan, clock.now))
         val photo = copy()
-        photos.add(PhotoOwner.Bake(bake), listOf(photo))
+        photos.add(PhotoOwner.Bake(bake), copies(photo))
         suspend fun gallery() = photos.observeGallery(PhotoSource.Plan(plan)).first().map { it.id }
 
         assertEquals(emptyList(), gallery())
@@ -119,9 +124,9 @@ class PhotoRepositoryTest : DatabaseTest() {
         val owner = cook(createRecipe(), 1)
         val other = cook(createRecipe(), 2)
         val (a, b, c) = List(3) { copy() }
-        photos.add(owner, listOf(b, a))
+        photos.add(owner, copies(b, a))
         // As after a double tap.
-        photos.add(owner, listOf(a, c))
+        photos.add(owner, copies(a, c))
         stop()
         start()
         assertEquals(listOf(b, a, c), of(owner).map { it.id })
@@ -135,12 +140,12 @@ class PhotoRepositoryTest : DatabaseTest() {
         val recipeId = createRecipe()
         val (owner, other) = listOf(cook(recipeId, 1), cook(recipeId, 2))
         val (a, b, c, d) = List(4) { copy() }
-        photos.add(owner, listOf(a, b, c))
-        photos.add(other, listOf(d))
+        photos.add(owner, copies(a, b, c))
+        photos.add(other, copies(d))
         photos.change(PhotoChange.MakeMain(b))
         photos.change(PhotoChange.MakeMain(c))
         assertEquals(c to d, main(owner) to main(other))
-        assertEquals(mapOf(owner.id to files.pathOf(c), other.id to files.pathOf(d)), photos.observeRecipePictures().first().ofItems)
+        assertEquals(mapOf(owner.id to shown(c), other.id to shown(d)), photos.observeRecipePictures().first().ofItems)
         photos.change(PhotoChange.Delete(c))
         assertEquals(a, main(owner))
         assertEquals(listOf(a, b), of(owner).map { it.id })
@@ -153,17 +158,17 @@ class PhotoRepositoryTest : DatabaseTest() {
         val elsewhere = cook(createRecipe(), 9)
         val (a, b, c, d, e) = List(5) { copy() }
         // The latest time counts, not the photo added last.
-        photos.add(second, listOf(c, d))
-        photos.add(first, listOf(a, b))
-        photos.add(elsewhere, listOf(e))
+        photos.add(second, copies(c, d))
+        photos.add(first, copies(a, b))
+        photos.add(elsewhere, copies(e))
         suspend fun picture() = photos.observeRecipePictures().first().ofSources[recipeId]
 
-        assertEquals(files.pathOf(c), picture())
+        assertEquals(shown(c), picture())
         photos.change(PhotoChange.MakeMain(d))
-        assertEquals(files.pathOf(d), picture())
+        assertEquals(shown(d), picture())
         photos.change(PhotoChange.MakePicture(c))
         photos.change(PhotoChange.MakePicture(b))
-        assertEquals(files.pathOf(b), picture())
+        assertEquals(shown(b), picture())
         assertEquals(listOf(false, true), of(first).map { it.isPicture })
         assertEquals(listOf(false, false), of(second).map { it.isPicture })
         // Its own main photo is another one.
@@ -171,9 +176,9 @@ class PhotoRepositoryTest : DatabaseTest() {
         assertEquals(e, of(elsewhere).single { it.isPicture }.id)
 
         photos.change(PhotoChange.Delete(b))
-        assertEquals(files.pathOf(d), picture())
+        assertEquals(shown(d), picture())
         planned.delete(second.id)
-        assertEquals(files.pathOf(a), picture())
+        assertEquals(shown(a), picture())
         assertEquals(emptyList(), of(withoutPhoto))
     }
 
@@ -182,10 +187,10 @@ class PhotoRepositoryTest : DatabaseTest() {
         val recipeId = createRecipe()
         val id = assertNotNull(planned.planRecipe(recipeId, ChosenSize(), clock.now))
         val photo = copy()
-        photos.add(PhotoOwner.PlannedRecipe(id), listOf(photo))
+        photos.add(PhotoOwner.PlannedRecipe(id), copies(photo))
         assertEquals(emptyMap(), photos.observeRecipePictures().first().ofSources)
         planned.finish(id)
-        assertEquals(mapOf(recipeId to files.pathOf(photo)), photos.observeRecipePictures().first().ofSources)
+        assertEquals(mapOf(recipeId to shown(photo)), photos.observeRecipePictures().first().ofSources)
     }
 
     @Test
@@ -195,15 +200,15 @@ class PhotoRepositoryTest : DatabaseTest() {
         clock.now += 1.days
         for (id in listOf(first, second)) plans.finishBake(id)
         val (a, b, c) = List(3) { copy() }
-        photos.add(PhotoOwner.Bake(first), listOf(a))
-        photos.add(PhotoOwner.Bake(second), listOf(b))
+        photos.add(PhotoOwner.Bake(first), copies(a))
+        photos.add(PhotoOwner.Bake(second), copies(b))
         // Only what was made has photos.
-        photos.add(PhotoOwner.Bake(planId), listOf(c))
-        photos.add(PhotoOwner.Bake("missing"), listOf(c))
-        val paths = mapOf(first to files.pathOf(a), second to files.pathOf(b))
-        assertEquals(DishPictures(paths, mapOf(planId to files.pathOf(b))), photos.observeBakePictures().first())
+        photos.add(PhotoOwner.Bake(planId), copies(c))
+        photos.add(PhotoOwner.Bake("missing"), copies(c))
+        val paths = mapOf(first to shown(a), second to shown(b))
+        assertEquals(DishPictures(paths, mapOf(planId to shown(b))), photos.observeBakePictures().first())
         photos.change(PhotoChange.MakePicture(a))
-        assertEquals(DishPictures(paths, mapOf(planId to files.pathOf(a))), photos.observeBakePictures().first())
+        assertEquals(DishPictures(paths, mapOf(planId to shown(a))), photos.observeBakePictures().first())
         assertEquals(DishPictures(), photos.observeRecipePictures().first())
         // The bake outlives its plan, and keeps its photo.
         plans.deletePlan(planId)
@@ -217,9 +222,9 @@ class PhotoRepositoryTest : DatabaseTest() {
         val planId = plans.createPlan(PlanDraft("pizza_napoletana", "Friday", "{}", emptyList(), emptyList()))
         val bake = assertNotNull(plans.startBake(planId, clock.now))
         val (a, b, c, d) = List(4) { copy() }
-        photos.add(deleted, listOf(a, b))
-        photos.add(kept, listOf(c))
-        photos.add(PhotoOwner.Bake(bake), listOf(d))
+        photos.add(deleted, copies(a, b))
+        photos.add(kept, copies(c))
+        photos.add(PhotoOwner.Bake(bake), copies(d))
         planned.delete(deleted.id)
         plans.deletePlan(bake)
         assertEquals(listOf(c), of(kept).map { it.id })
@@ -232,7 +237,7 @@ class PhotoRepositoryTest : DatabaseTest() {
     fun cleaningUpDeletesOldLeftoversAndForgetsMissingFiles() = runBlocking {
         val owner = cook(createRecipe(), 1)
         val (added, missing, leftover, recent) = List(4) { copy() }
-        photos.add(owner, listOf(missing, added))
+        photos.add(owner, copies(missing, added))
         photos.change(PhotoChange.MakeMain(missing))
         fun age(photoId: String, at: Instant) = assertTrue(File(files.pathOf(photoId)).setLastModified(at.toEpochMilliseconds()))
         age(added, clock.now - 90.days)
@@ -248,7 +253,7 @@ class PhotoRepositoryTest : DatabaseTest() {
     @Test
     fun cleaningUpWithoutThePhotoFolderForgetsAllPhotos() = runBlocking {
         val owner = cook(createRecipe(), 1)
-        photos.add(owner, listOf(copy()))
+        photos.add(owner, copies(copy()))
         // As after restoring from the server, before the files are here.
         File(context.filesDir, "photos").deleteRecursively()
         photos.cleanUp()
@@ -259,7 +264,7 @@ class PhotoRepositoryTest : DatabaseTest() {
     fun cleaningUpKeepsAPhotoThatTheServerKnows() = runBlocking {
         val owner = cook(createRecipe(), 1)
         val photo = copy()
-        photos.add(owner, listOf(photo))
+        photos.add(owner, copies(photo))
         app.koin.get<SyncStore>().saveSynced(listOf(SyncedItem(SyncKind.PHOTO, photo, owner.id, "hash", 1)), emptyList(), latestRevision = 1)
         File(files.pathOf(photo)).delete()
         photos.cleanUp()
@@ -270,14 +275,42 @@ class PhotoRepositoryTest : DatabaseTest() {
     fun replacingAddsAndDeletes() = runBlocking {
         val owner = cook(createRecipe(), 1)
         val (a, b, c, missing) = List(4) { copy() }
-        photos.add(owner, listOf(a, b))
+        photos.add(owner, copies(a, b))
         File(files.pathOf(missing)).delete()
-        photos.replace(owner, listOf(b, missing, c))
+        photos.replace(owner, copies(b, missing, c))
         assertEquals(listOf(b, c), of(owner).map { it.id })
         assertEquals(b, main(owner))
         photos.replace(owner, emptyList())
         assertEquals(emptyList(), of(owner))
         // Each can be brought back on its own.
         assertEquals(setOf(a, b, c), app.koin.get<TrashRepository>().observe().first().map { it.id }.toSet())
+    }
+
+    @Test
+    fun aCropIsShownEverywhereAndCanBeUndone() = runBlocking {
+        val recipeId = createRecipe()
+        val owner = cook(recipeId, 1)
+        val (a, b) = List(2) { copy() }
+        val content = File(files.pathOf(a)).readBytes()
+        val crop = PhotoCrop(0.1f, 0.25f, 0.9f, 0.75f, quarterTurns = 1)
+        photos.add(owner, listOf(PhotoCopy(a, crop), PhotoCopy(b)))
+        stop()
+        start()
+        assertEquals(listOf(crop, null), of(owner).map { it.crop })
+        assertEquals(listOf(crop, null), photos.observeGallery(PhotoSource.Recipe(recipeId)).first().sortedBy { it.id != a }.map { it.crop })
+        assertEquals(DishPictures(mapOf(owner.id to shown(a, crop)), mapOf(recipeId to shown(a, crop))), photos.observeRecipePictures().first())
+
+        // Saving the sheet crops photos that are there already.
+        val square = PhotoCrop(0f, 0f, 0.5f, 0.5f)
+        photos.replace(owner, listOf(PhotoCopy(a), PhotoCopy(b, square)))
+        assertEquals(listOf(null, square), of(owner).map { it.crop })
+        photos.change(PhotoChange.Crop(a, square))
+        photos.change(PhotoChange.Crop(b, null))
+        assertEquals(listOf(square, null), of(owner).map { it.crop })
+        // One that leaves everything is none, and one that leaves nothing isn't saved.
+        photos.change(PhotoChange.Crop(a, PhotoCrop()))
+        photos.change(PhotoChange.Crop(b, PhotoCrop(0.5f, 0f, 0.5f, 1f)))
+        assertEquals(listOf(null, null), of(owner).map { it.crop })
+        assertTrue(content.contentEquals(File(files.pathOf(a)).readBytes()))
     }
 }

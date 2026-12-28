@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.database.trash.ItemType
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.ui.component.SheetButton
 import io.buszi.kitchenlab.core.ui.component.SheetContent
 import io.buszi.kitchenlab.core.ui.photo.PhotoImage
@@ -45,14 +46,14 @@ import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 @Composable
 internal fun TrashItemSheet(item: TrashItemUi, onBringBack: () -> Unit, onDelete: () -> Unit) {
     SheetContent(painterResource(iconOf(item.type)), nameOf(item), message = deletedText(item), messageTag = "trash_item_deleted") {
-        if (item.photoPaths.isNotEmpty()) {
+        if (item.photos.isNotEmpty()) {
             val viewer = rememberPhotoViewerState()
             LazyRow(Modifier.fillMaxWidth().testTag("trash_item_photos"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                itemsIndexed(item.photoPaths) { index, path ->
-                    PhotoImage(path, stringResource(CoreRes.string.photo_open, index + 1), Modifier.size(144.dp).opensPhoto(viewer, path, MaterialTheme.shapes.large).testTag("trash_photo_${index + 1}"))
+                itemsIndexed(item.photos) { index, photo ->
+                    PhotoImage(photo, stringResource(CoreRes.string.photo_open, index + 1), Modifier.size(144.dp).opensPhoto(viewer, photo.path, MaterialTheme.shapes.large).testTag("trash_photo_${index + 1}"))
                 }
             }
-            PhotoViewer(viewer, item.photoPaths.map { ViewedPhoto(it, it) })
+            PhotoViewer(viewer, item.photos.map { ViewedPhoto(it.path, it) })
         }
         val note = when {
             item.type == ItemType.TAG -> stringResource(Res.string.trash_tag_note)
@@ -78,5 +79,5 @@ internal fun TrashItemSheet(item: TrashItemUi, onBringBack: () -> Unit, onDelete
 @PreviewLightDark
 @Composable
 private fun TrashItemSheetPreview() {
-    PreviewSurface { TrashItemSheet(TrashItemUi("1", ItemType.BAKE, "Friday Napoletana", Instant.parse("2026-12-25T18:00:00Z"), 2, listOf("", "")), {}, {}) }
+    PreviewSurface { TrashItemSheet(TrashItemUi("1", ItemType.BAKE, "Friday Napoletana", Instant.parse("2026-12-25T18:00:00Z"), 2, listOf(CroppedPhoto("a"), CroppedPhoto("b"))), {}, {}) }
 }

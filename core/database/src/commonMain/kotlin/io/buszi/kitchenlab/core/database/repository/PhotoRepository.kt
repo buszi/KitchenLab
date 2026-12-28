@@ -4,6 +4,7 @@ import io.buszi.kitchenlab.core.model.photo.DishPhoto
 import io.buszi.kitchenlab.core.model.photo.DishPictures
 import io.buszi.kitchenlab.core.model.photo.GalleryPhoto
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.photo.PhotoSource
 import kotlinx.coroutines.flow.Flow
@@ -28,12 +29,15 @@ interface PhotoRepository {
     /**
      * Adds photos copied with `PhotoFiles` after those it has. Does nothing if the owner has been deleted.
      *
-     * @param photoIds those added before are left out, and those whose copy is gone.
+     * @param photos those added before are left out, and those whose copy is gone.
      */
-    suspend fun add(owner: PhotoOwner, photoIds: List<String>)
+    suspend fun add(owner: PhotoOwner, photos: List<PhotoCopy>)
 
-    /** Leaves the owner with these photos: [add]s the new ones and deletes those that are missing here. */
-    suspend fun replace(owner: PhotoOwner, photoIds: List<String>)
+    /**
+     * Leaves the owner with these photos: [add]s the new ones, crops the others as they are here and deletes those that are
+     * missing.
+     */
+    suspend fun replace(owner: PhotoOwner, photos: List<PhotoCopy>)
 
     /**
      * A deleted photo goes to the trash, and if the user had picked it for something, the choice is left to the app again.

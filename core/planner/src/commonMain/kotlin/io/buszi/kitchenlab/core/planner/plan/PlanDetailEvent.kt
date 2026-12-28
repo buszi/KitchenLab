@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.core.planner.plan
 
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.result.CookingResult
 import io.buszi.kitchenlab.core.model.topping.ToppingSet
 
@@ -61,10 +62,10 @@ sealed interface PlanDetailEvent {
     data object StopTimer : PlanDetailEvent
 
     /** Archives the bake that is open here with how it turned out. */
-    data class FinishBake(val result: CookingResult, val photoIds: List<String> = emptyList()) : PlanDetailEvent
+    data class FinishBake(val result: CookingResult, val photos: List<PhotoCopy> = emptyList()) : PlanDetailEvent
 
     /** Changes how a finished bake turned out, and leaves it with the photos given here. */
-    data class SaveResult(val result: CookingResult, val photoIds: List<String>) : PlanDetailEvent
+    data class SaveResult(val result: CookingResult, val photos: List<PhotoCopy>) : PlanDetailEvent
 
     /** Changes one photo of a finished bake. */
     data class ChangePhoto(val change: PhotoChange) : PlanDetailEvent

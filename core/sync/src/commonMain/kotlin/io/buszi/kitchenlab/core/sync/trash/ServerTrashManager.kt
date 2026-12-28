@@ -5,6 +5,7 @@ import io.buszi.kitchenlab.core.database.trash.BringBackResult
 import io.buszi.kitchenlab.core.database.trash.DeletedItem
 import io.buszi.kitchenlab.core.database.trash.TrashRepository
 import io.buszi.kitchenlab.core.database.trash.describe
+import io.buszi.kitchenlab.core.model.photo.CroppedPhoto
 import io.buszi.kitchenlab.core.model.photo.PhotoFiles
 import io.buszi.kitchenlab.core.sync.SyncAddress
 import io.buszi.kitchenlab.core.sync.SyncApi
@@ -80,7 +81,7 @@ internal class ServerTrashManager(
                 item = item,
                 description = if (item.kind == SyncKind.PHOTO) description.copy(title = title) else description,
                 isOnPhone = isOnPhone,
-                photoPaths = if (isOnPhone) photoIds.map(files::pathOf) else emptyList(),
+                photos = if (isOnPhone) photoIds.map { CroppedPhoto(files.pathOf(it), item.photoCrops[it]) } else emptyList(),
             )
         }
         val entries = onPhone.mapNotNull { entry(it, isOnPhone = true) } + onServer.mapNotNull { entry(it, isOnPhone = false) }

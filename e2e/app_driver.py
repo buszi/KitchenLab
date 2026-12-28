@@ -321,6 +321,31 @@ class AppDriver:
         x, y = str((left + right) // 2), (top + bottom) // 2
         self.adb("shell", "input", "swipe", x, str(y), x, str(y + 900), "250")
 
+    def crop(self, button: str, shape: str):
+        """Crops a photo to a shape (`btn_crop_wide` and such), or shows all of it again (`btn_whole_photo`)."""
+        self.tap(button)
+        self.wait_for("crop_photo")
+        self.tap(shape)
+        self.tap("btn_save_crop")
+        self.wait_until_gone("crop_photo")
+
+    def expect_open_photo(self, color: tuple[int, int, int], ratio: float):
+        """Expects a photo full screen with this ratio of width to height, which must be as wide as the screen."""
+        def has_ratio() -> bool:
+            left, _, right, _ = map(int, re.findall(r"\d+", self.attribute("photo_pages", "bounds")))
+            return abs(self.height_of_color("photo_pages", color) - (right - left) / ratio) < 20
+
+        self.wait_for("photo_pages")
+        self.wait_until(has_ratio, f"the open photo to be {ratio:.2f} times as wide as high")
+
+    def expect_crop(self, tag: str, color: tuple[int, int, int], ratio: float):
+        """The same for a photo that is opened from an element and closed again."""
+        self.tap(tag)
+        self.expect_open_photo(color, ratio)
+        self.pull_down("photo_pages")
+        self.wait_until_gone("photo_pages")
+        self.wait_for(tag)
+
     def shows_picture(self) -> bool:
         """Whether any of the test pictures is on the screen."""
         screen = self._screen()

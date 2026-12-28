@@ -12,6 +12,7 @@ import androidx.room3.PrimaryKey
  * @property isMain whether the user picked it as the main photo of the item. At most one of its photos.
  * @property isPicture whether the user picked it as the picture of the plan or recipe the item was made from. At most one
  * of the photos of everything made from it.
+ * @property cropJson a `PhotoCrop`, or null to show all of the photo.
  */
 @Entity(
     tableName = "photo",
@@ -27,4 +28,5 @@ data class PhotoEntity(
     val sortOrder: Int,
     val isMain: Boolean,
     val isPicture: Boolean,
+    val cropJson: String? = null,
 )

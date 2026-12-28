@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.feature.recipes.cooking
 
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.result.CookingResult
 import kotlin.time.Duration
 
@@ -19,5 +20,5 @@ internal sealed interface CookingEvent {
     data object NotificationsAllowed : CookingEvent
 
     /** Archives the recipe with how it turned out. */
-    data class Finish(val result: CookingResult, val photoIds: List<String> = emptyList()) : CookingEvent
+    data class Finish(val result: CookingResult, val photos: List<PhotoCopy> = emptyList()) : CookingEvent
 }

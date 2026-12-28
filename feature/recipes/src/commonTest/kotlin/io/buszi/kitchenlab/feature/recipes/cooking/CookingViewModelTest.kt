@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.feature.recipes.cooking
 
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipe
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.result.CookingResult
 import io.buszi.kitchenlab.core.recipe.model.ChosenSize
@@ -121,8 +122,8 @@ class CookingViewModelTest {
 
     @Test
     fun finishingArchivesItWithItsResultAndCloses() = test {
-        viewModel.onEvent(CookingEvent.Finish(CookingResult(4, "More sage"), listOf("a")))
-        assertEquals(mapOf<PhotoOwner, List<String>>(PhotoOwner.PlannedRecipe("1") to listOf("a")), photos.photos.value)
+        viewModel.onEvent(CookingEvent.Finish(CookingResult(4, "More sage"), listOf(PhotoCopy("a"))))
+        assertEquals(mapOf<PhotoOwner, List<PhotoCopy>>(PhotoOwner.PlannedRecipe("1") to listOf(PhotoCopy("a"))), photos.photos.value)
         assertEquals(CookingUiState.Closed, viewModel.uiState.value)
         assertNotNull(saved.finishedAt)
         assertEquals(CookingResult(4, "More sage"), saved.result)

@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.result.CookingResult
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivedUi
 import io.buszi.kitchenlab.core.ui.photo.LocalPhotoFiles
@@ -39,29 +40,29 @@ import org.jetbrains.compose.resources.stringResource
  *
  * Keep it in the composition while it is closed: it remembers what was typed, so that a stray swipe can't lose it.
  *
- * @param onFinish receives the ids of the photos too, to be added through `PhotoRepository`.
+ * @param onFinish receives the photos too, to be added through `PhotoRepository`.
  */
 @Composable
-fun FinishSheet(isOpen: Boolean, title: String, message: String, onFinish: (CookingResult, photoIds: List<String>) -> Unit, onDismiss: () -> Unit) =
+fun FinishSheet(isOpen: Boolean, title: String, message: String, onFinish: (CookingResult, photos: List<PhotoCopy>) -> Unit, onDismiss: () -> Unit) =
     ResultSheet(isOpen, title, message, stringResource(Res.string.finish), "btn_confirm_finish", CookingResult(), emptyList(), onFinish, onDismiss)
 
 /** Changes the result and photos of something in the archive. Keep it in the composition while it is closed, like [FinishSheet]. */
 @Composable
-fun EditResultSheet(isOpen: Boolean, archived: ArchivedUi, onSave: (CookingResult, photoIds: List<String>) -> Unit, onDismiss: () -> Unit) = ResultSheet(
+fun EditResultSheet(isOpen: Boolean, archived: ArchivedUi, onSave: (CookingResult, photos: List<PhotoCopy>) -> Unit, onDismiss: () -> Unit) = ResultSheet(
     isOpen = isOpen,
     title = stringResource(Res.string.result_edit),
     message = null,
     action = stringResource(Res.string.result_save),
     actionTag = "btn_save_result",
     initial = archived.result,
-    initialPhotoIds = archived.photos.all.map { it.id },
+    initialPhotos = archived.photos.all.map { PhotoCopy(it.id, it.crop) },
     onConfirm = onSave,
     onDismiss = onDismiss,
 )
 
 /**
  * @param initial starts the sheet, and starts it again whenever it changes, such as after saving.
- * @param initialPhotoIds the same for the photos.
+ * @param initialPhotos the same for the photos.
  */
 @Composable
 private fun ResultSheet(
@@ -71,13 +72,13 @@ private fun ResultSheet(
     action: String,
     actionTag: String,
     initial: CookingResult,
-    initialPhotoIds: List<String>,
-    onConfirm: (CookingResult, photoIds: List<String>) -> Unit,
+    initialPhotos: List<PhotoCopy>,
+    onConfirm: (CookingResult, photos: List<PhotoCopy>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var rating by rememberSaveable(initial) { mutableStateOf(initial.rating) }
     var note by rememberSaveable(initial) { mutableStateOf(initial.note) }
-    val photos = rememberPhotoDraft(initialPhotoIds)
+    val photos = rememberPhotoDraft(initialPhotos)
     val files = LocalPhotoFiles.current
     KitchenLabSheet(isOpen, onDismiss) {
         ResultSheetContent(
@@ -90,7 +91,7 @@ private fun ResultSheet(
                 rating = it.rating
                 note = it.note
             },
-            onConfirm = { onConfirm(it, photos?.photoIds ?: initialPhotoIds) },
+            onConfirm = { onConfirm(it, photos?.photos ?: initialPhotos) },
             // A photo still being copied would be left behind.
             canConfirm = photos == null || photos.loadingCount == 0,
         ) {
@@ -131,11 +132,11 @@ private fun ResultSheetContent(
 @PreviewLightDark
 @Composable
 private fun FinishSheetPreview() {
-    PreviewSurface { ResultSheetContent("Finish this bake?", "It goes to the archive.", "Finish", "finish", CookingResult(), {}, {}) { PhotoInput(PhotoDraft(emptyList(), 0, null, {}, {}, {}), pathOf = { "" }) } }
+    PreviewSurface { ResultSheetContent("Finish this bake?", "It goes to the archive.", "Finish", "finish", CookingResult(), {}, {}) { PhotoInput(PhotoDraft(emptyList(), 0, null, {}, {}, {}, { _, _ -> }), pathOf = { "" }) } }
 }
 
 @PreviewLightDark
 @Composable
 private fun EditResultSheetPreview() {
-    PreviewSurface { ResultSheetContent("Edit rating, note and photos", null, "Save", "save", CookingResult(4, "Less yeast next time"), {}, {}) { PhotoInput(PhotoDraft(listOf("1", "2"), 0, null, {}, {}, {}), pathOf = { "" }) } }
+    PreviewSurface { ResultSheetContent("Edit rating, note and photos", null, "Save", "save", CookingResult(4, "Less yeast next time"), {}, {}) { PhotoInput(PhotoDraft(listOf(PhotoCopy("1"), PhotoCopy("2")), 0, null, {}, {}, {}, { _, _ -> }), pathOf = { "" }) } }
 }

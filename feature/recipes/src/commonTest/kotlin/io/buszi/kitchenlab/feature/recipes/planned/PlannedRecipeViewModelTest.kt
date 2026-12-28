@@ -5,6 +5,7 @@ import io.buszi.kitchenlab.core.database.repository.PlannedRecipe
 import io.buszi.kitchenlab.core.database.repository.RecipeTag
 import io.buszi.kitchenlab.core.database.repository.SavedRecipe
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoCopy
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
 import io.buszi.kitchenlab.core.model.result.CookingResult
 import io.buszi.kitchenlab.core.model.time.TimeCalculator
@@ -131,8 +132,8 @@ class PlannedRecipeViewModelTest {
     @Test
     fun finishingArchivesIt() = test {
         viewModel.onEvent(PlannedRecipeEvent.TickIngredient("squash", isTicked = true))
-        viewModel.onEvent(PlannedRecipeEvent.Finish(CookingResult(4, "More sage"), listOf("a", "b")))
-        assertEquals(mapOf<PhotoOwner, List<String>>(PhotoOwner.PlannedRecipe("1") to listOf("a", "b")), photos.photos.value)
+        viewModel.onEvent(PlannedRecipeEvent.Finish(CookingResult(4, "More sage"), listOf(PhotoCopy("a"), PhotoCopy("b"))))
+        assertEquals(mapOf<PhotoOwner, List<PhotoCopy>>(PhotoOwner.PlannedRecipe("1") to listOf(PhotoCopy("a"), PhotoCopy("b"))), photos.photos.value)
         assertEquals(PlannedRecipeUiState.Closed, viewModel.uiState.value)
         assertNotNull(saved.finishedAt)
         assertEquals(CookingResult(4, "More sage"), saved.result)
@@ -211,7 +212,7 @@ class PlannedRecipeViewModelTest {
 
     @Test
     fun thePhotosOfAnArchivedOneCanBeChanged() = test(first.copy(finishedAt = dinner)) {
-        viewModel.onEvent(PlannedRecipeEvent.SaveResult(CookingResult(4), listOf("a", "b")))
+        viewModel.onEvent(PlannedRecipeEvent.SaveResult(CookingResult(4), listOf(PhotoCopy("a"), PhotoCopy("b"))))
         assertEquals(listOf("a", "b"), state.archived?.photos?.all?.map { it.id })
         viewModel.onEvent(PlannedRecipeEvent.ChangePhoto(PhotoChange.Delete("b")))
         assertEquals(listOf<PhotoChange>(PhotoChange.Delete("b")), photos.changes)

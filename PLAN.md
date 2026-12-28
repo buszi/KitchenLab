@@ -1321,7 +1321,7 @@ Photos can be looked at properly wherever they are shown, all photos of a recipe
 
 ### Task 27.1: Full Screen Everywhere, With Zoom (`:core:ui`, `:feature:settings`)
 
-* \[ \] **Task 27.1 Complete**
+* \[x\] **Task 27.1 Complete**
 * **Scope:** one viewer for the photo on top of a recipe, planned recipe, plan and bake, the previews in the finish and edit sheets, the archive and the trash.
 * **Acceptance Criteria:**
   * Pinching and a double tap zoom, a zoomed photo can be moved up to its edges, and swiping between photos still works.
@@ -1330,7 +1330,7 @@ Photos can be looked at properly wherever they are shown, all photos of a recipe
 
 ### Task 27.2: A Gallery for Each Recipe and Plan (`:core:database`, `:core:ui`, `:core:planner`, `:feature:recipes`)
 
-* \[ \] **Task 27.2 Complete**
+* \[x\] **Task 27.2 Complete**
 * **Scope:** full screen from a recipe, plan or anything copied from it that isn't finished, the photos of every time it was made can be swiped, newest first, each with its date and rating. A grid shows them all at once.
 * **Acceptance Criteria:**
   * A photo can become the picture there, and its bake or dish opens in the archive.

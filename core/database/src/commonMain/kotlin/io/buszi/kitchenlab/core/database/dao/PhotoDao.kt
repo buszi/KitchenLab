@@ -13,7 +13,8 @@ interface PhotoDao {
     @Query(
         """
         SELECT photo.*, saved_plan.id AS itemId, saved_plan.sourcePlanId AS sourceId,
-            saved_plan.targetBakeEpochMillis AS plannedForEpochMillis, saved_plan.finishedAtEpochMillis AS finishedAtEpochMillis
+            saved_plan.targetBakeEpochMillis AS plannedForEpochMillis, saved_plan.finishedAtEpochMillis AS finishedAtEpochMillis,
+            saved_plan.rating AS rating
         FROM photo JOIN saved_plan ON saved_plan.id = photo.bakeId
         ORDER BY photo.sortOrder
         """,
@@ -23,7 +24,8 @@ interface PhotoDao {
     @Query(
         """
         SELECT photo.*, planned_recipe.id AS itemId, planned_recipe.recipeId AS sourceId,
-            planned_recipe.plannedForEpochMillis AS plannedForEpochMillis, planned_recipe.finishedAtEpochMillis AS finishedAtEpochMillis
+            planned_recipe.plannedForEpochMillis AS plannedForEpochMillis, planned_recipe.finishedAtEpochMillis AS finishedAtEpochMillis,
+            planned_recipe.rating AS rating
         FROM photo JOIN planned_recipe ON planned_recipe.id = photo.plannedRecipeId
         ORDER BY photo.sortOrder
         """,

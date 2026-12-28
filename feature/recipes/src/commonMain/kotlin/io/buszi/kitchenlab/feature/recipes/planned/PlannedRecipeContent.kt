@@ -93,6 +93,7 @@ import kotlin.time.Instant
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
+import io.buszi.kitchenlab.feature.recipes.component.recipePhoto
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -241,7 +242,7 @@ private fun PlannedRecipeList(
             }
         }
         item(key = "header") {
-            RecipeHeader(state.scaled.recipe.title, state.look, Modifier.padding(bottom = 12.dp), photoPath = state.photoPath) {
+            RecipeHeader(state.scaled.recipe.title, state.look, Modifier.padding(bottom = 12.dp), photo = recipePhoto(state.gallery, { onEvent(PlannedRecipeEvent.ChangePhoto(it)) }, onOpenArchived)) {
                 if (archived != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         CookedOn(archived)

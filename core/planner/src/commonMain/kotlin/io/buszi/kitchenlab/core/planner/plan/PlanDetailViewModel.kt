@@ -26,7 +26,9 @@ import io.buszi.kitchenlab.core.math.topping.isAtHome
 import io.buszi.kitchenlab.core.math.topping.withToppings
 import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
 import io.buszi.kitchenlab.core.model.ingredient.IngredientRole
+import io.buszi.kitchenlab.core.model.photo.GalleryPhoto
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
+import io.buszi.kitchenlab.core.model.photo.PhotoSource
 import io.buszi.kitchenlab.core.model.plan.SavedPlan
 import io.buszi.kitchenlab.core.model.planner.PlannerRegistry
 import io.buszi.kitchenlab.core.model.session.FermentationSession
@@ -197,13 +199,18 @@ class PlanDetailViewModel(
         .distinctUntilChanged()
         .flatMapLatest { sourceId -> sourceId?.let { planRepository.observePlan(it) } ?: flowOf(null) }
 
+    private fun observeGallery(): Flow<List<GalleryPhoto>> = planRepository.observePlan(planId)
+        .map { it?.sourcePlanId ?: planId }
+        .distinctUntilChanged()
+        .flatMapLatest { photoRepository.observeGallery(PhotoSource.Plan(it)) }
+
     private fun observeExtras(): Flow<PlanExtras> = combine(
         combine(mutableBakeDraft, observeToppingSets(), observeLastResult(), ::Triple),
         observeSource(),
         photoRepository.observePhotos(PhotoOwner.Bake(planId)),
-        photoRepository.observeBakePictures(),
+        observeGallery(),
         pantryRepository.observePantry(),
-    ) { (draft, toppingSets, lastResult), source, photos, pictures, pantry -> PlanExtras(draft, toppingSets, lastResult, source, photos, pictures, pantry) }
+    ) { (draft, toppingSets, lastResult), source, photos, gallery, pantry -> PlanExtras(draft, toppingSets, lastResult, source, photos, gallery, pantry) }
 
     private suspend fun nameOf(nameKey: String): String = planRepository.observePlan(planId).first()?.planner()?.ingredientName(nameKey) ?: nameKey
 
@@ -307,7 +314,7 @@ class PlanDetailViewModel(
         now: Instant,
         extras: PlanExtras,
     ): PlanDetailUiState {
-        val (draft, toppingSets, lastResult, source, photos, pictures, pantry) = extras
+        val (draft, toppingSets, lastResult, source, photos, gallery, pantry) = extras
         if (plan == null) return if (wasShown) PlanDetailUiState.Closed else PlanDetailUiState.NotFound
         val archived = plan.bakedAt?.let { ArchivedUi(it, plan.result, ArchivePhotosUi(photos, hasSource = source != null)) }
         if (archived != null && wasBaking) return PlanDetailUiState.Closed
@@ -341,7 +348,7 @@ class PlanDetailViewModel(
             archived = archived,
             lastResult = lastResult,
             look = planner?.look(steps, plan.ingredients, toppingSets.map { it.set }) ?: PlanLook(),
-            photoPath = if (archived == null) pictures.ofSources[plan.sourcePlanId ?: plan.id] else null,
+            gallery = if (archived == null) gallery else emptyList(),
             canChangeTimes = archived == null && steps.any { step -> step.startAt.let { it != null && it > now } },
             timesChange = draft.movedStep?.let { plan.timesChange(it, now) },
             changedPlanId = source?.id.takeIf { archived != null && source != null && source.hasChangedSince(plan) },

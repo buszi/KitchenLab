@@ -2,6 +2,7 @@ package io.buszi.kitchenlab.core.planner.plan.model
 
 import io.buszi.kitchenlab.core.math.dough.DoughConfig
 import io.buszi.kitchenlab.core.model.ingredient.IngredientItem
+import io.buszi.kitchenlab.core.model.photo.GalleryPhoto
 import io.buszi.kitchenlab.core.model.topping.ToppingSet
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivedUi
 import io.buszi.kitchenlab.core.ui.archive.model.LastResultUi
@@ -27,7 +28,7 @@ sealed interface PlanDetailUiState {
      * @property archived set only for a finished bake, which can be read but not changed, except for its result.
      * @property lastResult how the last bake of the same plan turned out, or null if none has a result.
      * @property look the colours and icons.
-     * @property photoPath the picture of the plan, also for its bakes, or null. Null in the archive, which shows its own photos.
+     * @property gallery the photos of every bake of the plan, one of which is its picture, also for its bakes. Empty in the archive, which shows its own photos.
      * @property newBake the schedule being picked, or null if the user isn't starting to bake.
      * @property canChangeTimes whether a step of the bake is still ahead.
      * @property timesChange the change being made to a running bake, or null.
@@ -49,7 +50,7 @@ sealed interface PlanDetailUiState {
         val archived: ArchivedUi? = null,
         val lastResult: LastResultUi? = null,
         val look: PlanLook = PlanLook(),
-        val photoPath: String? = null,
+        val gallery: List<GalleryPhoto> = emptyList(),
         val changedPlanId: String? = null,
         val canChangeTimes: Boolean = false,
         val timesChange: TimesChangeUi? = null,

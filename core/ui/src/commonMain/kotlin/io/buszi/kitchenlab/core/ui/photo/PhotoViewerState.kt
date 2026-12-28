@@ -3,6 +3,7 @@ package io.buszi.kitchenlab.core.ui.photo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,21 +29,31 @@ class PhotoViewerState internal constructor(openId: String?) {
     internal var awayId by mutableStateOf<String?>(null)
 
     internal val places = mutableMapOf<String, PhotoPlace>()
+
+    /** Without an animation, when another screen opens. */
+    internal fun close() {
+        openId = null
+    }
 }
 
 @Composable
 fun rememberPhotoViewerState(): PhotoViewerState =
     rememberSaveable(saver = Saver({ it.openId.orEmpty() }, { PhotoViewerState(it.ifEmpty { null }) })) { PhotoViewerState(null) }
 
-/** Clips a photo to [shape] and opens it full screen with a tap. */
+/**
+ * Clips a photo to [shape] and opens it full screen with a tap.
+ *
+ * @param onOpen what the tap does.
+ */
 @Composable
-fun Modifier.opensPhoto(state: PhotoViewerState, photoId: String, shape: CornerBasedShape): Modifier {
+fun Modifier.opensPhoto(state: PhotoViewerState, photoId: String, shape: CornerBasedShape, onOpen: (photoId: String) -> Unit = { state.openId = it }): Modifier {
     val density = LocalDensity.current
+    DisposableEffect(state, photoId) { onDispose { state.places -= photoId } }
     return onGloballyPositioned { place ->
         val size = place.size.toSize()
         state.places[photoId] = PhotoPlace(Rect(place.positionOnScreen(), size), shape.topStart.toPx(size, density), shape.bottomStart.toPx(size, density))
     }
         .graphicsLayer { alpha = if (state.awayId == photoId) 0f else 1f }
         .clip(shape)
-        .clickable { state.openId = photoId }
+        .clickable { onOpen(photoId) }
 }

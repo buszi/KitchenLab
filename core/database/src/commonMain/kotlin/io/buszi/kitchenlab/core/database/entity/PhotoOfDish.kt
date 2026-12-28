@@ -15,4 +15,5 @@ data class PhotoOfDish(
     val sourceId: String?,
     val plannedForEpochMillis: Long,
     val finishedAtEpochMillis: Long?,
+    val rating: Int?,
 )

@@ -3,8 +3,12 @@ package io.buszi.kitchenlab.core.planner
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.model.photo.DishPhoto
 import io.buszi.kitchenlab.core.model.photo.DishPictures
+import io.buszi.kitchenlab.core.model.photo.GalleryPhoto
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoDish
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
+import io.buszi.kitchenlab.core.model.photo.PhotoSource
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -22,6 +26,11 @@ class FakePhotoRepository : PhotoRepository {
 
     override fun observePhotos(owner: PhotoOwner): Flow<List<DishPhoto>> = photos.map { all ->
         all[owner].orEmpty().mapIndexed { index, id -> DishPhoto(id, "$id.jpg", isMain = index == 0, isPicture = false) }
+    }
+
+    /** Only the picture, from a dish of the same name. */
+    override fun observeGallery(source: PhotoSource): Flow<List<GalleryPhoto>> = sourcePictures.map { pictures ->
+        listOfNotNull(pictures[source.id]).map { GalleryPhoto(it, it, isPicture = true, PhotoDish(it, Instant.fromEpochMilliseconds(0), rating = null)) }
     }
 
     override fun observeBakePictures(): Flow<DishPictures> = observePictures()

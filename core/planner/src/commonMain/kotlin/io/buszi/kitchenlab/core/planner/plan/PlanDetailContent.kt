@@ -140,6 +140,8 @@ internal fun PlanDetailContent(
                             onFinishBake = { isFinishing = true },
                             onStartTimer = onStartTimer,
                             onStopTimer = { onEvent(PlanDetailEvent.StopTimer) },
+                            onChangePhoto = { onEvent(PlanDetailEvent.ChangePhoto(it)) },
+                            onOpenBake = onOpenPlan,
                         )
                         uiState.lastResult?.let { LastResultCard(it, onClick = { onOpenPlan(it.id) }) }
                         uiState.archived?.let { ResultCard(it.result, onEdit = { isEditingResult = true }) }

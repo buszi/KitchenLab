@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.buszi.kitchenlab.core.model.photo.PhotoChange
 import io.buszi.kitchenlab.core.recipe.model.ChosenSize
 import io.buszi.kitchenlab.core.ui.component.ButtonIcon
 import io.buszi.kitchenlab.core.ui.component.Fact
@@ -65,12 +66,14 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
+import io.buszi.kitchenlab.feature.recipes.component.recipePhoto
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun RecipeContent(
     uiState: RecipeUiState,
     onEvent: (PlanningEvent) -> Unit,
+    onChangePhoto: (PhotoChange) -> Unit,
     onEdit: () -> Unit,
     onChangeWithGemini: () -> Unit,
     onOpenArchived: (plannedRecipeId: String) -> Unit,
@@ -105,7 +108,7 @@ internal fun RecipeContent(
                     bottom = insets.calculateBottomPadding() + 32.dp,
                 ),
             ) {
-                item(key = "header") { Header(uiState, onPlan = { onEvent(PlanningEvent.StartPlanning) }, onChangeWithGemini) }
+                item(key = "header") { Header(uiState, onPlan = { onEvent(PlanningEvent.StartPlanning) }, onChangeWithGemini, onChangePhoto, onOpenArchived) }
                 uiState.lastResult?.let { last ->
                     item(key = "last_result") { LastResultCard(last, onClick = { onOpenArchived(last.id) }, Modifier.padding(top = 12.dp)) }
                 }
@@ -120,11 +123,17 @@ internal fun RecipeContent(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Header(uiState: RecipeUiState.Ready, onPlan: () -> Unit, onChangeWithGemini: () -> Unit) {
+private fun Header(
+    uiState: RecipeUiState.Ready,
+    onPlan: () -> Unit,
+    onChangeWithGemini: () -> Unit,
+    onChangePhoto: (PhotoChange) -> Unit,
+    onOpenArchived: (plannedRecipeId: String) -> Unit,
+) {
     val recipe = uiState.recipe
     val look = uiState.tags.look()
     val servings = recipe.servings.roundToInt()
-    RecipeHeader(recipe.title, look, photoPath = uiState.photoPath) {
+    RecipeHeader(recipe.title, look, photo = recipePhoto(uiState.gallery, onChangePhoto, onOpenArchived)) {
         if (recipe.description.isNotBlank()) {
             Text(recipe.description, Modifier.testTag("recipe_description"), style = MaterialTheme.typography.bodyLarge)
         }
@@ -155,5 +164,5 @@ private fun Header(uiState: RecipeUiState.Ready, onPlan: () -> Unit, onChangeWit
 @PreviewLightDark
 @Composable
 private fun RecipePreview() {
-    PreviewSurface { RecipeContent(RecipeUiState.Ready(sampleRecipe, tags = sampleTags, lastResult = sampleLastResult), {}, {}, {}, {}, {}) }
+    PreviewSurface { RecipeContent(RecipeUiState.Ready(sampleRecipe, tags = sampleTags, lastResult = sampleLastResult), {}, {}, {}, {}, {}, {}) }
 }

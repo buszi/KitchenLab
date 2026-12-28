@@ -34,5 +34,5 @@ internal fun RecipeScreen(
     LaunchedEffect(viewModel) {
         viewModel.plannedIds.collect { currentOnPlanned(it) }
     }
-    RecipeContent(uiState, viewModel::onEvent, onEdit, onChangeWithGemini, onOpenArchived, onBack)
+    RecipeContent(uiState, viewModel::onEvent, viewModel::changePhoto, onEdit, onChangeWithGemini, onOpenArchived, onBack)
 }

@@ -2516,6 +2516,47 @@ tags: dinner, vegetarian
         app.wait_until_gone("photo_pages")
         app.wait_for(tag)
 
+    def check_gallery(self):
+        """All photos of a recipe or plan, opened from its header: first MAGENTA, then CYAN, which is its picture."""
+        app = self.app
+        app.tap("header_photo")
+        app.expect_color("photo_pages", CYAN)
+        app.wait_for("photo_date")
+        app.tap("btn_all_photos")
+        app.wait_until_gone("photo_pages")
+        app.expect_color("grid_photo_1", MAGENTA)
+        app.expect_color("grid_photo_2", CYAN)
+        if options.screenshots:
+            app.save_screenshot(options.screenshots / f"gallery-{time.time():.0f}.png")
+
+        # A photo opened there goes back there, and is the picture once the user picked it.
+        app.tap("grid_photo_1")
+        app.expect_color("photo_pages", MAGENTA)
+        app.tap("btn_use_photo")
+        app.wait_until(lambda: app.attribute("btn_use_photo", "checked") == "true", "the photo to be the picture")
+        app.pull_down("photo_pages")
+        app.wait_until_gone("photo_pages")
+        app.expect_color("grid_photo_1", MAGENTA)
+        app.tap("btn_close_photos")
+        app.wait_until_gone("photo_grid")
+        app.expect_color("header_photo", MAGENTA)
+
+        app.tap("header_photo")
+        app.expect_color("photo_pages", MAGENTA)
+        app.swipe_sideways("next")
+        app.expect_color("photo_pages", CYAN)
+        app.tap("btn_use_photo")
+        app.wait_until(lambda: app.attribute("btn_use_photo", "checked") == "true", "the photo to be the picture")
+        app.tap("btn_close_photo")
+        app.expect_color("header_photo", CYAN)
+
+        # What it shows is in the archive.
+        app.tap("header_photo")
+        app.tap("btn_open_dish")
+        app.expect_color("photo_main", MAGENTA)
+        app.tap("btn_back")
+        app.expect_color("header_photo", CYAN)
+
     def check_photos(self, section: str, finish: str, archive: str, open_list, card: str, start: str, make):
         """Finishes what is open with two photos, and follows them everywhere until both are deleted.
 
@@ -2602,6 +2643,7 @@ tags: dinner, vegetarian
         app.expect_color("shopping_list", CYAN)
         app.restart()
         expect_picture(CYAN)
+        self.check_gallery()
 
         # Then it becomes the main photo too, and once it is deleted, the one that is left is both.
         open_archived()

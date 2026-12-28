@@ -7,6 +7,8 @@ import io.buszi.kitchenlab.core.database.repository.PantryRepository
 import io.buszi.kitchenlab.core.database.repository.PhotoRepository
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipeRepository
 import io.buszi.kitchenlab.core.database.repository.RecipeRepository
+import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoSource
 import io.buszi.kitchenlab.core.model.time.TimeCalculator
 import io.buszi.kitchenlab.feature.recipes.RecipeRoute
 import io.buszi.kitchenlab.feature.recipes.archive.toLastResult
@@ -30,7 +32,7 @@ internal class RecipeViewModel(
     savedStateHandle: SavedStateHandle,
     recipeRepository: RecipeRepository,
     private val plannedRecipeRepository: PlannedRecipeRepository,
-    photoRepository: PhotoRepository,
+    private val photoRepository: PhotoRepository,
     pantryRepository: PantryRepository,
     timeCalculator: TimeCalculator,
 ) : ViewModel() {
@@ -46,11 +48,15 @@ internal class RecipeViewModel(
         recipeRepository.observeRecipe(route.recipeId),
         planning.draft,
         plannedRecipeRepository.observeLastWithResult(route.recipeId),
-        combine(photoRepository.observeRecipePictures(), pantryRepository.observePantry(), ::Pair),
+        combine(photoRepository.observeGallery(PhotoSource.Recipe(route.recipeId)), pantryRepository.observePantry(), ::Pair),
         timeCalculator.everyMinute(),
-    ) { saved, draft, last, (pictures, pantry), _ ->
-        saved?.recipe?.let { RecipeUiState.Ready(it, planning.show(it, draft), saved.tags, last?.toLastResult(), pictures.ofSources[saved.id], pantry) } ?: RecipeUiState.Missing
+    ) { saved, draft, last, (gallery, pantry), _ ->
+        saved?.recipe?.let { RecipeUiState.Ready(it, planning.show(it, draft), saved.tags, last?.toLastResult(), gallery, pantry) } ?: RecipeUiState.Missing
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipeUiState.Loading)
+
+    fun changePhoto(change: PhotoChange) {
+        viewModelScope.launch { photoRepository.change(change) }
+    }
 
     fun onEvent(event: PlanningEvent) {
         val state = uiState.value as? RecipeUiState.Ready ?: return

@@ -1,6 +1,7 @@
 package io.buszi.kitchenlab.feature.recipes.planned.model
 
 import io.buszi.kitchenlab.core.model.ingredient.Pantry
+import io.buszi.kitchenlab.core.model.photo.GalleryPhoto
 import io.buszi.kitchenlab.core.ui.archive.model.ArchivedUi
 import io.buszi.kitchenlab.core.ui.archive.model.LastResultUi
 import io.buszi.kitchenlab.feature.recipes.look.RecipeLook
@@ -29,7 +30,7 @@ internal sealed interface PlannedRecipeUiState {
      * @property look that of the recipe it was copied from, or the common one if that was deleted.
      * @property newPlan what the user has chosen so far for cooking a finished one again, or null if they aren't planning that.
      * @property changedRecipeId the recipe it was copied from, if it isn't the same any more. Set only in the archive.
-     * @property photoPath the picture of the recipe, or null. Null in the archive, which shows its own photos instead.
+     * @property gallery the photos of every time the recipe was cooked, one of which is its picture. Empty in the archive, which shows its own photos instead.
      */
     data class Ready(
         val scaled: ScaledRecipe,
@@ -39,7 +40,7 @@ internal sealed interface PlannedRecipeUiState {
         val lastResult: LastResultUi? = null,
         val look: RecipeLook = RecipeLook(),
         val cookingStep: Int = 0,
-        val photoPath: String? = null,
+        val gallery: List<GalleryPhoto> = emptyList(),
         val newPlan: NewPlanUi? = null,
         val changedRecipeId: String? = null,
         val pantry: Pantry = Pantry(),

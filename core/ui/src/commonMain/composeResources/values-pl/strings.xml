@@ -64,6 +64,8 @@
     <string name="photo_number">Zdjęcie %1$d z %2$d</string>
     <string name="photo_open">Otwórz zdjęcie %1$d</string>
     <string name="photo_open_picture">Otwórz zdjęcie</string>
+    <string name="photo_all">Wszystkie zdjęcia</string>
+    <string name="photo_open_dish">Otwórz w archiwum</string>
     <string name="photo_remove">Usuń zdjęcie %1$d</string>
     <string name="photo_close">Zamknij</string>
     <string name="photo_main">Główne zdjęcie</string>

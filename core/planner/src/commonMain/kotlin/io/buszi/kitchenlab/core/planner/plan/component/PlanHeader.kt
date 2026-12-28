@@ -36,6 +36,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.math.dough.YeastDoughConfig
+import io.buszi.kitchenlab.core.model.photo.GalleryPhoto
+import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoDish
 import io.buszi.kitchenlab.core.planner.plan.model.PlanDetailUiState
 import io.buszi.kitchenlab.core.planner.plan.model.PlanTimer
 import io.buszi.kitchenlab.core.planner.plan.previewArchivedBake
@@ -45,6 +48,7 @@ import io.buszi.kitchenlab.core.planner.preview.PreviewEggDoughConfig
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.ic_stop
 import io.buszi.kitchenlab.core.planner.resources.ic_timer
+import io.buszi.kitchenlab.core.planner.resources.photo_of_plan
 import io.buszi.kitchenlab.core.planner.resources.preferment_biga
 import io.buszi.kitchenlab.core.planner.resources.timer_notifications_off
 import io.buszi.kitchenlab.core.planner.resources.timer_start
@@ -74,6 +78,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
+import kotlin.time.Instant
 
 /** What the plan makes and how long it takes. While it is being baked, also when, and its live timer. */
 @Composable
@@ -84,12 +89,14 @@ internal fun PlanHeader(
     onFinishBake: () -> Unit,
     onStartTimer: () -> Unit,
     onStopTimer: () -> Unit,
+    onChangePhoto: (PhotoChange) -> Unit,
+    onOpenBake: (bakeId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = plan.look.category.colors
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = colors.container, contentColor = colors.onContainer) {
         Column {
-            plan.photoPath?.let { HeaderPhoto(it) }
+            HeaderPhoto(plan.gallery, stringResource(Res.string.photo_of_plan), onChangePhoto, onOpenBake)
             Column(
                 modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -132,7 +139,7 @@ private fun Batch(plan: PlanDetailUiState.Ready) {
     // Turns around once when the plan turns into a bake.
     val turn by animateFloatAsState(if (plan.isBaking) 360f else 0f, MaterialTheme.motionScheme.slowSpatialSpec())
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (plan.photoPath == null) plan.look.icon?.let { ShapeIcon(painterResource(it), colors.accent, colors.onAccent, Modifier.graphicsLayer { rotationZ = turn }, size = 72.dp, shape = plan.look.category.shape) }
+        if (plan.gallery.isEmpty()) plan.look.icon?.let { ShapeIcon(painterResource(it), colors.accent, colors.onAccent, Modifier.graphicsLayer { rotationZ = turn }, size = 72.dp, shape = plan.look.category.shape) }
         plan.config?.let { config ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(batchText(config.batch), Modifier.testTag("plan_batch"), style = MaterialTheme.typography.titleLarge.tabular())
@@ -248,7 +255,7 @@ private fun PlanHeaderPreview() {
             PreviewHeader(plan)
             PreviewHeader(previewPlan(PreviewEggDoughConfig, isBaking = false))
             PreviewHeader(previewPlan(PreviewEggDoughConfig))
-            PreviewHeader(plan.copy(photoPath = ""))
+            PreviewHeader(plan.copy(gallery = listOf(GalleryPhoto("1", "", isPicture = true, PhotoDish("1", Instant.fromEpochSeconds(0), null)))))
             PreviewHeader(previewArchivedBake)
             PreviewHeader(plan.copy(timer = PlanTimer.RUNNING), areNotificationsOff = true)
         }
@@ -257,5 +264,5 @@ private fun PlanHeaderPreview() {
 
 @Composable
 private fun PreviewHeader(plan: PlanDetailUiState.Ready, areNotificationsOff: Boolean = false) {
-    PlanHeader(plan, areNotificationsOff, onScheduleBake = {}, onFinishBake = {}, onStartTimer = {}, onStopTimer = {})
+    PlanHeader(plan, areNotificationsOff, onScheduleBake = {}, onFinishBake = {}, onStartTimer = {}, onStopTimer = {}, onChangePhoto = {}, onOpenBake = {})
 }

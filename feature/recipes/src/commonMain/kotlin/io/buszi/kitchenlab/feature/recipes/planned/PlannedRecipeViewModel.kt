@@ -9,7 +9,9 @@ import io.buszi.kitchenlab.core.database.repository.PlannedRecipe
 import io.buszi.kitchenlab.core.database.repository.PlannedRecipeRepository
 import io.buszi.kitchenlab.core.database.repository.RecipeRepository
 import io.buszi.kitchenlab.core.database.repository.SavedRecipe
+import io.buszi.kitchenlab.core.model.photo.GalleryPhoto
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
+import io.buszi.kitchenlab.core.model.photo.PhotoSource
 import io.buszi.kitchenlab.core.model.time.TimeCalculator
 import io.buszi.kitchenlab.core.model.timer.KitchenTimerTracker
 import io.buszi.kitchenlab.core.recipe.model.ChosenSize
@@ -136,14 +138,19 @@ internal class PlannedRecipeViewModel(
         .distinctUntilChanged()
         .flatMapLatest { recipeId -> recipeId?.let { recipeRepository.observeRecipe(it) } ?: flowOf(null) }
 
+    private fun observeGallery(): Flow<List<GalleryPhoto>> = repository.observePlannedRecipe(route.plannedRecipeId)
+        .map { it?.recipeId }
+        .distinctUntilChanged()
+        .flatMapLatest { recipeId -> recipeId?.let { photoRepository.observeGallery(PhotoSource.Recipe(it)) } ?: flowOf(emptyList()) }
+
     private fun observeExtras(timeCalculator: TimeCalculator): Flow<PlannedRecipeExtras> = combine(
         photoRepository.observePhotos(owner),
-        photoRepository.observeRecipePictures(),
+        observeGallery(),
         planning.draft,
         pantryRepository.observePantry(),
         // The chosen time may pass while the sheet is open.
         timeCalculator.everyMinute(),
-    ) { photos, pictures, draft, pantry, _ -> PlannedRecipeExtras(photos, pictures, draft, pantry) }
+    ) { photos, gallery, draft, pantry, _ -> PlannedRecipeExtras(photos, gallery, draft, pantry) }
 
     private fun createState(
         planned: PlannedRecipe?,
@@ -152,7 +159,7 @@ internal class PlannedRecipeViewModel(
         source: SavedRecipe?,
         extras: PlannedRecipeExtras,
     ): PlannedRecipeUiState {
-        val (photos, pictures, draft, pantry) = extras
+        val (photos, gallery, draft, pantry) = extras
         val look = source?.tags.orEmpty().look()
         val archived = planned?.cookedAt?.let { ArchivedUi(it, planned.result, ArchivePhotosUi(photos, hasSource = source != null)) }
         if (planned == null || archived != null && wasPlanned) return PlannedRecipeUiState.Closed
@@ -167,7 +174,7 @@ internal class PlannedRecipeViewModel(
             lastResult = lastResult,
             look = look,
             cookingStep = planned.cookingStep,
-            photoPath = if (archived == null) pictures.ofSources[planned.recipeId] else null,
+            gallery = if (archived == null) gallery else emptyList(),
             newPlan = if (archived == null) null else planning.show(recipe, draft),
             changedRecipeId = planned.recipeId.takeIf { archived != null && source?.recipe != null && source.recipe != recipe },
         )

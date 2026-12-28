@@ -2,7 +2,7 @@ package io.buszi.kitchenlab.feature.recipes.planned.model
 
 import io.buszi.kitchenlab.core.model.ingredient.Pantry
 import io.buszi.kitchenlab.core.model.photo.DishPhoto
-import io.buszi.kitchenlab.core.model.photo.DishPictures
+import io.buszi.kitchenlab.core.model.photo.GalleryPhoto
 import io.buszi.kitchenlab.feature.recipes.planning.model.NewPlanDraft
 
 /**
@@ -13,7 +13,7 @@ import io.buszi.kitchenlab.feature.recipes.planning.model.NewPlanDraft
  */
 internal data class PlannedRecipeExtras(
     val photos: List<DishPhoto>,
-    val pictures: DishPictures,
+    val gallery: List<GalleryPhoto>,
     val draft: NewPlanDraft,
     val pantry: Pantry,
 )

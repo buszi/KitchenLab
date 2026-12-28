@@ -7,11 +7,15 @@ import io.buszi.kitchenlab.core.database.sync.SyncKind
 import io.buszi.kitchenlab.core.database.trash.TrashBin
 import io.buszi.kitchenlab.core.model.photo.DishPhoto
 import io.buszi.kitchenlab.core.model.photo.DishPictures
+import io.buszi.kitchenlab.core.model.photo.GalleryPhoto
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
+import io.buszi.kitchenlab.core.model.photo.PhotoDish
 import io.buszi.kitchenlab.core.model.photo.PhotoFiles
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
+import io.buszi.kitchenlab.core.model.photo.PhotoSource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -36,6 +40,20 @@ internal class RoomPhotoRepository(
             val pictures = photos.pictures()
             photos.filter { it.itemId == owner.id }.map { (photo, _, sourceId) ->
                 DishPhoto(photo.id, files.pathOf(photo.id), isMain = photo.id == main?.id, isPicture = photo.id == pictures[sourceId]?.id)
+            }
+        }.distinctUntilChanged()
+    }
+
+    override fun observeGallery(source: PhotoSource): Flow<List<GalleryPhoto>> {
+        val all = when (source) {
+            is PhotoSource.Plan -> dao.observeOfBakes()
+            is PhotoSource.Recipe -> dao.observeOfPlannedRecipes()
+        }
+        return all.map { photos ->
+            val picture = photos.pictures()[source.id]
+            photos.galleryOf(source.id).map {
+                val dish = PhotoDish(it.itemId, Instant.fromEpochMilliseconds(it.cookedAtEpochMillis), it.rating)
+                GalleryPhoto(it.photo.id, files.pathOf(it.photo.id), isPicture = it.photo.id == picture?.id, dish)
             }
         }.distinctUntilChanged()
     }

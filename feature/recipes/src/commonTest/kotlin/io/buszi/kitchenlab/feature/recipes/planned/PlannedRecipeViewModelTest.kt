@@ -34,6 +34,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -199,13 +200,13 @@ class PlannedRecipeViewModelTest {
     @Test
     fun showsThePictureOfItsRecipe() = test {
         photos.sourcePictures.value = mapOf("recipe" to "a.jpg")
-        assertEquals("a.jpg", state.photoPath)
+        assertEquals("a.jpg", state.gallery.single().path)
     }
 
     @Test
     fun anArchivedOneShowsOnlyItsOwnPhotos() = test(first.copy(finishedAt = dinner)) {
         photos.sourcePictures.value = mapOf("recipe" to "a.jpg")
-        assertNull(state.photoPath)
+        assertTrue(state.gallery.isEmpty())
     }
 
     @Test

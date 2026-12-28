@@ -18,4 +18,17 @@ internal fun List<PhotoOfDish>.pictures(): Map<String, PhotoEntity> {
         .mapValues { (_, photos) -> photos.find { it.photo.isPicture }?.photo ?: mainPhotos.getValue(photos.maxWith(byCookedAt).itemId) }
 }
 
-private val byCookedAt = compareBy<PhotoOfDish>({ minOf(it.plannedForEpochMillis, it.finishedAtEpochMillis!!) }, { it.finishedAtEpochMillis })
+/** All photos of what was made from one plan or recipe, the latest first, each time with its main photo first. */
+internal fun List<PhotoOfDish>.galleryOf(sourceId: String): List<PhotoOfDish> {
+    val mainPhotos = mainPhotos()
+    return filter { it.sourceId == sourceId && it.finishedAtEpochMillis != null }
+        .groupBy { it.itemId }
+        .values
+        .sortedWith { one, other -> byCookedAt.compare(other.first(), one.first()) }
+        .flatMap { photos -> photos.sortedByDescending { it.photo == mainPhotos[it.itemId] } }
+}
+
+/** When something finished was made: when it was planned for, unless it was finished before that. */
+internal val PhotoOfDish.cookedAtEpochMillis: Long get() = minOf(plannedForEpochMillis, finishedAtEpochMillis!!)
+
+private val byCookedAt = compareBy<PhotoOfDish>({ it.cookedAtEpochMillis }, { it.finishedAtEpochMillis })

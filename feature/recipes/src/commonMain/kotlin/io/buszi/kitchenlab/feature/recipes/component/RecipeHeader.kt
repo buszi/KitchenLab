@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import io.buszi.kitchenlab.core.recipe.model.BuiltInTag
 import io.buszi.kitchenlab.core.ui.component.Fact
 import io.buszi.kitchenlab.core.ui.component.ShapeIcon
-import io.buszi.kitchenlab.core.ui.photo.HeaderPhoto
+import io.buszi.kitchenlab.core.ui.photo.PhotoImage
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
 import io.buszi.kitchenlab.feature.recipes.look.RecipeLook
 import io.buszi.kitchenlab.feature.recipes.look.RecipeShape
@@ -37,7 +38,7 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * The card at the top of a recipe, coloured by what kind of food it is. The main facts and buttons go in [content].
  *
- * @param photoPath the recipe's picture, shown above the title in place of the icon, or null.
+ * @param photo the recipe's picture, shown above the title in place of the icon, or null.
  */
 @Composable
 internal fun RecipeHeader(
@@ -45,13 +46,13 @@ internal fun RecipeHeader(
     look: RecipeLook,
     modifier: Modifier = Modifier,
     titleTag: String = "recipe_heading",
-    photoPath: String? = null,
+    photo: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = look.tone.colors
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = colors.container, contentColor = colors.onContainer) {
         Column {
-            photoPath?.let { HeaderPhoto(it) }
+            photo?.invoke()
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 // Large text needs the whole width for the title.
                 FlowRow(
@@ -60,7 +61,7 @@ internal fun RecipeHeader(
                     itemVerticalAlignment = Alignment.CenterVertically,
                     maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.3f) 1 else 2,
                 ) {
-                    if (photoPath == null) ShapeIcon(painterResource(look.icon), colors.accent, colors.onAccent, size = 72.dp, shape = RecipeShape)
+                    if (photo == null) ShapeIcon(painterResource(look.icon), colors.accent, colors.onAccent, size = 72.dp, shape = RecipeShape)
                     Text(
                         text = title,
                         modifier = Modifier.weight(1f).semantics { heading() }.testTag(titleTag),
@@ -79,7 +80,7 @@ private fun RecipeHeaderPreview() {
     PreviewSurface {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             RecipeHeader("Barley with squash", RecipeLook()) { Fact("8 servings", Res.drawable.ic_servings, "a") }
-            RecipeHeader("Barley with squash", RecipeLook(), photoPath = "") { Fact("8 servings", Res.drawable.ic_servings, "a") }
+            RecipeHeader("Barley with squash", RecipeLook(), photo = { PhotoImage("", null, Modifier.fillMaxWidth().aspectRatio(16f / 9)) }) { Fact("8 servings", Res.drawable.ic_servings, "a") }
             RecipeHeader("Cheesecake", BuiltInTag.CAKE.look!!) { PlannedProgress(3, 8, RecipeTone.WHEAT) }
         }
     }

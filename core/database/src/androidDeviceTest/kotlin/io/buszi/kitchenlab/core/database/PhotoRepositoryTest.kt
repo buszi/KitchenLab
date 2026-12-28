@@ -17,7 +17,9 @@ import io.buszi.kitchenlab.core.model.photo.DishPhoto
 import io.buszi.kitchenlab.core.model.photo.DishPictures
 import io.buszi.kitchenlab.core.model.photo.PhotoChange
 import io.buszi.kitchenlab.core.model.photo.PhotoOwner
+import io.buszi.kitchenlab.core.model.photo.PhotoSource
 import io.buszi.kitchenlab.core.model.plan.PlanDraft
+import io.buszi.kitchenlab.core.model.result.CookingResult
 import io.buszi.kitchenlab.core.recipe.model.ChosenSize
 import java.io.File
 import kotlin.test.assertEquals
@@ -68,6 +70,48 @@ class PhotoRepositoryTest : DatabaseTest() {
         planned.finish(id)
         clock.now = now
         return PhotoOwner.PlannedRecipe(id)
+    }
+
+    @Test
+    fun aGalleryHasThePhotosOfEveryTimeTheLatestFirst() = runBlocking {
+        val recipe = createRecipe()
+        val old = cook(recipe, 1)
+        val new = cook(recipe, 3)
+        planned.setResult(new.id, CookingResult(rating = 4))
+        val other = cook(createRecipe(), 2)
+        val unfinished = PhotoOwner.PlannedRecipe(assertNotNull(planned.planRecipe(recipe, ChosenSize(), clock.now + 5.days)))
+        val (a, b, c, d) = List(4) { copy() }
+        photos.add(old, listOf(a))
+        photos.add(new, listOf(b, c))
+        photos.add(other, listOf(d))
+        photos.add(unfinished, listOf(copy()))
+        photos.change(PhotoChange.MakeMain(c))
+        photos.change(PhotoChange.MakePicture(a))
+        suspend fun gallery() = photos.observeGallery(PhotoSource.Recipe(recipe)).first()
+
+        assertEquals(listOf(c, b, a), gallery().map { it.id })
+        assertEquals(listOf(new.id, new.id, old.id), gallery().map { it.dish.id })
+        assertEquals(listOf(4, 4, null), gallery().map { it.dish.rating })
+        assertEquals(clock.now + 3.days, gallery().first().dish.cookedAt)
+        assertEquals(a, gallery().single { it.isPicture }.id)
+
+        // What was made from a deleted recipe still belongs together.
+        app.koin.get<RecipeRepository>().deleteRecipe(recipe)
+        assertEquals(listOf(c, b, a), gallery().map { it.id })
+        assertEquals(emptyList(), photos.observeGallery(PhotoSource.Plan(recipe)).first())
+    }
+
+    @Test
+    fun aPlanHasAGalleryOfItsBakes() = runBlocking {
+        val plan = plans.createPlan(PlanDraft("pizza_napoletana", "Friday", "{}", emptyList(), emptyList()))
+        val bake = assertNotNull(plans.startBake(plan, clock.now))
+        val photo = copy()
+        photos.add(PhotoOwner.Bake(bake), listOf(photo))
+        suspend fun gallery() = photos.observeGallery(PhotoSource.Plan(plan)).first().map { it.id }
+
+        assertEquals(emptyList(), gallery())
+        plans.finishBake(bake)
+        assertEquals(listOf(photo), gallery())
     }
 
     @Test

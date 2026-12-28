@@ -9,6 +9,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -24,7 +25,12 @@ import org.jetbrains.compose.resources.stringResource
 
 /** A rating to read. To choose one, use [RatingInput]. */
 @Composable
-fun RatingStars(rating: Int, modifier: Modifier = Modifier) {
+fun RatingStars(
+    rating: Int,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    emptyColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
     val description = stringResource(Res.string.result_rating_value, rating)
     Row(modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
         for (value in CookingResult.RATINGS) {
@@ -32,7 +38,7 @@ fun RatingStars(rating: Int, modifier: Modifier = Modifier) {
                 painter = painterResource(if (value <= rating) Res.drawable.ic_star else Res.drawable.ic_star_outline),
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = if (value <= rating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (value <= rating) color else emptyColor,
             )
         }
     }

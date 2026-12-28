@@ -169,7 +169,7 @@ class AppDriver:
         """Taps one after another without waiting for the app in between."""
         taps = []
         for tag in tags:
-            _, top, _, bottom = map(int, re.findall(r"\d+", self.attribute(tag, "bounds")))
+            left, top, right, bottom = map(int, re.findall(r"\d+", self.attribute(tag, "bounds")))
             taps.append(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
         self.adb("shell", "; ".join(taps))
 

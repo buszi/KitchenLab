@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open_on_phone">Na telefonie</string>
+    <string name="phone_not_reached">Brak połączenia</string>
+    <string name="no_data">Otwórz KitchenLab na telefonie, a tutaj pojawią się Twoje plany</string>
+    <string name="nothing_planned">Nic nie jest zaplanowane</string>
+    <string name="next_steps">Następne kroki</string>
+    <string name="remaining_minutes">%1$d min</string>
+    <string name="remaining_hours">%1$d godz. %2$d min</string>
+</resources>

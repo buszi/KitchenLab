@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import io.buszi.kitchenlab.core.ui.home.colors
 import io.buszi.kitchenlab.core.ui.component.Fact
 import io.buszi.kitchenlab.core.ui.component.ProgressWave
 import io.buszi.kitchenlab.core.ui.component.ShapeIcon

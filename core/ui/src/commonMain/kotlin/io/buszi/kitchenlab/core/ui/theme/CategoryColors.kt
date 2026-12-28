@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.core.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -18,8 +19,11 @@ import io.buszi.kitchenlab.core.model.planner.PlannerCategory
 data class CategoryColors(val container: Color, val onContainer: Color, val accent: Color, val onAccent: Color)
 
 val PlannerCategory.colors: CategoryColors
-    @Composable get() = with(MaterialTheme.colorScheme) {
-        when (this@colors) {
+    @Composable get() = colorsIn(MaterialTheme.colorScheme)
+
+fun PlannerCategory.colorsIn(scheme: ColorScheme): CategoryColors =
+    with(scheme) {
+        when (this@colorsIn) {
             PlannerCategory.PIZZA -> CategoryColors(primaryContainer, onPrimaryContainer, primary, onPrimary)
             PlannerCategory.FOCACCIA -> CategoryColors(tertiaryContainer, onTertiaryContainer, tertiary, onTertiary)
             PlannerCategory.PASTA -> CategoryColors(secondaryContainer, onSecondaryContainer, secondary, onSecondary)

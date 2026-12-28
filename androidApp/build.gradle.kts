@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.androidx.appfunctions)
     ksp(libs.androidx.appfunctions.compiler)
     implementation(libs.koin.android)
+    implementation(libs.google.wearable)
     implementation(libs.mlkit.genaiAgent)
     implementation(libs.mlkit.genaiDecision)
     implementation(libs.kotlinx.serialization.json)

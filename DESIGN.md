@@ -320,6 +320,18 @@
 
 ---
 
+### The Watch (`:wearApp`)
+
+Wear Compose Material 3 with the watch's own font, on black, with the dark colours of section 2. Texts, icons and the colour of each item come from the phone, already made for a dark background.
+
+**Overview:** the time at the top, then for each section a `ListHeader` and its items as tonal buttons: the icon in the item's colour, the title, the current step or the time it is planned for, and the countdown in the item's colour with tabular numerals. The list goes back to the top when its first item changes, so that a new timer is seen. With nothing to show, one sentence in the middle.
+
+**Item:** the icon and title, the countdown in `displayLarge`, the current step, the phone's buttons in the item's colour two in a row, `Next steps` with the time above each, and the detail in `onSurfaceVariant`. All centred. `Open on phone` is the edge button. The screen closes when the item is gone.
+
+**Dimmed screen:** it is drawn once a minute, so countdowns show minutes (`6 h 59 min`). **Without the phone** everything stays, and a button that needs it shows a failure dialog. Texts there must be short, since curved text is cut off after about 16 characters at the largest size.
+
+---
+
 ## 6. Agent Implementation Checklist
 
 * \[ \] Put all color, typography, shape, and shared component definitions in `:core:ui`.

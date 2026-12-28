@@ -46,7 +46,8 @@ internal val LightColors = lightColorScheme(
     inversePrimary = Color(0xFFE07A54),
 )
 
-internal val DarkColors = darkColorScheme(
+/** Also for the watch, whose screen is always dark. */
+val DarkColors = darkColorScheme(
     background = Color(0xFF161311),
     surfaceContainerLow = Color(0xFF211D1A),
     surfaceContainer = Color(0xFF2A2521),

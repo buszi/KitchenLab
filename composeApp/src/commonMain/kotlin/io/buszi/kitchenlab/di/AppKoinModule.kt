@@ -13,9 +13,11 @@ import io.buszi.kitchenlab.feature.pasta.PastaKoinModule
 import io.buszi.kitchenlab.feature.pizza.PizzaKoinModule
 import io.buszi.kitchenlab.feature.recipes.RecipesKoinModule
 import io.buszi.kitchenlab.feature.settings.SettingsKoinModule
+import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Module
 
 /** Root module. Every `:core:*` and `:feature:*` Koin module is included here. */
+@ComponentScan("io.buszi.kitchenlab.watch")
 @Module(
     includes = [
         ModelKoinModule::class,

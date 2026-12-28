@@ -1,6 +1,8 @@
 [versions]
 # The app's own version. Raise it before running the release workflow.
 kitchenlab = "2.9.0"
+# The watch app's own version. It stays the same when only the phone app is released.
+kitchenlabWatch = "1.0.0"
 
 agp = "9.3.1"
 android-compileSdk = "37"
@@ -8,6 +10,7 @@ android-compileSdkMinor = "1"
 android-minSdk = "37"
 android-targetSdk = "37"
 androidx-activity = "1.13.0"
+androidx-concurrentFutures = "1.3.0"
 androidx-lifecycle = "2.11.1"
 androidx-lifecycleNavigation3 = "2.11.0"
 androidx-navigation3 = "1.2.0"
@@ -17,6 +20,8 @@ androidx-room3 = "3.0.3"
 androidx-sqlite = "2.7.1"
 androidx-testCore = "1.7.0"
 androidx-testRunner = "1.7.0"
+androidx-wearCompose = "1.7.2"
+androidx-wearRemoteInteractions = "1.2.0"
 androidx-work = "2.12.0"
 # appfunctions-service was merged into appfunctions in 1.0.0-alpha10.
 appfunctions = "1.0.0"
@@ -35,6 +40,7 @@ ktor = "3.6.3"
 logback = "1.6.10"
 ksp = "2.3.16"
 material3 = "1.13.0"
+google-wearable = "20.0.1"
 mlkit-genaiAgent = "1.0.0-alpha2"
 mlkit-genaiDecision = "1.0.0-alpha1"
 # The one that comes with AGP 9.3 can't read Kotlin 2.5 metadata. Remove once AGP brings this version or newer.
@@ -77,6 +83,13 @@ koin-kspCompiler = { module = "io.insert-koin:koin-ksp-compiler", version.ref = 
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+androidx-concurrentFutures = { module = "androidx.concurrent:concurrent-futures-ktx", version.ref = "androidx-concurrentFutures" }
+androidx-wearCompose-material3 = { module = "androidx.wear.compose:compose-material3", version.ref = "androidx-wearCompose" }
+androidx-wearCompose-navigation3 = { module = "androidx.wear.compose:compose-navigation3", version.ref = "androidx-wearCompose" }
+androidx-wearCompose-uiTooling = { module = "androidx.wear.compose:compose-ui-tooling", version.ref = "androidx-wearCompose" }
+androidx-wearRemoteInteractions = { module = "androidx.wear:wear-remote-interactions", version.ref = "androidx-wearRemoteInteractions" }
+kotlinx-coroutines-playServices = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinx-coroutines" }
+google-wearable = { module = "com.google.android.gms:play-services-wearable", version.ref = "google-wearable" }
 mlkit-genaiAgent = { module = "com.google.mlkit:genai-agent", version.ref = "mlkit-genaiAgent" }
 mlkit-genaiDecision = { module = "com.google.mlkit:genai-decision", version.ref = "mlkit-genaiDecision" }
 respawn = { module = "io.github.buszi.respawn:respawn", version.ref = "respawn" }

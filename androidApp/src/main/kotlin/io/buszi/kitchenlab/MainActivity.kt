@@ -8,12 +8,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import io.buszi.kitchenlab.navigation.OpenRequest
 import io.buszi.kitchenlab.update.GitHubAppUpdater
+import io.buszi.kitchenlab.watch.WatchLinks
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
     private val updater: GitHubAppUpdater by inject()
+    private val watchLinks: WatchLinks by inject()
     private val openRequests = Channel<OpenRequest>(Channel.CONFLATED)
     private val sharedTexts = Channel<String>(Channel.CONFLATED)
 
@@ -42,6 +44,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun read(intent: Intent) {
+        if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let(watchLinks::read)?.let { openRequests.trySend(it) }
         requestPlan(intent)
         intent.getStringExtra(EXTRA_PLANNED_RECIPE_ID)?.let { openRequests.trySend(OpenRequest.Cooking(it)) }
         intent.getStringExtra(EXTRA_SHARED_TEXT)?.let { sharedTexts.trySend(it) }

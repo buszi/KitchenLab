@@ -2,4 +2,10 @@
     <string name="section_home">Home</string>
     <string name="section_dough">DoughLab</string>
     <string name="section_recipes">Recipes</string>
+    <string name="watch_timers">Timers</string>
+    <string name="watch_active">In progress</string>
+    <string name="watch_planned">Planned</string>
+    <string name="watch_stop">Stop</string>
+    <string name="watch_add_minute">+1 min</string>
+    <string name="watch_time_up">Time’s up</string>
 </resources>

@@ -35,6 +35,15 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Links from the watch. The scheme is the app's id, so that the test app doesn't take those of the real one. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="${applicationId}" />
+            </intent-filter>
         </activity>
 
         <!-- Has no task affinity, so that it never joins the task of the app it opens. -->
@@ -52,6 +61,20 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Only Google Play services can deliver a request, and only from the watch app with the same signing key. -->
+        <service
+            android:exported="true"
+            android:name=".watch.WatchPressService">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED" />
+
+                <data
+                    android:host="*"
+                    android:pathPrefix="/kitchenlab"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
 
         <!-- The tools of the in-app assistant. Generated from BaseKitchenLabAppFunctionService. -->
         <service

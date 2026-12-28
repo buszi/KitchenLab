@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">KitchenLab</string>
+    <string name="open_on_phone">Open on phone</string>
+    <string name="phone_not_reached">No connection</string>
+    <string name="no_data">Open KitchenLab on your phone, and your plans will show up here</string>
+    <string name="nothing_planned">Nothing is planned</string>
+    <string name="next_steps">Next steps</string>
+    <string name="remaining_minutes">%1$d min</string>
+    <string name="remaining_hours">%1$d h %2$d min</string>
+</resources>

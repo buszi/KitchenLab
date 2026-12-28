@@ -31,10 +31,15 @@ class ModuleRulesPlugin : Plugin<Project> {
     /** The models of the sync API, and the only modules that talk to each other through it. */
     private val syncModelUsers = setOf(":core:sync", ":server")
 
+    /** What the phone tells the watch. Only the apps know it, so no section has to think of the watch. */
+    private val watchUsers = setOf(":composeApp", ":androidApp", ":wearApp")
+
     private fun isAllowed(from: String, to: String): Boolean = when {
         to in categoryUsers -> from in categoryUsers.getValue(to)
         to == ":core:recipe" -> from in recipeUsers
         to == ":core:syncmodel" -> from in syncModelUsers
+        to == ":core:watch" -> from in watchUsers
+        from == ":wearApp" || from == ":core:watch" -> false
         from == ":core:model" || from == ":core:recipe" || from == ":core:syncmodel" || from == ":server" -> false
         from == ":core:math" -> to == ":core:model"
         from in categoryUsers -> to == ":core:model" || to == ":core:math"

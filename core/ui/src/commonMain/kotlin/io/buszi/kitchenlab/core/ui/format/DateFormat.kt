@@ -13,6 +13,7 @@ import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.getStringArray
 import org.jetbrains.compose.resources.stringArrayResource
 
 /**
@@ -44,6 +45,10 @@ class DateFormat(
 
     private fun twoDigits(number: Int): String = number.toString().padStart(2, '0')
 }
+
+/** Outside of a composition, in the language used now. */
+suspend fun loadDateFormat(): DateFormat =
+    DateFormat(getStringArray(Res.array.weekdays_short), getStringArray(Res.array.months_short), TimeZoneContext.System.currentTimeZone())
 
 @Composable
 fun rememberDateFormat(): DateFormat {

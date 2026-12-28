@@ -63,6 +63,8 @@ The app uses a **plugin-style modular architecture**. Adding a future culinary c
 :core:syncmodel              // Models of the sync API, shared by the app and the server
 :server                      // Ktor server for backup and sync, a JVM application
 :core:sync                   // The phone's side of syncing
+:core:watch                  // What the phone tells the watch: the contract between the two apps
+:wearApp                     // The watch app, an Android application of its own
 // Planned in Phase 22:
 :feature:settings            // Settings and the sync screen
 // Future drop-in plugins:
@@ -78,6 +80,7 @@ The app uses a **plugin-style modular architecture**. Adding a future culinary c
 4. `:composeApp` is the only module that aggregates all `:feature:*` Koin `@Module` classes and navigation graphs.
 5. `:androidApp` depends on `:composeApp` and `:core:ai` and hosts Android-only platform integrations (`AppFunctionService`, Live Updates notification controller).
 6. `:core:syncmodel` depends on no other module, and only `:core:sync` and `:server` may use it. `:server` depends on nothing else of the project.
+7. `:core:watch` depends on no other module, and only `:composeApp`, `:androidApp` and `:wearApp` may use it. `:wearApp` depends on nothing else of the project, so nothing that changes in the phone app can need a new watch app.
 
 ---
 
@@ -368,6 +371,22 @@ The first tab of the bottom bar, where the app opens. It shows only what is acti
 * **Android's backup:** turned off, for the cloud and for moving to another phone (`data_extraction_rules.xml`). Without a server of their own, the user loses everything with the phone or when uninstalling the app.
 * **Security:** the app accepts only HTTPS with a valid, publicly trusted certificate. The address and key are typed into the app and never put in the repository or the image.
 * **Releases:** `server.yml` publishes the image, with every release or started by hand, as `ghcr.io/buszi/kitchenlab-server`, tagged with the app's version and `latest`.
+
+---
+
+### 5.11 The Watch App (Phase 26)
+
+A quick look at timers, bakes and planned recipes on a Wear OS watch. Nothing is edited there, and only timers are controlled.
+
+* **The phone decides, the watch draws.** The phone makes one `WatchSummary` (`:core:watch`) with finished texts in the app's language, colours for a black screen, and icons as SVG paths. The watch app knows nothing about doughs, recipes or sections, so it is installed again only when the watch itself learns something new.
+* **What it has:** sections (`Timers`, `In progress` and `Planned`) and items with a title, a line below it, more detail, steps with their times, an optional countdown, a link and buttons.
+* **Time** is part of the summary, so the watch goes on without the phone. An item lists its `places`: where it is shown from when on. It moves from planned to active with its first step and disappears an hour after it should be done, as on Home. The current step and the countdown are calculated from the times.
+* **Timers:** cooking timers first, then bakes with a live timer. Such a bake is in `Timers` until its last step, and then in `In progress`. A cooking timer has `+1 min` and `Stop`, a bake's timer `Stop`.
+* **Sending:** `WatchSummarySource` (`:composeApp`) builds the summary from every `HomeItemSource` and both timer trackers. `WatchPublisher` (`:androidApp`) puts it into Google's Data Layer at `/kitchenlab/v1/summary` whenever it changes, and again in another language. At most 30 items are sent, because a message may have 100 KB.
+* **Pressing a button** sends only its id as a request to `/kitchenlab/v1/press`. `WatchPressService` answers it, also while the app isn't running, through `WatchPressHandler`. If there is no answer within 10 seconds, the watch says that there is no connection.
+* **Links** are `<applicationId>://item/<id>` and `<applicationId>://cooking/<planned recipe>`. Any app can open them, so they only show a screen.
+* **Both apps need the same id and signing key.** The released watch app talks only to the released phone app, and the test one only to the test app.
+* **The contract** only grows: fields are added with a default, and never renamed, removed or given another meaning. The watch ignores what it doesn't know. `SampleV1` keeps messages of version 1 for good, and tests fail if they can't be read or if something they had is missing. If it ever has to change completely, the phone sends `v1` and `v2` side by side.
 
 ---
 

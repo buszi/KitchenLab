@@ -35,6 +35,7 @@ import io.buszi.kitchenlab.feature.focaccia.focacciaEntries
 import io.buszi.kitchenlab.feature.focaccia.focacciaRoutes
 import io.buszi.kitchenlab.feature.dough.doughEntries
 import io.buszi.kitchenlab.feature.dough.doughRoutes
+import io.buszi.kitchenlab.feature.home.HomeItemSources
 import io.buszi.kitchenlab.feature.home.homeEntries
 import io.buszi.kitchenlab.feature.home.homeRoutes
 import io.buszi.kitchenlab.feature.pasta.pastaEntries
@@ -52,6 +53,7 @@ import io.buszi.kitchenlab.feature.settings.SyncRoute
 import io.buszi.kitchenlab.feature.settings.settingsEntries
 import io.buszi.kitchenlab.feature.settings.settingsRoutes
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.modules.plus
 import org.koin.compose.koinInject
 
@@ -69,6 +71,7 @@ internal fun AppNavigation(
     modifier: Modifier = Modifier,
     plannerRegistry: PlannerRegistry = koinInject(),
     sharedRecipes: SharedRecipeInbox = koinInject(),
+    homeItems: HomeItemSources = koinInject(),
 ) {
     val section = rememberSaveable { mutableStateOf(AppSection.HOME) }
     val backStacks = AppSection.entries.associateWith { rememberNavBackStack(savedStateConfiguration, it.root) }
@@ -80,6 +83,10 @@ internal fun AppNavigation(
                 is OpenRequest.Plan -> {
                     val planner = plannerRegistry.planners.find { it.id == request.plannerId } ?: return@collect
                     navigator.openFromRoot(AppSection.DOUGH, planner.planRoute(request.planId, showTimeline = true))
+                }
+                is OpenRequest.HomeItem -> {
+                    val item = homeItems.observeItems().first().find { it.id == request.id }
+                    if (item == null) navigator.switchTo(AppSection.HOME) else item.route?.let { navigator.openFromRoot(AppSection.HOME, it) }
                 }
                 is OpenRequest.Cooking -> {
                     val id = request.plannedRecipeId

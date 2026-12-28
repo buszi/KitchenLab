@@ -60,4 +60,13 @@ python3 e2e/sync_test.py --udid emulator-5586
 
 They run the server from this repository on your computer and build an app for it, `io.buszi.kitchenlab.synctest`, which trusts a certificate made for these tests. It takes the place of the test app's APK, so build that again afterwards.
 
+The watch app is tested together with the phone app on two paired emulators:
+
+```sh
+./gradlew :androidApp:assembleTrial :wearApp:assembleTrial
+python3 e2e/watch_test.py --udid emulator-5588 --watch emulator-5590
+```
+
+Pairing needs a phone emulator with the Play Store, a Google account and the Pixel Watch app. Android Studio's Device Manager can do it. After a restart of the emulators, run `adb -s <phone> forward tcp:5601 tcp:5601` to connect them again. The tests delete the data of the test app on the phone.
+
 Add a test's name to run only that one. Screenshots of failed tests go to `e2e/build/`.

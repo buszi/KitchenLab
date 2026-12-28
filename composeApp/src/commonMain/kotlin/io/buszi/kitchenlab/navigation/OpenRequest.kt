@@ -5,6 +5,9 @@ sealed interface OpenRequest {
     /** A saved plan or bake. */
     data class Plan(val plannerId: String, val planId: String) : OpenRequest
 
+    /** Anything that Home shows, by its id. */
+    data class HomeItem(val id: String) : OpenRequest
+
     /** The steps of a planned recipe. */
     data class Cooking(val plannedRecipeId: String) : OpenRequest
 }

@@ -1,5 +1,6 @@
 package io.buszi.kitchenlab.feature.home.component
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Shape
 import io.buszi.kitchenlab.core.model.planner.PlannerCategory
@@ -9,7 +10,7 @@ import io.buszi.kitchenlab.core.ui.home.HomeStepUi
 import io.buszi.kitchenlab.core.ui.resources.Res
 import io.buszi.kitchenlab.core.ui.resources.ic_flour
 import io.buszi.kitchenlab.core.ui.theme.CategoryColors
-import io.buszi.kitchenlab.core.ui.theme.colors
+import io.buszi.kitchenlab.core.ui.theme.colorsIn
 import io.buszi.kitchenlab.core.ui.theme.shape
 import io.buszi.kitchenlab.feature.home.HomeRoute
 import kotlin.time.Duration.Companion.hours
@@ -35,8 +36,7 @@ internal val previewItem = HomeItemUi(
 
 internal data class PreviewLook(val category: PlannerCategory) : HomeItemLook {
     override val icon get() = Res.drawable.ic_flour
-    override val colors: CategoryColors
-        @Composable get() = category.colors
+    override fun colorsIn(scheme: ColorScheme): CategoryColors = category.colorsIn(scheme)
     override val shape: Shape
         @Composable get() = category.shape
 }

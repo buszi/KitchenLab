@@ -1274,7 +1274,7 @@ A small app and a widget for the user's Pixel Watch 5 (Wear OS 7), for a quick l
 
 ### Task 26.2: What the Phone Tells the Watch (`:core:watch`, `:core:ui`, `:androidApp`)
 
-* \[ \] **Task 26.2 Complete**
+* \[x\] **Task 26.2 Complete**
 * **Scope:** the contract: sections, items with texts, colour, icon, steps, countdown, link and buttons, all made by the phone from `HomeItemSource` and the timers, and sent through Google's Data Layer when something changes. A button sends back only its id.
 * **Acceptance Criteria:**
   * Fields are only ever added. Sample messages of version 1 are kept, and tests fail if they can't be read any more or if the phone leaves out something version 1 needs.
@@ -1284,7 +1284,7 @@ A small app and a widget for the user's Pixel Watch 5 (Wear OS 7), for a quick l
 
 ### Task 26.3: The Watch App (`:wearApp`)
 
-* \[ \] **Task 26.3 Complete**
+* \[x\] **Task 26.3 Complete**
 * **Scope:** one list with the sections from the phone, a screen for an item with its next steps and `Open on phone`, and buttons for timers.
 * **Acceptance Criteria:**
   * On a Wear OS emulator, in EN and PL, the list and an item are shown properly with small and large text, also without the phone and after a restart.

@@ -46,6 +46,7 @@ import io.buszi.kitchenlab.core.math.pan.RectangularPan
 import io.buszi.kitchenlab.core.planner.calculator.component.FermentationCard
 import io.buszi.kitchenlab.core.planner.calculator.component.FermentationSheet
 import io.buszi.kitchenlab.core.planner.calculator.component.PansInput
+import io.buszi.kitchenlab.core.planner.calculator.component.PlanNameField
 import io.buszi.kitchenlab.core.planner.calculator.component.ResultsCard
 import io.buszi.kitchenlab.core.planner.calculator.component.SavePlanDialog
 import io.buszi.kitchenlab.core.planner.preview.PreviewDoughConfig
@@ -53,6 +54,7 @@ import io.buszi.kitchenlab.core.planner.preview.PreviewUnleavenedDoughConfig
 import io.buszi.kitchenlab.core.planner.preview.previewState
 import io.buszi.kitchenlab.core.planner.resources.Res
 import io.buszi.kitchenlab.core.planner.resources.dialog_save
+import io.buszi.kitchenlab.core.planner.resources.edit_plan
 import io.buszi.kitchenlab.core.planner.resources.navigate_back
 import io.buszi.kitchenlab.core.planner.resources.save_plan
 import io.buszi.kitchenlab.core.ui.preview.PreviewSurface
@@ -63,8 +65,9 @@ import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 
 /**
- * The frame of a calculator: the planner's own [inputs], then the fermentation of a dough that rises, and the live totals.
+ * The frame of a calculator: the name if a saved plan is edited, the planner's own [inputs], then the fermentation of a dough that rises, and the live totals.
  *
+ * @param title of the calculator. The name of a new plan is asked for only when it is saved.
  * @param onEvent needed only for a dough that rises.
  * @param totalHoursPresets fermentation times offered as chips.
  */
@@ -81,12 +84,17 @@ fun CalculatorScaffold(
     val yeastDough = uiState.config as? YeastDoughConfig<*>
     var isFermentationOpen by rememberSaveable { mutableStateOf(false) }
     var isSaveOpen by rememberSaveable { mutableStateOf(false) }
+    var editedName by rememberSaveable { mutableStateOf(uiState.editedTitle) }
 
     BoxWithConstraints {
         // In a wide window a bottom card would leave too little height for the inputs.
         val isWide = maxWidth > maxHeight
         Scaffold(
-            topBar = { CalculatorTopBar(uiState.editedTitle ?: title, onBack, isEditing = uiState.editedTitle != null, onSaveClick = { isSaveOpen = true }) },
+            topBar = {
+                val name = editedName
+                if (name == null) CalculatorTopBar(title, stringResource(Res.string.save_plan), onBack, onSaveClick = { isSaveOpen = true })
+                else CalculatorTopBar(stringResource(Res.string.edit_plan), stringResource(Res.string.dialog_save), onBack, onSaveClick = { onSave(name) }, canSave = name.isNotBlank())
+            },
             bottomBar = { if (!isWide) ResultsCard(uiState) },
         ) { insets ->
             Row(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets)) {
@@ -94,8 +102,10 @@ fun CalculatorScaffold(
                     yeastDough = yeastDough,
                     onFermentationClick = { isFermentationOpen = true },
                     modifier = Modifier.weight(3f),
-                    inputs = inputs,
-                )
+                ) {
+                    editedName?.let { name -> PlanNameField(name, onChange = { editedName = it }) }
+                    inputs()
+                }
                 if (isWide) {
                     Box(
                         Modifier
@@ -115,7 +125,6 @@ fun CalculatorScaffold(
     }
     if (isSaveOpen) {
         SavePlanDialog(
-            initialTitle = uiState.editedTitle.orEmpty(),
             onSave = { title ->
                 isSaveOpen = false
                 onSave(title)
@@ -127,7 +136,7 @@ fun CalculatorScaffold(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun CalculatorTopBar(title: String, onBack: () -> Unit, isEditing: Boolean, onSaveClick: () -> Unit) {
+private fun CalculatorTopBar(title: String, saveText: String, onBack: () -> Unit, onSaveClick: () -> Unit, canSave: Boolean = true) {
     TopAppBar(
         title = {
             Text(
@@ -144,8 +153,8 @@ private fun CalculatorTopBar(title: String, onBack: () -> Unit, isEditing: Boole
             }
         },
         actions = {
-            Button(onClick = onSaveClick, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(end = 12.dp).testTag("btn_save_plan")) {
-                Text(stringResource(if (isEditing) Res.string.dialog_save else Res.string.save_plan))
+            Button(onSaveClick, ButtonDefaults.shapes(), Modifier.padding(end = 12.dp).testTag("btn_save_plan"), enabled = canSave) {
+                Text(saveText)
             }
         },
     )

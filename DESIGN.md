@@ -212,7 +212,7 @@
 **Layout:** `Scaffold` with a top bar whose title shrinks into it while scrolling. The header scrolls away, the tabs stay at the top, and their pages can be swiped. A page always starts at its top, even if the last one was scrolled far down. A floating `"Ask Assistant"` extended FAB / pill.
 
 1. **Header Block:**
-   * Delete button in the top bar, with a confirmation dialog. A saved plan also has a pencil, which opens its calculator filled in, with the plan's name as the title and a `Save` button. The save dialog starts with that name.
+   * Delete button in the top bar, with a confirmation dialog. A saved plan also has a pencil, which opens its calculator filled in, with the title `Edit plan`, a text field for the name above the inputs and a `Save` button that saves at once. It can't be saved without a name.
    * Plan title (`Friday Napoletana`) in the top bar. Everything else is on one big card in the category's colour: the planner's `ShapeIcon`, the batch (`4 balls × 260 g`), chips (`65%`, `Biga`), and the times and buttons below. The main button takes the whole width.
    * **Saved plan:** the total time (`Takes 24 h from start to baking`) and a `"Start baking"` button.
    * **Pasta** has the words and icon of cooking everywhere: `Start cooking` with a pot, `Start Sat 17:45 · Cook Sat 19:00`, `Cook again`. It has no chips, since the batch says it all.

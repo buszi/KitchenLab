@@ -9,5 +9,6 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun SettingsScreen(onOpen: (route: NavKey) -> Unit, onBack: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
     val sync by viewModel.sync.collectAsStateWithLifecycle()
-    SettingsContent(sync, viewModel.versionName, onOpen, onBack)
+    val watchApp by viewModel.watchApp.collectAsStateWithLifecycle()
+    SettingsContent(sync, viewModel.versionName, watchApp, onOpen, onBack)
 }

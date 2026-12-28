@@ -35,13 +35,49 @@ The APK is signed with the key in the repository's `SIGNING_KEYSTORE_BASE64` and
 
 Debug builds don't look for updates, and a release can't be installed over one because their signatures differ.
 
+## Watch app
+
+It shows timers, bakes and planned recipes on a Wear OS watch, and has a widget. It is built and installed by hand, because it rarely changes: a release of the phone app doesn't need a new one. **The phone needs KitchenLab newer than 2.9.0.**
+
+### Building it
+
+```sh
+./wearApp/build-release.sh
+```
+
+Run it in a terminal on a Mac. It asks for the keystore and the password, both as they are in the repository's `SIGNING_KEYSTORE_BASE64` and `SIGNING_PASSWORD` secrets: the keystore as a file with the base64 text, or copied to the clipboard. It stops if this isn't the key of the released phone app, since the two apps talk to each other only if they are signed with the same one. In the end it prints where the APK is: `wearApp/build/release/KitchenLab-Watch-<version>.apk`.
+
+### Installing it
+
+The watch and the computer must be on the same Wi-Fi.
+
+1. On the watch, open Settings > System > About > Versions and tap Build number seven times.
+2. In Settings > Developer options, turn on ADB debugging and then Wireless debugging.
+3. The first time, tap Pair new device there. Use the address, port and code it shows:
+   ```sh
+   adb pair <address>:<pairing port>
+   ```
+4. Go back to Wireless debugging. It shows another port, for connecting:
+   ```sh
+   adb connect <address>:<port>
+   adb -s <address>:<port> install -r wearApp/build/release/KitchenLab-Watch-<version>.apk
+   adb disconnect <address>:<port>
+   ```
+5. Turn Wireless debugging and ADB debugging off again. They use the battery, and nothing needs them until the next version.
+
+Open the app on the watch once. The phone's settings then show its version, and say if a newer one can be installed. To add the widget, swipe left from the watch face, hold any widget and tap the plus.
+
+### A new version
+
+Raise `kitchenlabWatch` in [libs.versions.toml](gradle/libs.versions.toml), and build and install it as above. The next release of the phone app then says in its settings that it can be installed.
+
 ## Test app
 
 `./gradlew :androidApp:assembleTrial` builds `KitchenLab Test`, for trying a version on a phone before releasing it. It is shrunk like a release, but has its own id, so it installs next to the real app, has its own data and never updates itself. The APK is `androidApp/build/outputs/apk/trial/androidApp-trial.apk`.
 
 Its floating `LOG` button copies the app's logs, such as the AI's answers about tags, which include the titles of recipes. Drag it away if it covers something.
 
-It is the default build in Android Studio. The `release` build type exists only with `-Pkitchenlab.release=true`, which the release workflow passes, so that no release is built by accident.
+It is the default build in Android Studio. The `release` build type exists only with `-Pkitchenlab.release=true`, which only the release workflow and the watch app's script pass, so that no release is built by accident.
 
 ## End-to-end tests
 

@@ -11,6 +11,9 @@ object WatchFormat {
     /** A request with a [WatchPress], answered with a [WatchPressResult]. */
     const val PRESS_PATH = "/kitchenlab/v1/press"
 
+    /** A data item with the [WatchAppInfo] of the installed watch app. */
+    const val APP_PATH = "/kitchenlab/v1/app"
+
     /** Defaults are written too, so that changing one can't change what an older watch shows. */
     @PublishedApi
     internal val json = Json {

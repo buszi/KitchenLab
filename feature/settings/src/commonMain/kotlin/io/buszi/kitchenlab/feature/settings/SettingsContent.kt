@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import io.buszi.kitchenlab.core.model.watch.InstalledWatchApp
 import io.buszi.kitchenlab.core.sync.SyncFailure
 import io.buszi.kitchenlab.core.sync.SyncState
 import io.buszi.kitchenlab.core.ui.component.ListSegment
@@ -28,12 +29,15 @@ import io.buszi.kitchenlab.core.ui.theme.tabular
 import io.buszi.kitchenlab.feature.settings.resources.Res
 import io.buszi.kitchenlab.feature.settings.resources.ic_cloud_sync
 import io.buszi.kitchenlab.feature.settings.resources.ic_info
+import io.buszi.kitchenlab.feature.settings.resources.ic_watch
 import io.buszi.kitchenlab.feature.settings.resources.settings_sync
 import io.buszi.kitchenlab.feature.settings.resources.settings_sync_off
 import io.buszi.kitchenlab.feature.settings.resources.settings_title
 import io.buszi.kitchenlab.feature.settings.resources.settings_trash
 import io.buszi.kitchenlab.feature.settings.resources.settings_trash_text
 import io.buszi.kitchenlab.feature.settings.resources.settings_version
+import io.buszi.kitchenlab.feature.settings.resources.settings_watch
+import io.buszi.kitchenlab.feature.settings.resources.settings_watch_old
 import io.buszi.kitchenlab.feature.settings.resources.sync_failed
 import io.buszi.kitchenlab.feature.settings.sync.component.lastSyncedText
 import kotlin.time.Instant
@@ -43,12 +47,13 @@ import org.jetbrains.compose.resources.stringResource
 import io.buszi.kitchenlab.core.ui.resources.Res as CoreRes
 
 @Composable
-internal fun SettingsContent(sync: SyncState, versionName: String, onOpen: (route: NavKey) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SettingsContent(sync: SyncState, versionName: String, watchApp: InstalledWatchApp?, onOpen: (route: NavKey) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val hasFailed = sync.failure != null
+    val count = if (watchApp == null) 3 else 4
     SettingsPage(stringResource(Res.string.settings_title), "settings_screen", onBack, modifier) {
         SegmentedList {
-            ListSegment(0, 3, Modifier.growsInto(SyncRoute).testTag("settings_sync"), onClick = { onOpen(SyncRoute) }) {
+            ListSegment(0, count, Modifier.growsInto(SyncRoute).testTag("settings_sync"), onClick = { onOpen(SyncRoute) }) {
                 SettingRow(
                     icon = if (hasFailed) CoreRes.drawable.ic_cloud_off else Res.drawable.ic_cloud_sync,
                     color = if (hasFailed) colors.errorContainer else colors.primaryContainer,
@@ -62,11 +67,15 @@ internal fun SettingsContent(sync: SyncState, versionName: String, onOpen: (rout
                     textTag = "settings_sync_status",
                 )
             }
-            ListSegment(1, 3, Modifier.growsInto(TrashRoute).testTag("settings_trash"), onClick = { onOpen(TrashRoute) }) {
+            ListSegment(1, count, Modifier.growsInto(TrashRoute).testTag("settings_trash"), onClick = { onOpen(TrashRoute) }) {
                 SettingRow(CoreRes.drawable.ic_delete, colors.tertiaryContainer, colors.onTertiaryContainer, stringResource(Res.string.settings_trash), stringResource(Res.string.settings_trash_text), "settings_trash_text")
             }
-            ListSegment(2, 3) {
+            ListSegment(2, count) {
                 SettingRow(Res.drawable.ic_info, colors.secondaryContainer, colors.onSecondaryContainer, stringResource(Res.string.settings_version), versionName, "settings_version")
+            }
+            if (watchApp != null) ListSegment(3, count) {
+                val text = watchApp.newerVersionName?.let { stringResource(Res.string.settings_watch_old, watchApp.versionName, it) } ?: watchApp.versionName
+                SettingRow(Res.drawable.ic_watch, colors.secondaryContainer, colors.onSecondaryContainer, stringResource(Res.string.settings_watch), text, "settings_watch")
             }
         }
     }
@@ -86,12 +95,12 @@ private fun SettingRow(icon: DrawableResource, color: Color, tint: Color, title:
 @PreviewLightDark
 @Composable
 private fun SettingsPreview() {
-    PreviewSurface { SettingsContent(SyncState(), "2.6.0", {}, {}) }
+    PreviewSurface { SettingsContent(SyncState(), "2.6.0", watchApp = null, {}, {}) }
 }
 
 @PreviewLightDark
 @Composable
 private fun SettingsFailedPreview() {
     val time = Instant.parse("2026-12-25T18:00:00Z")
-    PreviewSurface { SettingsContent(SyncState("https://example.com", connectedAt = time, failure = SyncFailure.UNREACHABLE), "2.6.0", {}, {}) }
+    PreviewSurface { SettingsContent(SyncState("https://example.com", connectedAt = time, failure = SyncFailure.UNREACHABLE), "2.6.0", InstalledWatchApp("1.0.0", newerVersionName = "1.1.0"), {}, {}) }
 }

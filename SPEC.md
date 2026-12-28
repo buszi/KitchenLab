@@ -388,6 +388,8 @@ A quick look at timers, bakes and planned recipes on a Wear OS watch. Nothing is
   * The watch counts down by itself (`remoteCountdown`). The widget is drawn again when the phone sends something, and by an alarm (`WidgetUpdates`) when a step changes, a timer ends, the last hour of a countdown begins, and at midnight. Wear OS leaves about 20 seconds between two drawings, so a second change within that time shows late.
   * It has a small and a large size. Watches that show one widget on each screen show the large one as a tile.
 * **Links** are `<applicationId>://item/<id>` and `<applicationId>://cooking/<planned recipe>`. Any app can open them, so they only show a screen.
+* **Its version** is sent back to the phone as a `WatchAppInfo` at `/kitchenlab/v1/app`, when the app is opened or updated and when a summary arrives. The phone's settings show it (`WatchAppProvider`), and say so if `kitchenlabWatch` was higher when the phone app was built.
+* **Building it** is done on the user's computer, not in a workflow. `wearApp/build-release.sh` asks for the keystore and password, compares the key with the one of the released phone app, and signs the APK that Gradle leaves unsigned.
 * **Both apps need the same id and signing key.** The released watch app talks only to the released phone app, and the test one only to the test app.
 * **The contract** only grows: fields are added with a default, and never renamed, removed or given another meaning. The watch ignores what it doesn't know. `SampleV1` keeps messages of version 1 for good, and tests fail if they can't be read or if something they had is missing. If it ever has to change completely, the phone sends `v1` and `v2` side by side.
 

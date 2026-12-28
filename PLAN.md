@@ -1299,11 +1299,12 @@ A small app and a widget for the user's Pixel Watch 5 (Wear OS 7), for a quick l
 
 ### Task 26.5: Installing and Releasing the Watch App (`:wearApp`, `:feature:settings`)
 
-* \[ \] **Task 26.5 Complete**
-* **Scope:** a version and a release workflow of its own, steps for installing it over Wi-Fi in `README.md`, and the installed version in the phone's settings.
+* \[x\] **Task 26.5 Complete**
+* **Scope:** a version of its own, a script that builds and signs the APK on the user's computer instead of a workflow, steps for installing it over Wi-Fi in `README.md`, and the installed version in the phone's settings.
 * **Acceptance Criteria:**
   * Phone and watch are tested together on two paired emulators. The user's own watch gets only the released app, which talks to the released phone app, so the contract is final before that release.
   * A release of the phone app doesn't need a new watch app, and neither does it build one.
+  * The script takes the key as it is saved in the repository's secrets, refuses any other key than that of the released phone app, never shows the password, and leaves neither behind.
 
 ---
 

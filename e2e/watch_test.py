@@ -170,6 +170,16 @@ class WatchTest(AppTest):
         watch.tap("watch_open_on_phone")
         app.wait_for("btn_finish_planned")
 
+    def test_the_phone_knows_the_version_on_the_watch(self):
+        app, watch = self.app, self.watch
+        app.start_fresh()
+        watch.start("en-US")
+        dump = watch.adb("shell", "dumpsys", "package", self.watch.package)
+        version = re.search(r"versionName=(\S+)", dump).group(1)
+        app.tap("section_home")
+        app.tap("btn_open_settings")
+        app.expect_text("settings_watch", version)
+
     def test_widget_in_english(self):
         self.check_widget("en-US", "Nothing is planned", "Time’s up")
 

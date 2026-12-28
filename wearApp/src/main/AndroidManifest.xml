@@ -65,7 +65,7 @@
 
                 <data
                     android:host="*"
-                    android:pathPrefix="/kitchenlab"
+                    android:path="/kitchenlab/v1/summary"
                     android:scheme="wear" />
             </intent-filter>
         </service>

@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.wear.compose.foundation.LocalAmbientModeManager
 import androidx.wear.compose.foundation.rememberAmbientModeManager
+import io.buszi.kitchenlab.wear.phone.AppInfoPublisher
 import io.buszi.kitchenlab.wear.phone.DataLayerPhoneConnection
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) AppInfoPublisher.publish(applicationContext)
         if (savedInstanceState == null) read(intent)
         val items = openedItems.receiveAsFlow()
         setContent {

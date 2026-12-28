@@ -6,6 +6,8 @@
     <string name="settings_trash">Trash</string>
     <string name="settings_trash_text">Bring back what you deleted</string>
     <string name="settings_version">App version</string>
+    <string name="settings_watch">Watch app</string>
+    <string name="settings_watch_old">%1$s, you can install %2$s</string>
     <string name="sync_intro_title">Your data on your server</string>
     <string name="sync_intro">Plans, bakes, recipes, tags and photos are copied to your own server, so you can get them back if you lose the phone.</string>
     <string name="sync_address">Server address</string>

@@ -49,6 +49,7 @@ class WatchContractTest {
         assertEquals(expected, WatchFormat.decode<WatchSummary>(SampleV1.SUMMARY.encodeToByteArray()))
         assertEquals(WatchPress("timer/1/stop"), WatchFormat.decode<WatchPress>(SampleV1.PRESS.encodeToByteArray()))
         assertEquals(WatchPressResult(isDone = true), WatchFormat.decode<WatchPressResult>(SampleV1.PRESS_RESULT.encodeToByteArray()))
+        assertEquals(WatchAppInfo("1.0.0"), WatchFormat.decode<WatchAppInfo>(SampleV1.APP.encodeToByteArray()))
     }
 
     @Test
@@ -56,12 +57,14 @@ class WatchContractTest {
         assertContains(SampleV1.SUMMARY, WatchFormat.encode(expected))
         assertContains(SampleV1.PRESS, WatchFormat.encode(WatchPress("timer/1/stop")))
         assertContains(SampleV1.PRESS_RESULT, WatchFormat.encode(WatchPressResult(isDone = true)))
+        assertContains(SampleV1.APP, WatchFormat.encode(WatchAppInfo("1.0.0")))
     }
 
     @Test
     fun thePathsStayTheSame() {
         assertEquals("/kitchenlab/v1/summary", WatchFormat.SUMMARY_PATH)
         assertEquals("/kitchenlab/v1/press", WatchFormat.PRESS_PATH)
+        assertEquals("/kitchenlab/v1/app", WatchFormat.APP_PATH)
     }
 
     @Test

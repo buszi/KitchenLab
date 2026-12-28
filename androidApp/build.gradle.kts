@@ -34,6 +34,7 @@ dependencies {
     ksp(libs.androidx.appfunctions.compiler)
     implementation(libs.koin.android)
     implementation(libs.google.wearable)
+    implementation(libs.kotlinx.coroutines.playServices)
     implementation(libs.mlkit.genaiAgent)
     implementation(libs.mlkit.genaiDecision)
     implementation(libs.kotlinx.serialization.json)
@@ -58,6 +59,8 @@ android {
             major * 10_000 + minor * 100 + patch
         }
         versionName = appVersion
+        // Settings say if the app on the watch is older.
+        buildConfigField("String", "WATCH_VERSION_NAME", "\"${libs.versions.kitchenlabWatch.get()}\"")
     }
     packaging {
         resources {

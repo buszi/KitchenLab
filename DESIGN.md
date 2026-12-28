@@ -310,7 +310,7 @@
 
 ### Screen 8: Settings (`:feature:settings`)
 
-**Settings:** a top bar and one `SegmentedList`. Each row has a `ShapeIcon`, a title and its current state: `Sync` and `Trash` open their own screens, `App version` only shows the version.
+**Settings:** a top bar and one `SegmentedList`. Each row has a `ShapeIcon`, a title and its current state: `Sync` and `Trash` open their own screens, `App version` only shows the version. `Watch app` is there only if it is on the user's watch, with its version and the newer one that can be installed.
 
 **Sync without a server:** what is copied and why, then the address, the hidden key and `Connect`. Errors say what to do and show below the field or above the button.
 

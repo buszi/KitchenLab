@@ -6,6 +6,8 @@
     <string name="settings_trash">Kosz</string>
     <string name="settings_trash_text">Przywróć to, co usunięto</string>
     <string name="settings_version">Wersja aplikacji</string>
+    <string name="settings_watch">Aplikacja na zegarku</string>
+    <string name="settings_watch_old">%1$s, możesz zainstalować %2$s</string>
     <string name="sync_intro_title">Twoje dane na Twoim serwerze</string>
     <string name="sync_intro">Plany, wypieki, przepisy, tagi i zdjęcia są kopiowane na Twój serwer, więc odzyskasz je, jeśli stracisz telefon.</string>
     <string name="sync_address">Adres serwera</string>

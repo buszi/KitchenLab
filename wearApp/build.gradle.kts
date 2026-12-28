@@ -9,9 +9,7 @@ plugins {
 
 val appVersion = libs.versions.kitchenlabWatch.get()
 
-// The same as in :androidApp. Phone and watch only talk to each other if their id and signing key are the same.
-val signingKeystore = providers.environmentVariable("SIGNING_KEYSTORE_PATH")
-val signingPassword = providers.environmentVariable("SIGNING_PASSWORD")
+// Set by build-release.sh, so that nobody builds a release by accident instead of the test app.
 val isReleaseAllowed = providers.gradleProperty("kitchenlab.release").map { it.toBoolean() }.getOrElse(false)
 
 kotlin {
@@ -67,20 +65,10 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
-    signingConfigs {
-        if (signingKeystore.isPresent) {
-            create("release") {
-                storeFile = file(signingKeystore.get())
-                storePassword = signingPassword.get()
-                keyAlias = "doughlab"
-                keyPassword = signingPassword.get()
-            }
-        }
-    }
     buildTypes {
         release {
-            // Without the key, the APK stays unsigned and can't be installed.
-            signingConfig = signingConfigs.findByName("release")
+            // Stays unsigned here: build-release.sh signs it. Phone and watch only talk to each other if their id and
+            // signing key are the same.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

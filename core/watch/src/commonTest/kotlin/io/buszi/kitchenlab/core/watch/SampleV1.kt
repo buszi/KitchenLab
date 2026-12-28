@@ -27,4 +27,5 @@ internal object SampleV1 {
 
     const val PRESS = """{"buttonId": "timer/1/stop"}"""
     const val PRESS_RESULT = """{"isDone": true}"""
+    const val APP = """{"versionName": "1.0.0"}"""
 }
